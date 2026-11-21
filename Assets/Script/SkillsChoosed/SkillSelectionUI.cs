@@ -957,36 +957,14 @@ public class SkillSelectionUI : MonoBehaviour
 
     private void UpdateShotControls()
     {
-        //if (cueStick == null || shotControlGroups == null) return;
-
-        //bool visible = cueStick.ShotControlsVisible;
-
-        //if (visible != shotControlsVisibleLast)
-        //{
-        //    shotControlsVisibleLast = visible;
-        //    Debug.Log($"[SkillUI] Điều khiển cú đánh {(visible ? "HIỆN" : "ẨN")} | shotState={cueStick.shotState} | skillState={manager.CurrentState}");
-        //}
-
-        //float target = visible ? 1f : 0f;
-
-        //for (int i = 0; i < shotControlGroups.Length; i++)
-        //{
-        //    CanvasGroup cg = shotControlGroups[i];
-        //    if (cg == null) continue;
-
-        //    cg.alpha = controlsFadeSpeed > 0f
-        //        ? Mathf.MoveTowards(cg.alpha, target, Time.unscaledDeltaTime * controlsFadeSpeed)
-        //        : target;
-
-        //    // Ngừng nhận chạm ngay khi bắt đầu ẩn, không đợi mờ hẳn
-        //    cg.blocksRaycasts = visible;
-        //    cg.interactable = visible;
-        //}
-
         if (cueStick == null || shotControlGroups == null) return;
 
         bool baseVisible = cueStick.ShotControlsVisible;
-        bool skillReady = manager != null && manager.CurrentState == SkillSelectionManager.State.Ready;
+
+        // Giai đoạn skill: từ cửa sổ giành tới lúc skill kết thúc (dùng xong / không dùng / hết giờ)
+        //bool skillPhase = manager != null && manager.IsSkillPhaseActive;
+        //bool skillPhase = manager != null && manager.HideStickAndJoystick;
+        bool skillPhase = SkillSelectionManager.ShouldHideStickAndJoystick();
 
         if (baseVisible != shotControlsVisibleLast)
         {
@@ -994,12 +972,12 @@ public class SkillSelectionUI : MonoBehaviour
             Debug.Log($"[SkillUI] Điều khiển cú đánh {(baseVisible ? "HIỆN" : "ẨN")} | shotState={cueStick.shotState} | skillState={manager.CurrentState}");
         }
 
-        if (skillReady != lastSkillReady)
+        if (skillPhase != lastSkillReady)
         {
-            lastSkillReady = skillReady;
-            Debug.Log(skillReady
-                ? "[SkillUI] Joystick NHƯỜNG CHỖ cho nút skill"
-                : "[SkillUI] Joystick được phép HIỆN lại (nút skill đã ẩn)");
+            lastSkillReady = skillPhase;
+            Debug.Log(skillPhase
+                ? "[SkillUI] Giai đoạn skill BẮT ĐẦU: joystick ẨN cho tới khi skill kết thúc"
+                : "[SkillUI] Giai đoạn skill KẾT THÚC: joystick được phép HIỆN lại");
         }
 
         for (int i = 0; i < shotControlGroups.Length; i++)
@@ -1007,8 +985,8 @@ public class SkillSelectionUI : MonoBehaviour
             CanvasGroup cg = shotControlGroups[i];
             if (cg == null) continue;
 
-            // Joystick (hideInReady): nhường chỗ cho nút skill trong lúc skill đang READY
-            bool visible = baseVisible && !(hideInReady[i] && skillReady);
+            // Joystick (hideInReady): ẩn trong CẢ giai đoạn skill, không chỉ lúc READY
+            bool visible = baseVisible && !(hideInReady[i] && skillPhase);
 
             float target = visible ? 1f : 0f;
             cg.alpha = controlsFadeSpeed > 0f

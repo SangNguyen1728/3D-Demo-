@@ -27,6 +27,8 @@ public class HolePlacementController : MonoBehaviour
 
     public bool IsBusy => currentHole != null;
 
+   
+
     [Header("Table Bounds")]
     public float tableMinX = -3.5f;
     public float tableMaxX = 3.5f;
@@ -76,7 +78,6 @@ public class HolePlacementController : MonoBehaviour
         currentHole = null;
         holeRenderer = null;
 
-        // Trả lỗ về pool (TableHoleManager.ActivateHole lấy lại lỗ chưa bật ở lần sau)
         if (hole != null) hole.SetActive(false);
     }
 

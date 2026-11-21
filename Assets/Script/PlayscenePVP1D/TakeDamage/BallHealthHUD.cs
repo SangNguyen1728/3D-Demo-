@@ -122,6 +122,25 @@ public class BallHealthHUD : MonoBehaviour
 
     void OnEnable()
     {
+        //if (pocket == null)
+        //{
+        //    Debug.LogError($"{Tag} Không tìm thấy PocketTowPs!");
+        //    return;
+        //}
+
+        //if (pocket.gameMode != PocketTowPs.PoolGameMode.EightBall)
+        //{
+        //    Debug.Log($"{Tag} Không phải chế độ 8 bi -> HUD máu không chạy");
+        //    return;
+        //}
+
+        //if (!RegisterOwners()) return;
+
+        //pocket.OnGroupAssigned += Rebuild;
+        //subscribed = true;
+
+        //if (pocket.groupAssigned) Rebuild();
+
         if (pocket == null)
         {
             Debug.LogError($"{Tag} Không tìm thấy PocketTowPs!");
@@ -137,6 +156,7 @@ public class BallHealthHUD : MonoBehaviour
         if (!RegisterOwners()) return;
 
         pocket.OnGroupAssigned += Rebuild;
+        pocket.OnBallOwnershipChanged += Rebuild;   // MỚI: skill convert bi
         subscribed = true;
 
         if (pocket.groupAssigned) Rebuild();
@@ -144,7 +164,17 @@ public class BallHealthHUD : MonoBehaviour
 
     void OnDisable()
     {
-        if (subscribed && pocket != null) pocket.OnGroupAssigned -= Rebuild;
+        //if (subscribed && pocket != null) pocket.OnGroupAssigned -= Rebuild;
+        //subscribed = false;
+
+        //if (byIndex.TryGetValue(playerIndex, out var a) && a == this) byIndex.Remove(playerIndex);
+        //if (container != null && byContainer.TryGetValue(container, out var b) && b == this) byContainer.Remove(container);
+
+        if (subscribed && pocket != null)
+        {
+            pocket.OnGroupAssigned -= Rebuild;
+            pocket.OnBallOwnershipChanged -= Rebuild;   // MỚI
+        }
         subscribed = false;
 
         if (byIndex.TryGetValue(playerIndex, out var a) && a == this) byIndex.Remove(playerIndex);
@@ -321,6 +351,67 @@ public class BallHealthHUD : MonoBehaviour
     [ContextMenu("Force Rebuild")]
     void Rebuild()
     {
+        //if (!isActiveAndEnabled) return;
+
+        //ClearSlots();
+
+        //string group = pocket.GetPlayerGroup(playerIndex);
+        //if (string.IsNullOrEmpty(group))
+        //{
+        //    Debug.Log($"{Tag} Chưa có nhóm, chưa build");
+        //    return;
+        //}
+
+        //EnsureLayout();
+
+        //BallNo[] all = FindObjectsByType<BallNo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        //List<BallNo> list = new List<BallNo>();
+
+        //foreach (BallNo b in all)
+        //{
+        //    if (b.isCueBall) continue;
+        //    int n = b.ballNumber;
+        //    bool inGroup = group == "SOLID" ? (n >= 1 && n <= 7) : (n >= 9 && n <= 15);
+        //    if (inGroup || n == 8) list.Add(b);
+        //}
+
+        //list.Sort((x, y) =>
+        //{
+        //    int kx = x.ballNumber == 8 ? 99 : x.ballNumber;
+        //    int ky = y.ballNumber == 8 ? 99 : y.ballNumber;
+        //    return kx.CompareTo(ky);
+        //});
+
+        //foreach (BallNo b in list)
+        //{
+        //    BallHealth hp = b.GetComponent<BallHealth>();
+        //    if (hp == null)
+        //    {
+        //        Debug.LogWarning($"{Tag} Bi {b.ballNumber} không có BallHealth -> bỏ qua");
+        //        continue;
+        //    }
+
+        //    Slot s = CreateSlot(b, hp);
+        //    if (b.ballNumber == 8) eightSlot = s;
+        //    else groupSlots.Add(s);
+        //}
+
+        //string built = "";
+        //foreach (Slot sl in groupSlots) built += sl.ball.ballNumber + " ";
+        //if (eightSlot != null) built += "8";
+        //Debug.Log($"{Tag} Slot đã tạo: [{built.Trim()}]");
+
+        //if (groupSlots.Count < 7)
+        //    Debug.LogWarning($"{Tag} Chỉ tạo được {groupSlots.Count}/7 slot nhóm {group}. Có bi bị thiếu BallNo/BallHealth hoặc đã bị Destroy trước khi gán nhóm.");
+        //if (eightSlot == null)
+        //    Debug.LogWarning($"{Tag} KHÔNG có slot bi 8. Kiểm tra bi 8 có BallNo.ballNumber = 8 và có component BallHealth.");
+
+        //ApplyPlacement();
+        //LayoutRebuilder.ForceRebuildLayoutImmediate(container);
+        //RefreshStates();
+
+        //Debug.Log($"<color=cyan>{Tag} Build xong nhóm {group}: {groupSlots.Count} bi + bi 8 {(eightSlot != null ? "CÓ" : "KHÔNG CÓ")} | container='{container.name}'</color>");
+
         if (!isActiveAndEnabled) return;
 
         ClearSlots();
@@ -340,17 +431,13 @@ public class BallHealthHUD : MonoBehaviour
         foreach (BallNo b in all)
         {
             if (b.isCueBall) continue;
-            int n = b.ballNumber;
-            bool inGroup = group == "SOLID" ? (n >= 1 && n <= 7) : (n >= 9 && n <= 15);
-            if (inGroup || n == 8) list.Add(b);
+
+            // Bi của người chơi này (đã tính bi convert) + bi 8
+            if (b.ballNumber == 8 || pocket.GetBallOwner(b) == playerIndex)
+                list.Add(b);
         }
 
-        list.Sort((x, y) =>
-        {
-            int kx = x.ballNumber == 8 ? 99 : x.ballNumber;
-            int ky = y.ballNumber == 8 ? 99 : y.ballNumber;
-            return kx.CompareTo(ky);
-        });
+        list.Sort((x, y) => SortKey(x).CompareTo(SortKey(y)));
 
         foreach (BallNo b in list)
         {
@@ -367,12 +454,13 @@ public class BallHealthHUD : MonoBehaviour
         }
 
         string built = "";
-        foreach (Slot sl in groupSlots) built += sl.ball.ballNumber + " ";
+        foreach (Slot sl in groupSlots)
+            built += sl.ball.ballNumber + (IsConvertedBall(sl.ball) ? "*" : "") + " ";
         if (eightSlot != null) built += "8";
-        Debug.Log($"{Tag} Slot đã tạo: [{built.Trim()}]");
+        Debug.Log($"{Tag} Slot đã tạo: [{built.Trim()}]  (* = bi nhận được từ skill convert)");
 
-        if (groupSlots.Count < 7)
-            Debug.LogWarning($"{Tag} Chỉ tạo được {groupSlots.Count}/7 slot nhóm {group}. Có bi bị thiếu BallNo/BallHealth hoặc đã bị Destroy trước khi gán nhóm.");
+        if (groupSlots.Count == 0)
+            Debug.LogWarning($"{Tag} Không có slot bi nhóm nào. Kiểm tra BallNo/BallHealth của các bi.");
         if (eightSlot == null)
             Debug.LogWarning($"{Tag} KHÔNG có slot bi 8. Kiểm tra bi 8 có BallNo.ballNumber = 8 và có component BallHealth.");
 
@@ -383,13 +471,39 @@ public class BallHealthHUD : MonoBehaviour
         Debug.Log($"<color=cyan>{Tag} Build xong nhóm {group}: {groupSlots.Count} bi + bi 8 {(eightSlot != null ? "CÓ" : "KHÔNG CÓ")} | container='{container.name}'</color>");
     }
 
+    // Thứ tự: bi gốc theo số -> bi convert (cuối) -> bi 8 (cuối cùng)
+    static int SortKey(BallNo b)
+    {
+        if (b.ballNumber == 8) return 99;
+        return IsConvertedBall(b) ? 50 + b.ballNumber : b.ballNumber;
+    }
+
+    static bool IsConvertedBall(BallNo b)
+    {
+        BallOwnership ow = b.GetComponent<BallOwnership>();
+        return ow != null && ow.isConverted;
+    }
+
     void ClearSlots()
     {
-        foreach (Slot s in groupSlots) if (s.root != null) Destroy(s.root);
-        if (eightSlot != null && eightSlot.root != null) Destroy(eightSlot.root);
+        //foreach (Slot s in groupSlots) if (s.root != null) Destroy(s.root);
+        //if (eightSlot != null && eightSlot.root != null) Destroy(eightSlot.root);
+        //groupSlots.Clear();
+        //eightSlot = null;
+        //isCleared = false;
+
+        foreach (Slot s in groupSlots) RemoveSlot(s);
+        if (eightSlot != null) RemoveSlot(eightSlot);
         groupSlots.Clear();
         eightSlot = null;
         isCleared = false;
+    }
+
+    void RemoveSlot(Slot s)
+    {
+        if (s == null || s.root == null) return;
+        s.root.SetActive(false);   // layout bỏ qua ngay, không chờ Destroy cuối frame
+        Destroy(s.root);
     }
 
     void EnsureLayout()
@@ -509,6 +623,20 @@ public class BallHealthHUD : MonoBehaviour
         fi.color = greenColor;
         fi.raycastTarget = false;
 
+        //return new Slot
+        //{
+        //    ball = ball,
+        //    health = hp,
+        //    root = root,
+        //    group = cg,
+        //    fill = fr,
+        //    fillImage = fi,
+        //    shown = 1f
+        //};
+
+        bool aliveNow = ball.gameObject.activeInHierarchy;
+        float pct = hp.maxHealth > 0f ? Mathf.Clamp01(hp.GetCurrentHealth() / hp.maxHealth) : 1f;
+
         return new Slot
         {
             ball = ball,
@@ -517,7 +645,8 @@ public class BallHealthHUD : MonoBehaviour
             group = cg,
             fill = fr,
             fillImage = fi,
-            shown = 1f
+            alive = aliveNow,
+            shown = aliveNow ? pct : 0f   // bắt đầu ở mức máu hiện tại, không tụt từ 100%
         };
     }
 

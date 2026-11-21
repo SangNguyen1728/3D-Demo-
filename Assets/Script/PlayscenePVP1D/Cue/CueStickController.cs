@@ -97,6 +97,8 @@ public class CueStickController : MonoBehaviour
 
     private bool lastInputLocked = false;
     private bool allowRotateStickWhileSlider;
+
+    private bool lastStickHidden = false;
     void Start()
     {
         inputSystem = GetComponent<CueStickInput>();
@@ -194,7 +196,14 @@ public class CueStickController : MonoBehaviour
 
         if (!isMoving && !hitPeriod)
         {
-            SetStickVisibility(true);
+            //SetStickVisibility(true);
+            bool hideStick = IsStickHiddenBySkill;
+            if (hideStick != lastStickHidden)
+            {
+                lastStickHidden = hideStick;
+                Debug.Log($"[CueStickController] Gậy 3D {(hideStick ? "ẨN" : "HIỆN")} (giai đoạn skill) | shotState={shotState}");
+            }
+            SetStickVisibility(!hideStick);
             transform.position = cueBall.position;
 
             // Xoay gậy trong chế độ FPS (lấy delta từ Input System)
@@ -222,6 +231,7 @@ public class CueStickController : MonoBehaviour
             //if (ssm.IsSelecting || ssm.IsInDelay) return true;
             //if (ssm.IsSelecting || ssm.IsInDelay || ssm.IsTargeting) return true;
             if (ssm.IsSelecting || ssm.IsInDelay || ssm.IsTargeting || ssm.IsPerforming) return true;
+            if (ssm.lockShotDuringSkillPhase && ssm.IsSkillPhaseActive) return true;
             if (ssm.IsOutOfTurnSkillPending) return true;
 
             return ssm.WindowEnabledForNextShot &&
@@ -738,6 +748,34 @@ public class CueStickController : MonoBehaviour
         // Chờ một chút để bi cái rời gậy trước khi kết thúc "hitPeriod" visual
         yield return new WaitForSeconds(0.1f);
         hitPeriod = false;
+    }
+
+    public bool IsStickHiddenBySkill
+    {
+        //get
+        //{
+        //    SkillSelectionManager ssm = SkillSelectionManager.Instance;
+        //    if (ssm == null) return false;
+
+        //    // if (ssm.IsSkillPhaseActive) return true;
+
+        //    if (ssm.HideStickAndJoystick) return true;
+
+        //    // Cửa sổ sắp mở sau khi bi ổn định: ẩn luôn từ bây giờ
+        //    return ssm.WindowEnabledForNextShot &&
+        //           (shotState == ShotState.WaitingEvents || shotState == ShotState.Resolving);
+        //}
+
+        get
+        {
+            if (SkillSelectionManager.ShouldHideStickAndJoystick()) return true;
+
+            SkillSelectionManager ssm = SkillSelectionManager.Instance;
+            if (ssm == null) return false;
+
+            return ssm.WindowEnabledForNextShot &&
+                   (shotState == ShotState.WaitingEvents || shotState == ShotState.Resolving);
+        }
     }
 
     // --- CÁC HÀM UI & LOGIC DỪNG BÓNG ---

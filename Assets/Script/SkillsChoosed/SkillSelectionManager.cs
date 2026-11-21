@@ -942,6 +942,10 @@ public class SkillSelectionManager : MonoBehaviour
     [Tooltip("true = trong lúc người NGOÀI lượt đang giữ / chọn / thao tác skill, người trong lượt bị khóa ngắm + đánh và đồng hồ lượt dừng.")]
     public bool lockTurnPlayerWhileOutOfTurnSkill = true;
 
+    [Header("Giai đoạn skill: gậy + joystick")]
+    [Tooltip("true = trong CẢ giai đoạn skill (cửa sổ giành, giữ skill, chọn bi, thao tác) khóa luôn ngắm + đánh và ẩn thanh lực, panel chọn bi. false = chỉ ẩn gậy 3D và joystick; thanh lực vẫn dùng được khi đang giữ skill.")]
+    public bool lockShotDuringSkillPhase = false;
+
     [Header("Debug")]
     public bool verboseLog = true;
 
@@ -958,6 +962,26 @@ public class SkillSelectionManager : MonoBehaviour
     public bool IsSelecting => CurrentState == State.Selecting;
     public bool IsTargeting => CurrentState == State.Targeting;
     public bool IsPerforming => CurrentState == State.Performing;
+
+    public bool IsSkillPhaseActive =>
+        CurrentState == State.Delay ||
+        CurrentState == State.Selecting ||
+        CurrentState == State.Ready ||
+        CurrentState == State.Targeting ||
+        CurrentState == State.Performing;
+
+    public bool HideStickAndJoystick =>
+       IsSkillPhaseActive ||
+       (HolePlacementController.Instance != null && HolePlacementController.Instance.IsBusy);
+
+    public static bool ShouldHideStickAndJoystick()
+    {
+        HolePlacementController hp = HolePlacementController.Instance;
+        if (hp != null && hp.IsBusy) return true;
+
+        SkillSelectionManager m = Instance;
+        return m != null && m.IsSkillPhaseActive;
+    }
 
     /// <summary>Người NGOÀI lượt đang giữ / chọn / thao tác skill (CueStickController dùng để khóa người trong lượt).</summary>
     public bool IsOutOfTurnSkillPending =>
@@ -1012,7 +1036,11 @@ public class SkillSelectionManager : MonoBehaviour
     private float lastPenaltyTaken = 0f;
     private bool previewCommitted = false;
     private bool setupCompleted = false;
+    private bool setupAuto = false;      // true = bước đặt lỗ được TỰ PHÁT HIỆN (skill chưa khai báo HasSetupStep)
+    private float autoPaidCost = 0f;
     private float currentUseTotal = 7f;
+
+    private bool orphanWarned = false;
 
     // ================================================================
     private void Awake()
@@ -1185,6 +1213,7 @@ public class SkillSelectionManager : MonoBehaviour
         ProcessQueue();
         Tick();
         UpdateBadgeLifetime();
+        WarnIfOrphanPlacement();
     }
 
     private void ProcessQueue()
@@ -1372,9 +1401,12 @@ public class SkillSelectionManager : MonoBehaviour
                 if (PerformingSkill != null && Time.frameCount > performingFrame)
                 {
                     GlaszekManager g = PlayerManagerRegistry.Get(ReadyPlayer);
-                    if (!PerformingSkill.IsSetupRunning(g))
+                    //if (!PerformingSkill.IsSetupRunning(g))
+                    if (!SetupStillRunning(g))
                     {
                         CompleteSetup();
+                        if (Time.frameCount - performingFrame <= 2)
+                            Debug.LogWarning("[SkillSelect] Bước thao tác kết thúc chỉ sau <= 2 frame: IsSetupRunning của skill có thể đang sai (phải dùng HolePlacementController.IsBusy, KHÔNG dùng IsPlacing vì IsPlacing luôn false trong 0.2s đầu).");
                         return;
                     }
                 }
@@ -1536,6 +1568,8 @@ public class SkillSelectionManager : MonoBehaviour
         CurrentState = State.Performing;
         PerformingSkill = skill;
         setupCompleted = false;
+        setupAuto = false;
+        autoPaidCost = 0f;
         performingFrame = Time.frameCount;
         FreezeTurnTimer(true);
 
@@ -1543,11 +1577,58 @@ public class SkillSelectionManager : MonoBehaviour
         Log($"=== VÀO THAO TÁC: P{ReadyPlayer} | {skill.skillName} | còn {ReadyTimeLeft:0.#}s, hết giờ = hủy + phạt, xong mới trừ stamina ===");
     }
 
+    private bool SetupStillRunning(GlaszekManager g)
+    {
+        if (setupAuto)
+            return HolePlacementController.Instance != null && HolePlacementController.Instance.IsBusy;
+
+        return PerformingSkill != null && PerformingSkill.IsSetupRunning(g);
+    }
+
+    // Hủy bước thao tác dở dang (hết giờ / đổi lượt / đánh bi)
+    private void CancelSetupNow(GlaszekManager g)
+    {
+        if (setupAuto)
+        {
+            if (HolePlacementController.Instance != null)
+                HolePlacementController.Instance.CancelPlacement();
+
+            // Stamina đã bị trừ lúc chạm nút (skill chưa khai báo HasSetupStep) -> hoàn lại vì chưa dùng xong.
+            // Hết giờ vẫn bị phạt riêng 20 như skill khác.
+            if (autoPaidCost > 0f)
+            {
+                StaminaManager st = StaminaManagerRegistry.Get(ReadyPlayer);
+                if (st != null) st.AddStamina(autoPaidCost);
+                Log($"Hoàn lại {autoPaidCost:0.##} stamina (đã trừ lúc chạm nút nhưng chưa dùng xong)");
+            }
+            return;
+        }
+
+        if (PerformingSkill != null) PerformingSkill.CancelSetup(g);
+    }
+
+    // Vào giai đoạn thao tác cho skill chưa khai báo HasSetupStep nhưng đang đặt lỗ
+    private void BeginAutoPerforming(BaseSkills skill)
+    {
+        CurrentState = State.Performing;
+        PerformingSkill = skill;
+        setupAuto = true;
+        setupCompleted = false;
+        autoPaidCost = skill.staminaCost;   // TryUseSlot đã trừ lúc chạm nút
+        performingFrame = Time.frameCount;
+        FreezeTurnTimer(true);
+
+        Post(string.IsNullOrEmpty(skill.targetingHint) ? "Finish the action before time runs out" : skill.targetingHint);
+        Debug.LogWarning($"[SkillSelect] '{skill.skillName}' (class {skill.GetType().Name}) đang đặt lỗ nhưng CHƯA khai báo HasSetupStep: manager đã TỰ PHÁT HIỆN. Nên thêm HasSetupStep / IsSetupRunning / CancelSetup cho class này để tránh trừ stamina lúc chạm nút.");
+        Log($"=== VÀO THAO TÁC (tự phát hiện đặt lỗ): P{ReadyPlayer} | {skill.skillName} | còn {ReadyTimeLeft:0.#}s, hết giờ = hủy lỗ + hoàn cost + phạt ===");
+    }
+
     private void CompleteSetup()
     {
         BaseSkills skill = PerformingSkill;
         PlayerSkillController psc = GetPSC(ReadyPlayer);
-        float paid = psc != null ? psc.ChargeSetupCost(ReadySlot) : 0f;
+        //float paid = psc != null ? psc.ChargeSetupCost(ReadySlot) : 0f;
+        float paid = setupAuto ? autoPaidCost : (psc != null ? psc.ChargeSetupCost(ReadySlot) : 0f);
 
         setupCompleted = true;
 
@@ -1625,19 +1706,30 @@ public class SkillSelectionManager : MonoBehaviour
         bool ok = withTarget ? psc.TryUseSlotWithTarget(ReadySlot, data) : psc.TryUseSlot(ReadySlot);
         if (ok)
         {
-            previewCommitted = true; // Duyệt thành công: bản xem trước đã được chốt, không được thu hồi
+            if (ok)
+            {
+                // Skill vừa chạy xong Activate mà bước đặt lỗ đang diễn ra nhưng skill chưa khai báo HasSetupStep:
+                // tự giữ giai đoạn skill cho tới khi đặt xong (không đóng cửa sổ sớm)
+                if (!withTarget && HolePlacementController.Instance != null && HolePlacementController.Instance.IsBusy)
+                {
+                    BeginAutoPerforming(skill);
+                    return;
+                }
 
-            // Phép Toggle muốn hiện logo dưới joystick tới cú đánh kế tiếp
-            if (!skill.IsTargetSkill && skill.showLogoUntilNextShot)
-                SetBadge(skill, ReadyPlayer);
+                previewCommitted = true; // Duyệt thành công: bản xem trước đã được chốt, không được thu hồi
 
-            Post($"P{ReadyPlayer} used {skill.skillName}");
-            CloseWindow("skill đã được dùng");
-        }
-        else
-        {
-            Debug.LogWarning("[SkillSelect] TryUse thất bại (xem log [PSC]) -> đóng cửa sổ");
-            CloseWindow("dùng skill thất bại");
+                // Phép Toggle muốn hiện logo dưới joystick tới cú đánh kế tiếp
+                if (!skill.IsTargetSkill && skill.showLogoUntilNextShot)
+                    SetBadge(skill, ReadyPlayer);
+
+                Post($"P{ReadyPlayer} used {skill.skillName}");
+                CloseWindow("skill đã được dùng");
+            }
+            else
+            {
+                Debug.LogWarning("[SkillSelect] TryUse thất bại (xem log [PSC]) -> đóng cửa sổ");
+                CloseWindow("dùng skill thất bại");
+            }
         }
     }
 
@@ -1652,10 +1744,15 @@ public class SkillSelectionManager : MonoBehaviour
             Log($"Thu hồi bản xem trước của {TargetingSkill.skillName}");
         }
 
-        // Đang thao tác dở mà chưa xong (hết giờ / đổi lượt / đánh bi) -> hủy bước đó, thu hồi mọi thứ đã tạo
+        //// Đang thao tác dở mà chưa xong (hết giờ / đổi lượt / đánh bi) -> hủy bước đó, thu hồi mọi thứ đã tạo
+        //if (CurrentState == State.Performing && PerformingSkill != null && !setupCompleted)
+        //{
+        //    PerformingSkill.CancelSetup(PlayerManagerRegistry.Get(ReadyPlayer));
+        //    Log($"Hủy bước thao tác dở dang của {PerformingSkill.skillName}");
+        //}
         if (CurrentState == State.Performing && PerformingSkill != null && !setupCompleted)
         {
-            PerformingSkill.CancelSetup(PlayerManagerRegistry.Get(ReadyPlayer));
+            CancelSetupNow(PlayerManagerRegistry.Get(ReadyPlayer));
             Log($"Hủy bước thao tác dở dang của {PerformingSkill.skillName}");
         }
 
@@ -1726,6 +1823,19 @@ public class SkillSelectionManager : MonoBehaviour
     {
         if (BadgeSkill == null || pocket == null) return;
         if (pocket.gameEnd) ClearBadge();
+    }
+
+    private void WarnIfOrphanPlacement()
+    {
+        bool busy = HolePlacementController.Instance != null && HolePlacementController.Instance.IsBusy;
+
+        if (busy && CurrentState != State.Performing && !orphanWarned)
+        {
+            orphanWarned = true;
+            Debug.LogWarning($"[SkillSelect] ĐANG ĐẶT LỖ nhưng manager ở state={CurrentState} (không phải Performing): thanh đỏ, đồng hồ lượt và hết giờ KHÔNG theo dõi bước đặt này. Kiểm tra: (1) RewardSkill đã có HasSetupStep / IsSetupRunning / CancelSetup chưa; (2) IsSetupRunning phải dùng HolePlacementController.IsBusy, KHÔNG dùng IsPlacing.");
+        }
+
+        if (!busy) orphanWarned = false;
     }
 
     private void RevokeAllGrants()

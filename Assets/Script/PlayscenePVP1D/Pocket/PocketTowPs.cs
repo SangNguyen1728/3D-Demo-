@@ -186,6 +186,14 @@ public class PocketTowPs : MonoBehaviour
 
     public event System.Action OnGroupAssigned;
 
+    public event System.Action OnBallOwnershipChanged;
+
+    public void NotifyBallOwnershipChanged()
+    {
+        Debug.Log("[PocketTowPs] OnBallOwnershipChanged -> HUD rebuild");
+        OnBallOwnershipChanged?.Invoke();
+    }
+
     public string GetPlayerGroup(int player)
     {
         return player == 1 ? player1Group : player2Group;
@@ -334,6 +342,29 @@ public class PocketTowPs : MonoBehaviour
         Debug.Log("P1 = " + player1Group);
 
         Debug.Log("P2 = " + player2Group);
+    }
+
+    public int GetBallOwner(BallNo ball)
+    {
+        if (ball == null || ball.isCueBall) return 0;
+
+        int nr = ball.ballNumber;
+        if (nr == 8) return 0;
+
+        // Bi đã bị convert: chủ sở hữu theo BallOwnership
+        BallOwnership ow = ball.GetComponent<BallOwnership>();
+        if (ow != null && ow.isConverted) return ow.ownerPlayer;
+
+        if (NumberInGroup(nr, player1Group)) return 1;
+        if (NumberInGroup(nr, player2Group)) return 2;
+        return 0;
+    }
+
+    private bool NumberInGroup(int nr, string group)
+    {
+        if (group == "SOLID") return nr >= 1 && nr <= 7;
+        if (group == "STRIPE") return nr >= 9 && nr <= 15;
+        return false;
     }
 
     public bool IsPlayersBall(BallNo ball)
@@ -763,65 +794,95 @@ public class PocketTowPs : MonoBehaviour
 
     public bool IsValidFirstHit8Ball(int nr)
     {
+        //if (!groupAssigned)
+        //{
+        //    return nr != 8;
+        //}
+
+        //string group =
+        //    currentPlayer == 1
+        //    ? player1Group
+        //    : player2Group;
+
+        //bool clearedGroup = HasClearedGroup(currentPlayer);
+
+        //// được đánh bi 8
+        //if (clearedGroup)
+        //{
+        //    return nr == 8;
+        //}
+
+        //if (group == "SOLID")
+        //{
+        //    return nr >= 1 && nr <= 7;
+        //}
+
+        //if (group == "STRIPE")
+        //{
+        //    return nr >= 9 && nr <= 15;
+        //}
+
+        //return false;
         if (!groupAssigned)
-        {
             return nr != 8;
-        }
 
-        string group =
-            currentPlayer == 1
-            ? player1Group
-            : player2Group;
-
-        bool clearedGroup = HasClearedGroup(currentPlayer);
-
-        // được đánh bi 8
-        if (clearedGroup)
-        {
+        if (HasClearedGroup(currentPlayer))
             return nr == 8;
-        }
 
-        if (group == "SOLID")
-        {
-            return nr >= 1 && nr <= 7;
-        }
+        if (nr == 8) return false;
 
-        if (group == "STRIPE")
+        BallNo[] balls = FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+        foreach (BallNo b in balls)
         {
-            return nr >= 9 && nr <= 15;
+            if (b.ballNumber == nr)
+                return GetBallOwner(b) == currentPlayer;
         }
 
         return false;
     }
     private bool HasClearedGroup(int player)
     {
-        string group =
-            player == 1
-            ? player1Group
-            : player2Group;
+        //string group =
+        //    player == 1
+        //    ? player1Group
+        //    : player2Group;
 
-        BallNo[] balls =
-            FindObjectsByType<BallNo>(
-                FindObjectsSortMode.None);
+        //BallNo[] balls =
+        //    FindObjectsByType<BallNo>(
+        //        FindObjectsSortMode.None);
+
+        //foreach (BallNo b in balls)
+        //{
+        //    if (!b.gameObject.activeInHierarchy)
+        //        continue;
+
+        //    int nr = b.ballNumber;
+
+        //    if (group == "SOLID")
+        //    {
+        //        if (nr >= 1 && nr <= 7)
+        //            return false;
+        //    }
+
+        //    if (group == "STRIPE")
+        //    {
+        //        if (nr >= 9 && nr <= 15)
+        //            return false;
+        //    }
+        //}
+
+        //return true;
+        // 8-ball chưa chia nhóm thì chưa thể "hết bi" (tránh coi bi 8 là hợp lệ)
+        if (gameMode == PoolGameMode.EightBall && !groupAssigned) return false;
+
+        BallNo[] balls = FindObjectsByType<BallNo>(FindObjectsSortMode.None);
 
         foreach (BallNo b in balls)
         {
-            if (!b.gameObject.activeInHierarchy)
-                continue;
+            if (!b.gameObject.activeInHierarchy) continue;
 
-            int nr = b.ballNumber;
-
-            if (group == "SOLID")
-            {
-                if (nr >= 1 && nr <= 7)
-                    return false;
-            }
-
-            if (group == "STRIPE")
-            {
-                if (nr >= 9 && nr <= 15)
-                    return false;
-            }
+            if (GetBallOwner(b) == player)
+                return false;
         }
 
         return true;
@@ -1359,7 +1420,7 @@ public class PocketTowPs : MonoBehaviour
 
         switchingTurn = false;
     }
-    private void UpdateNextTarget()
+    public void UpdateNextTarget()
     {
 
         //if (gameMode == PoolGameMode.EightBall)
@@ -1417,46 +1478,60 @@ public class PocketTowPs : MonoBehaviour
             // =====================================
             // CHƯA CLEAR -> TARGET BI NHÓM MÌNH
             // =====================================
-            BallNo[] balls =
-                FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+            //BallNo[] balls =
+            // FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+            BallNo[] balls = FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+
+            //foreach (BallNo b in balls)
+            //{
+            //    if (b.isCueBall)
+            //        continue;
+
+            //    if (!b.gameObject.activeInHierarchy)
+            //        continue;
+
+            //    int nr = b.ballNumber;
+
+            //    // SOLID
+            //    if (group == "SOLID")
+            //    {
+            //        if (nr >= 1 && nr <= 7)
+            //        {
+            //            targetBallNumber = nr;
+
+            //            Debug.Log("<color=cyan>TARGET SOLID = "
+            //                + nr + "</color>");
+
+            //            return;
+            //        }
+            //    }
+
+            //    // STRIPE
+            //    if (group == "STRIPE")
+            //    {
+            //        if (nr >= 9 && nr <= 15)
+            //        {
+            //            targetBallNumber = nr;
+
+            //            Debug.Log("<color=cyan>TARGET STRIPE = "
+            //                + nr + "</color>");
+
+            //            return;
+            //        }
+            //    }
+            //}
+
+            //return;
 
             foreach (BallNo b in balls)
             {
-                if (b.isCueBall)
-                    continue;
+                if (b.isCueBall) continue;
+                if (!b.gameObject.activeInHierarchy) continue;
+                if (GetBallOwner(b) != currentPlayer) continue;
 
-                if (!b.gameObject.activeInHierarchy)
-                    continue;
-
-                int nr = b.ballNumber;
-
-                // SOLID
-                if (group == "SOLID")
-                {
-                    if (nr >= 1 && nr <= 7)
-                    {
-                        targetBallNumber = nr;
-
-                        Debug.Log("<color=cyan>TARGET SOLID = "
-                            + nr + "</color>");
-
-                        return;
-                    }
-                }
-
-                // STRIPE
-                if (group == "STRIPE")
-                {
-                    if (nr >= 9 && nr <= 15)
-                    {
-                        targetBallNumber = nr;
-
-                        Debug.Log("<color=cyan>TARGET STRIPE = "
-                            + nr + "</color>");
-
-                        return;
-                    }
-                }
+                targetBallNumber = b.ballNumber;
+                Debug.Log("<color=cyan>TARGET (8-ball) = " + targetBallNumber + "</color>");
+                return;
             }
 
             return;
