@@ -433,6 +433,11 @@ public class CueStickController : MonoBehaviour
             {
                 isDraggingCueBall = true;
                 lastDragMousePos = Input.mousePosition;
+
+                if (englishController != null) englishController.StopBlink(); // 🆕 chạm vào bi là hết nhấp nháy
+
+                Debug.Log("[CueStickController] Bắt đầu kéo bi cái | camera trên cao = " + isOnTopCameraActive);
+                lastDragMousePos = Input.mousePosition;
                 Debug.Log("[CueStickController] Bắt đầu kéo bi cái | camera trên cao = " + isOnTopCameraActive);
             }
         }
@@ -705,6 +710,8 @@ public class CueStickController : MonoBehaviour
         moveCueBallAllow = false;
         initialMoveCueBall = false;
 
+        if (englishController != null) englishController.StopBlink();
+
         if (pocketManager != null)
             pocketManager.RegisterStartShot();
 
@@ -927,10 +934,10 @@ public class CueStickController : MonoBehaviour
         }
 
         // 🆕 Reset bi về bình thường cho lượt đánh kế tiếp
-        if (BallInventoryManager.Instance != null)
-        {
-            BallInventoryManager.Instance.ResetToNormalForNextShot();
-        }
+        //if (BallInventoryManager.Instance != null)
+        //{
+        //    BallInventoryManager.Instance.ResetToNormalForNextShot();
+        //}
 
         Debug.Log("<color=green>Sẵn sàng cho lượt đánh tiếp theo!</color>");
 

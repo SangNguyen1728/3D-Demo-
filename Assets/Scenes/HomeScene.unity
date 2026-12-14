@@ -2630,7 +2630,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8d473c746378884e849b9c0d89454c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemConfig: {fileID: 0}
+  itemConfig: {fileID: 11400000, guid: bcd66eb6030a31445b17467e9b5ab332, type: 2}
   highlightFrame: {fileID: 634693813}
   lockedOverlay: {fileID: 1157811020}
   nameText: {fileID: 47612006}
@@ -7122,7 +7122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8d473c746378884e849b9c0d89454c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemConfig: {fileID: 0}
+  itemConfig: {fileID: 11400000, guid: 5395adccd9d648f41b198a7ce0c5c11d, type: 2}
   highlightFrame: {fileID: 392097044}
   lockedOverlay: {fileID: 2101346799}
   nameText: {fileID: 1018512718}
@@ -13777,7 +13777,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8d473c746378884e849b9c0d89454c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemConfig: {fileID: 0}
+  itemConfig: {fileID: 11400000, guid: 7ec2831d27c17974cac8121664f74d1a, type: 2}
   highlightFrame: {fileID: 533636948}
   lockedOverlay: {fileID: 1779412987}
   nameText: {fileID: 218667938}

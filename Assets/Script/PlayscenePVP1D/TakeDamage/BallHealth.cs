@@ -34,6 +34,24 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     private BallNo ballNo;
 
+    [Header("Death - biến mất sau khi các bi dừng")]
+    [Tooltip("BẬT = bi hết HP đứng yên tại chỗ, chỉ biến mất khi TẤT CẢ bi trên bàn đã dừng. TẮT = như cũ (biến mất ngay)")]
+    public bool vanishAfterBallsStop = true;
+    [Tooltip("BẬT = bi hết HP vẫn tiếp tục lăn và va chạm bình thường cho tới khi dừng. TẮT = đứng yên ngay tại chỗ như cũ")]
+    public bool deadBallKeepsMoving = true;
+    [Tooltip("Vận tốc nhỏ hơn mức này = coi là đã dừng (đơn vị m/s)")]
+    public float stopSpeed = 0.05f;
+    [Tooltip("Vận tốc xoay nhỏ hơn mức này = coi là đã dừng (rad/s)")]
+    public float stopAngularSpeed = 0.5f;
+    [Tooltip("Các bi phải đứng yên liên tục chừng này giây mới tính là đã dừng")]
+    public float settleTime = 0.3f;
+    [Tooltip("An toàn: chờ tối đa chừng này giây rồi biến mất luôn, tránh bi kẹt mãi")]
+    public float maxWaitTime = 10f;
+
+    /// <summary>Bi đã hết HP (có thể vẫn đang hiện trên bàn chờ biến mất)</summary>
+    public bool IsDead => isDead;
+
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -74,6 +92,47 @@ public class BallHealth : MonoBehaviour, IDamageable
                 healthFill.color = c;
             }
         }
+    }
+
+    
+
+    /// <summary>Bi đã "không còn trên bàn" về mặt luật chơi: bị tắt hoặc đã hết HP</summary>
+    public static bool IsGone(BallNo b)
+    {
+        if (b == null || !b.gameObject.activeInHierarchy) return true;
+        BallHealth h = b.GetComponent<BallHealth>();
+        return h != null && h.isDead;
+    }
+
+    // true nếu mọi bi đang hoạt động đã đứng yên; movingName = tên bi còn chạy (để debug)
+    private bool AreAllBallsStopped(out string movingName)
+    {
+        movingName = null;
+        BallNo[] balls = FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+
+        float v2 = stopSpeed * stopSpeed;
+        float w2 = stopAngularSpeed * stopAngularSpeed;
+
+        foreach (BallNo b in balls)
+        {
+            if (!b.gameObject.activeInHierarchy) continue;
+
+            Rigidbody r = b.GetComponent<Rigidbody>();
+            if (r == null || r.isKinematic) continue;   // bi chết (kinematic) và bi bị giữ không tính
+
+            if (r.linearVelocity.sqrMagnitude > v2 || r.angularVelocity.sqrMagnitude > w2)
+            {
+                movingName = b.name;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    [ContextMenu("Test: Giết bi này")]
+    private void TestKill()
+    {
+        TakeDamage(maxHealth * 10f);
     }
 
     public void TakeDamage(float damage)
@@ -159,7 +218,28 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     void Die()
     {
-        
+        //if (isDead) return;
+
+        //isDead = true;
+
+        //Debug.Log(gameObject.name + " chết!");
+
+        //Collider col = GetComponent<Collider>();
+
+        //if (col != null)
+        //    col.enabled = false;
+
+        //Rigidbody rb = GetComponent<Rigidbody>();
+
+        //if (rb != null)
+        //{
+        //    rb.linearVelocity = Vector3.zero;
+        //    rb.angularVelocity = Vector3.zero;
+
+        //    rb.isKinematic = true;
+        //}
+
+        //StartCoroutine(DeathRoutine());
 
         if (isDead) return;
 
@@ -167,38 +247,97 @@ public class BallHealth : MonoBehaviour, IDamageable
 
         Debug.Log(gameObject.name + " chết!");
 
-        Collider col = GetComponent<Collider>();
+        bool keepMoving = vanishAfterBallsStop && deadBallKeepsMoving;
 
-        if (col != null)
-            col.enabled = false;
-
-        Rigidbody rb = GetComponent<Rigidbody>();
-
-        if (rb != null)
+        if (keepMoving)
         {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-
-            rb.isKinematic = true;
+            // Giữ nguyên collider + rigidbody: bi tiếp tục lăn và va chạm cho tới khi dừng
+            Debug.Log($"<color=orange>[BallHealth] {name} hết HP nhưng vẫn lăn tiếp cho tới khi dừng</color>");
+        }
+        else
+        {
+            FreezeBody();   // hành vi cũ: đứng yên ngay
         }
 
         StartCoroutine(DeathRoutine());
     }
 
+    private void FreezeBody()
+    {
+        Collider col = GetComponent<Collider>();
+        if (col != null)
+            col.enabled = false;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.isKinematic = true;
+        }
+    }
+
     private IEnumerator DeathRoutine()
     {
         // Chờ damage chain settle
+        //yield return new WaitForSeconds(0.25f);
+
+        //PocketTowPs pocket =
+        //    FindFirstObjectByType<PocketTowPs>();
+
+        //if (pocket != null)
+        //{
+        //    pocket.OnBallDestroyed(gameObject);
+        //}
+
+        //yield return StartCoroutine(ExplodeRoutine());
+
         yield return new WaitForSeconds(0.25f);
 
-        PocketTowPs pocket =
-            FindFirstObjectByType<PocketTowPs>();
-
+        // Báo luật chơi NGAY (tính điểm, giữ lượt) - GIỮ NGUYÊN thời điểm này
+        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
         if (pocket != null)
         {
             pocket.OnBallDestroyed(gameObject);
         }
 
+        // MỚI: đứng yên chờ tất cả bi dừng rồi mới biến mất
+        if (vanishAfterBallsStop)
+        {
+            yield return StartCoroutine(WaitUntilAllBallsStopped());
+        }
+
         yield return StartCoroutine(ExplodeRoutine());
+    }
+
+    private IEnumerator WaitUntilAllBallsStopped()
+    {
+        const float step = 0.1f;
+        WaitForSeconds wait = new WaitForSeconds(step);
+
+        float waited = 0f;
+        float stillTime = 0f;
+        string moving = null;
+
+        Debug.Log($"<color=orange>[BallHealth] {name} hết HP -> đứng yên chờ các bi dừng</color>");
+
+        while (waited < maxWaitTime)
+        {
+            if (AreAllBallsStopped(out moving)) stillTime += step;
+            else stillTime = 0f;
+
+            if (stillTime >= settleTime)
+            {
+                Debug.Log($"<color=orange>[BallHealth] Các bi đã dừng sau {waited:0.0}s -> {name} biến mất</color>");
+                yield break;
+            }
+
+            yield return wait;
+            waited += step;
+        }
+
+        Debug.LogWarning($"[BallHealth] {name} chờ quá {maxWaitTime}s vẫn có bi chưa dừng (bi '{moving}'). Biến mất luôn. " +
+                         "Nếu hay gặp, tăng Stop Speed / Stop Angular Speed.");
     }
     public void Explode()
     {
@@ -211,6 +350,26 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     private IEnumerator ExplodeRoutine()
     {
+        //float t = 0f;
+
+        //Vector3 startScale = transform.localScale;
+
+        //while (t < 1f)
+        //{
+        //    transform.localScale =
+        //        Vector3.Lerp(startScale, Vector3.zero, t);
+
+        //    t += Time.deltaTime * 4f;
+
+        //    yield return null;
+        //}
+
+        //transform.localScale = Vector3.zero;
+
+        //gameObject.SetActive(false);
+
+        FreezeBody();   // MỚI: bi đã dừng -> tắt va chạm trước khi thu nhỏ
+
         float t = 0f;
 
         Vector3 startScale = transform.localScale;

@@ -1070,6 +1070,76 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &57614305
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 57614307}
+  - component: {fileID: 57614306}
+  m_Layer: 0
+  m_Name: BallForceFieldSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &57614306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57614305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 245d670be19e9a746a67c51d64aaa523, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fallbackBallRadius: 0.0285
+  excludedBallNumbers: 08000000
+  contactGapRatio: 0.01
+  edgeForceFactor: 0.5
+  ringMaterial: {fileID: 2100000, guid: 6c3b332ede0c63a4ca76f710da85f7a0, type: 2}
+  ringSegments: 64
+  ringWidthRatio: 0.25
+  ringLiftRatio: 0.12
+  ringMinAlpha: 0.65
+  showFillDisc: 1
+  fillAlpha: 0.2
+  showFlowWaves: 1
+  flowWaveCount: 2
+  flowWaveSpeed: 1.5
+  showPreviewWhenSelected: 1
+  previewAlpha: 0.45
+  pauseTimerWhenBallPotted: 1
+  maxPausedSeconds: 3
+  ringHeightOffset: 0.004
+  useManualTableY: 0
+  manualTableY: 0
+  forceMultiplier: 2
+  overcomeStopThreshold: 1
+  stopThresholdSafety: 1.5
+  debugDiagnostics: 1
+  diagnosticInterval: 0.15
+--- !u!4 &57614307
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57614305}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.31, y: 1.26, z: -0.17}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &57925570 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3298807242385431752, guid: 69c4d56ba1a80404480878517e910291, type: 3}
@@ -10028,6 +10098,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4491929870674011261, guid: 10d32b47a32e2624eaac71edcaaf92da, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1494089769}
+    - targetCorrespondingSourceObject: {fileID: 4491929870674011261, guid: 10d32b47a32e2624eaac71edcaaf92da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1494089770}
   m_SourcePrefab: {fileID: 100100000, guid: 10d32b47a32e2624eaac71edcaaf92da, type: 3}
 --- !u!4 &505794388 stripped
 Transform:
@@ -21389,14 +21462,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 0.98091537, b: 0.035848916, a: 0.47843137}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -25089,6 +25162,26 @@ MonoBehaviour:
   reticle: {fileID: 1076645157}
   reticleImage: {fileID: 1076645158}
   joystickAnchor: {fileID: 1842887841}
+  glowCandidates: 1
+  glowColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  glowSelectedColor: {r: 0.35, g: 1, b: 0.5, a: 1}
+  glowScale: 2.2
+  glowSelectedScale: 2.9
+  glowMinAlpha: 0.45
+  glowMaxAlpha: 0.95
+  glowPulseSpeed: 4
+  glowSortingOrder: 50
+  tapSelectBalls: 1
+  tapRadiusPixels: 80
+  tapSelectedAgainToConfirm: 1
+  preselectTarget: 0
+  othersGlowAfterPick: 0
+  tapEmptyToClear: 1
+  showReticle: 1
+  selectedGlowUnderBall: 1
+  selectedGlowAlpha: 0.55
+  selectedGlowLift: 0.03
+  showJoystick: 0
   candidateTemplate: {fileID: 0}
   candidateRingSize: 60
   candidateColor: {r: 1, g: 1, b: 1, a: 0.4}
@@ -27847,6 +27940,8 @@ MonoBehaviour:
   curveStrength: 0.3
   visualTransform: {fileID: 505794388}
   scaleConfig: {fileID: 11400000, guid: d20981f3df464704d9c4b54bcd89c774, type: 2}
+  blinkDuration: 4
+  blinkInterval: 0.25
 --- !u!114 &1494089768
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27877,6 +27972,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8668a15fdd468d444a05f2be4b232b70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1494089770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1494089755}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 245d670be19e9a746a67c51d64aaa523, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fallbackBallRadius: 0.0285
+  excludedBallNumbers: 08000000
+  contactGapRatio: 0.01
+  edgeForceFactor: 0.5
+  ringMaterial: {fileID: 2100000, guid: 6c3b332ede0c63a4ca76f710da85f7a0, type: 2}
+  ringSegments: 64
+  ringWidthRatio: 0.25
+  ringLiftRatio: 0.12
+  ringMinAlpha: 0.65
+  showFillDisc: 1
+  fillAlpha: 0.2
+  showFlowWaves: 1
+  flowWaveCount: 2
+  flowWaveSpeed: 1.5
+  showPreviewWhenSelected: 1
+  previewAlpha: 0.45
+  pauseTimerWhenBallPotted: 1
+  maxPausedSeconds: 3
+  ringHeightOffset: 0.004
+  useManualTableY: 0
+  manualTableY: 0
+  forceMultiplier: 1
+  overcomeStopThreshold: 1
+  stopThresholdSafety: 1.5
+  debugDiagnostics: 1
+  diagnosticInterval: 0.15
 --- !u!1 &1505269554
 GameObject:
   m_ObjectHideFlags: 0
@@ -34380,6 +34513,9 @@ MonoBehaviour:
   ballButtonPrefab: {fileID: 4136774709242064134, guid: 9e85ddfde2b403448b6b072bdf2c29ee, type: 3}
   tapToActivate: 1
   ignoreTapOverInteractiveUI: 1
+  largeUiBackgroundFraction: 0.35
+  showTapDebugOnScreen: 0
+  showRingStatusOnScreen: 0
 --- !u!4 &1820324531
 Transform:
   m_ObjectHideFlags: 0
@@ -43557,4 +43693,5 @@ SceneRoots:
   - {fileID: 1315624735}
   - {fileID: 1820324531}
   - {fileID: 593831511}
+  - {fileID: 57614307}
   - {fileID: 449378253}

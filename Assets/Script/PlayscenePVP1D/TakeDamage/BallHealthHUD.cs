@@ -762,7 +762,9 @@ public class BallHealthHUD : MonoBehaviour
 
     static bool IsAlive(Slot s)
     {
-        return s.ball != null && s.ball.gameObject.activeInHierarchy;
+        //return s.ball != null && s.ball.gameObject.activeInHierarchy;
+        if (s.ball == null || !s.ball.gameObject.activeInHierarchy) return false;
+        return s.health == null || !s.health.IsDead;
     }
 
     void ApplyState(Slot s, bool alive, bool visible, float alpha)

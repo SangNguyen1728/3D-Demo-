@@ -4,39 +4,6 @@ using UnityEngine.UI;
 
 public class BallSelectionButtonUI : MonoBehaviour
 {
-    //[Tooltip("Config bi mà nút này đại diện (Normal / Grow / Shrink)")]
-    //public BallScaleConfig config;
-
-    //[Tooltip("Object viền/khung sáng hiển thị khi bi này đang được chọn")]
-    //public GameObject highlightFrame;
-
-    //private Button button;
-
-    //void Start()
-    //{
-    //    button = GetComponent<Button>();
-
-    //    button.onClick.AddListener(() =>
-    //    {
-    //        BallInventoryManager.Instance.SelectBall(config);
-    //    });
-
-    //    BallInventoryManager.Instance.OnBallSelected += HandleSelectionChanged;
-
-    //    HandleSelectionChanged(BallInventoryManager.Instance.CurrentConfig);
-    //}
-
-    //void OnDestroy()
-    //{
-    //    if (BallInventoryManager.Instance != null)
-    //        BallInventoryManager.Instance.OnBallSelected -= HandleSelectionChanged;
-    //}
-
-    //private void HandleSelectionChanged(BallScaleConfig selected)
-    //{
-    //    if (highlightFrame != null)
-    //        highlightFrame.SetActive(selected == config);
-    //}
 
     [Tooltip("Config bi mà nút này đại diện")]
     public BallScaleConfig config;

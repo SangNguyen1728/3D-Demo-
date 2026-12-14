@@ -558,6 +558,15 @@ public class PocketTowPs : MonoBehaviour
 
         lastBallEventTime = Time.time;
 
+        BallHealth deadCheck = ball.GetComponent<BallHealth>();
+        if (deadCheck != null && deadCheck.IsDead)
+        {
+            Debug.Log($"<color=orange>[PocketTowPs] Bi chết {ball.name} lăn vào lỗ -> chỉ cho biến mất, không tính điểm lần 2</color>");
+            ball.gameObject.SetActive(false);
+            CompletePendingEvent();
+            return;
+        }
+
         if (gameEnd) return;
 
         if (ball.CompareTag("CueBall"))
@@ -1352,7 +1361,11 @@ public class PocketTowPs : MonoBehaviour
     {
         cueStickController.moveCueBallAllow = true;
 
-        if(selectedGroupText.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).normalizedTime > 1.0f)
+        if (cueStickController.englishController != null)
+            cueStickController.englishController.StartBlink();
+
+
+        if (selectedGroupText.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).normalizedTime > 1.0f)
         {
             foulText.GetComponent<Animator>().SetTrigger("ShowTrigger");
         }
