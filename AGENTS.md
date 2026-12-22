@@ -7,6 +7,7 @@ Unity 6 (6000.0.47f1) 3D billiards/pool game with PvP, character skills, and mul
 - **Scenes**: `Assets/Scenes/HomeScene.unity` (main menu), `Assets/Scenes/PlayScene.unity` (gameplay), `Assets/Scenes/LoadingScene.unity`
 - **Build Target**: StandaloneWindows64 (verified: StandaloneOSX also builds)
 - **Test Framework**: `com.unity.test-framework` (NUnit) — run via Unity Editor → Window → General → Test Runner. No test files exist yet; add under `Assets/Tests/`.
+- **Assembly Definitions**: `Assets/Script/Core/Core.asmdef` — contains `StaminaManager`, `StaminaManagerRegistry` (no gameplay dependencies). Most gameplay scripts remain in `Assembly-CSharp` due to heavy interdependencies; add more `.asmdef` files as dependencies are reduced.
 
 ## Key Architecture
 - **Entry Points**: `GameManager` (UI flow), `CueStickController` (shot logic), `PocketTowPs` (game rules)

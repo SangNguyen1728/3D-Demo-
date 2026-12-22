@@ -76,7 +76,6 @@
     <Compile Include="Assets/Script/HomeScript/HomeScreen/ModeButtonUI.cs" />
     <Compile Include="Assets/Script/PlayscenePVP1D/Glaszek/HolePlacementController.cs" />
     <Compile Include="Assets/Script/HomeScript/HomeScreen/GameModeSO.cs" />
-    <Compile Include="Assets/Script/StaminaManager.cs" />
     <Compile Include="Assets/Script/SkillTooltipUI.cs" />
     <Compile Include="Assets/Script/CueBall/BallInventoryManager.cs" />
     <Compile Include="Assets/Script/PlayscenePVP1D/Glaszek/HoleSpawnSkill.cs" />
@@ -125,7 +124,6 @@
     <Compile Include="Assets/Script/PlayscenePVP1D/TakeDamage/BallHealthHUD.cs" />
     <Compile Include="Assets/Script/PlayscenePVP1D/Beelzita/MouseSkill.cs" />
     <Compile Include="Assets/Script/PlayscenePVP1D/Beelzita/BeelzitaManager.cs" />
-    <Compile Include="Assets/Script/StaminaManagerRegistry.cs" />
     <Compile Include="Assets/Script/PlayscenePVP1D/Cue/CueBallSensor.cs" />
     <Compile Include="Assets/Script/HomeScript/Character/Character Registry.cs" />
     <Compile Include="Assets/Script/HomeScript/HomeScreen/UI Layer/CharacterSelectUI.cs" />
@@ -1169,6 +1167,10 @@
       <HintPath>/Applications/Unity/Hub/Editor/6000.0.66f1/Unity.app/Contents/NetStandard/compat/2.1.0/shims/netfx/mscorlib.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime">
+      <HintPath>Library/ScriptAssemblies/Unity.RenderPipelines.Universal.2D.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="UnityEditor.UI.Analytics">
       <HintPath>Library/ScriptAssemblies/UnityEditor.UI.Analytics.dll</HintPath>
       <Private>False</Private>
@@ -1401,12 +1403,9 @@
       <HintPath>Library/ScriptAssemblies/Unity.SysrootPackage.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Unity.RenderPipelines.Universal.2D.Runtime">
-      <HintPath>Library/ScriptAssemblies/Unity.RenderPipelines.Universal.2D.Runtime.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="Core.csproj" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup>
