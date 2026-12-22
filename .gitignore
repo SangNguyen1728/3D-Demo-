@@ -2,6 +2,8 @@
 /[Tt]emp/
 /[Oo]bj/
 /[Bb]uild/
+/Builds/
+/.vscode/
 /Logs/
 /[MemoryCaptures]/
 /UserSettings/
