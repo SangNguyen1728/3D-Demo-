@@ -2,6 +2,7 @@
 using UnityEngine.UI;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 
 public class BallHealth : MonoBehaviour, IDamageable
@@ -48,9 +49,28 @@ public class BallHealth : MonoBehaviour, IDamageable
     [Tooltip("An toàn: chờ tối đa chừng này giây rồi biến mất luôn, tránh bi kẹt mãi")]
     public float maxWaitTime = 10f;
 
-    /// <summary>Bi đã hết HP (có thể vẫn đang hiện trên bàn chờ biến mất)</summary>
     public bool IsDead => isDead;
 
+
+    void Awake()
+    {
+        BallHealthRegistry.Register(this);
+    }
+
+    void OnEnable()
+    {
+        BallHealthRegistry.OnHealthActivated(this);
+    }
+
+    void OnDisable()
+    {
+        BallHealthRegistry.OnHealthDeactivated(this);
+    }
+
+    void OnDestroy()
+    {
+        BallHealthRegistry.Unregister(this);
+    }
 
     void Start()
     {
@@ -96,7 +116,6 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     
 
-    /// <summary>Bi đã "không còn trên bàn" về mặt luật chơi: bị tắt hoặc đã hết HP</summary>
     public static bool IsGone(BallNo b)
     {
         if (b == null || !b.gameObject.activeInHierarchy) return true;
@@ -104,11 +123,10 @@ public class BallHealth : MonoBehaviour, IDamageable
         return h != null && h.isDead;
     }
 
-    // true nếu mọi bi đang hoạt động đã đứng yên; movingName = tên bi còn chạy (để debug)
     private bool AreAllBallsStopped(out string movingName)
     {
         movingName = null;
-        BallNo[] balls = FindObjectsByType<BallNo>(FindObjectsSortMode.None);
+        IReadOnlyList<BallNo> balls = BallRegistry.All;
 
         float v2 = stopSpeed * stopSpeed;
         float w2 = stopAngularSpeed * stopAngularSpeed;
@@ -147,7 +165,7 @@ public class BallHealth : MonoBehaviour, IDamageable
         if (ballNo != null && ballNo.isEightBall)
         {
             PocketTowPs pocket =
-                FindFirstObjectByType<PocketTowPs>();
+                GameServices.PocketTowPs;
 
             if (pocket != null)
             {
@@ -218,28 +236,14 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     void Die()
     {
-        //if (isDead) return;
 
-        //isDead = true;
 
-        //Debug.Log(gameObject.name + " chết!");
 
-        //Collider col = GetComponent<Collider>();
 
-        //if (col != null)
-        //    col.enabled = false;
 
-        //Rigidbody rb = GetComponent<Rigidbody>();
 
-        //if (rb != null)
-        //{
-        //    rb.linearVelocity = Vector3.zero;
-        //    rb.angularVelocity = Vector3.zero;
 
-        //    rb.isKinematic = true;
-        //}
 
-        //StartCoroutine(DeathRoutine());
 
         if (isDead) return;
 
@@ -251,7 +255,6 @@ public class BallHealth : MonoBehaviour, IDamageable
 
         if (keepMoving)
         {
-            // Giữ nguyên collider + rigidbody: bi tiếp tục lăn và va chạm cho tới khi dừng
             Debug.Log($"<color=orange>[BallHealth] {name} hết HP nhưng vẫn lăn tiếp cho tới khi dừng</color>");
         }
         else
@@ -280,22 +283,14 @@ public class BallHealth : MonoBehaviour, IDamageable
     private IEnumerator DeathRoutine()
     {
         // Chờ damage chain settle
-        //yield return new WaitForSeconds(0.25f);
 
-        //PocketTowPs pocket =
-        //    FindFirstObjectByType<PocketTowPs>();
 
-        //if (pocket != null)
-        //{
-        //    pocket.OnBallDestroyed(gameObject);
-        //}
 
-        //yield return StartCoroutine(ExplodeRoutine());
 
         yield return new WaitForSeconds(0.25f);
 
         // Báo luật chơi NGAY (tính điểm, giữ lượt) - GIỮ NGUYÊN thời điểm này
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             pocket.OnBallDestroyed(gameObject);
@@ -350,23 +345,12 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     private IEnumerator ExplodeRoutine()
     {
-        //float t = 0f;
 
-        //Vector3 startScale = transform.localScale;
 
-        //while (t < 1f)
-        //{
-        //    transform.localScale =
-        //        Vector3.Lerp(startScale, Vector3.zero, t);
 
-        //    t += Time.deltaTime * 4f;
 
-        //    yield return null;
-        //}
 
-        //transform.localScale = Vector3.zero;
 
-        //gameObject.SetActive(false);
 
         FreezeBody();   // MỚI: bi đã dừng -> tắt va chạm trước khi thu nhỏ
 
@@ -444,9 +428,6 @@ public class BallHealth : MonoBehaviour, IDamageable
     // Thêm method public
     public void BlinkOnRespawn(float duration = 3f)
     {
-        //if (blinkRoutine != null)
-        //    StopCoroutine(blinkRoutine);
-        //blinkRoutine = StartCoroutine(BlinkRoutine(duration));
 
         if (isEnemyBlinkActive) return; // Không chồng nếu đang blink theo lượt
 
@@ -458,28 +439,14 @@ public class BallHealth : MonoBehaviour, IDamageable
 
     private IEnumerator BlinkRoutine(float duration)
     {
-        //float elapsed = 0f;
-        //float blinkInterval = 0.15f;
-        //bool visible = true;
 
-        //Renderer[] renderers = GetComponentsInChildren<Renderer>();
 
-        //while (elapsed < duration)
-        //{
-        //    visible = !visible;
 
         //    foreach (var r in renderers)
-        //        r.enabled = visible;
 
-        //    yield return new WaitForSeconds(blinkInterval);
-        //    elapsed += blinkInterval;
-        //}
 
-        //// Đảm bảo hiện lại sau khi hết nhấp nháy
         //foreach (var r in renderers)
-        //    r.enabled = true;
 
-        //blinkRoutine = null;
         Renderer[] renderers = GetComponentsInChildren<Renderer>();
         float elapsed = 0f;
         float blinkInterval = 0.15f;
@@ -503,21 +470,9 @@ public class BallHealth : MonoBehaviour, IDamageable
     // Blink liên tục khi là lượt địch, tắt khi không phải
     public void BlinkEnemyBall(bool enable)
     {
-        //if (enemyBlinkRoutine != null)
-        //{
-        //    StopCoroutine(enemyBlinkRoutine);
-        //    enemyBlinkRoutine = null;
-        //}
 
-        //// Đảm bảo renderer hiện lại khi tắt
         //if (!enable)
-        //{
-        //    Renderer[] renderers = GetComponentsInChildren<Renderer>();
-        //    foreach (var r in renderers) r.enabled = true;
-        //    return;
-        //}
 
-        //enemyBlinkRoutine = StartCoroutine(EnemyBlinkRoutine());
 
         isEnemyBlinkActive = enable;
 

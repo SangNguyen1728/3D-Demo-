@@ -6,7 +6,7 @@ public class BallCollisionNotifier : MonoBehaviour
 
     void Start()
     {
-        cue = FindFirstObjectByType<CueStickController>();
+        cue = GameServices.CueStickController;
     }
 
     void OnCollisionEnter(Collision collision)

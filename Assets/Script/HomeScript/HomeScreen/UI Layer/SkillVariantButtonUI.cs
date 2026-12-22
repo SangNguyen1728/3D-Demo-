@@ -7,39 +7,16 @@ using System.Collections;
 
 public class SkillVariantButtonUI : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
-    //public Button button;
-    //public TMP_Text titleText;
-    //public Image iconImage;
-    //public GameObject selectedHighlight;
-    //public GameObject lockedOverlay;
 
-    //public BaseSkills VariantData { get; private set; }
 
-    //private Action<BaseSkills> onClickCallback;
 
-    //public void Setup(BaseSkills variant, bool isUnlocked, Action<BaseSkills> callback)
-    //{
-    //    VariantData = variant;
-    //    onClickCallback = callback;
 
-    //    if (titleText != null) titleText.text = variant.skillName;
-    //    if (iconImage != null && variant.icon != null) iconImage.sprite = variant.icon;
 
-    //    button.interactable = isUnlocked;
-    //    if (lockedOverlay != null) lockedOverlay.SetActive(!isUnlocked);
 
-    //    button.onClick.RemoveAllListeners();
     //    if (isUnlocked)
-    //        button.onClick.AddListener(() => onClickCallback?.Invoke(VariantData));
 
-    //    SetSelected(false);
-    //}
 
     //public void SetSelected(bool isSelected)
-    //{
-    //    if (selectedHighlight != null)
-    //        selectedHighlight.SetActive(isSelected);
-    //}
 
     public Button button;
     public TMP_Text titleText;
@@ -90,7 +67,6 @@ public class SkillVariantButtonUI : MonoBehaviour, IPointerDownHandler, IPointer
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        // ngón tay/chuột trượt ra ngoài nút trong lúc đang giữ -> huỷ luôn, tránh kẹt popup
         CancelHold();
     }
 
@@ -119,7 +95,6 @@ public class SkillVariantButtonUI : MonoBehaviour, IPointerDownHandler, IPointer
 
     private void OnDisable()
     {
-        // đề phòng nút bị destroy/disable đột ngột trong lúc đang giữ (VD đổi nhân vật, đóng panel)
         CancelHold();
     }
 }

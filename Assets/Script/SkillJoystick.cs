@@ -4,54 +4,25 @@ using UnityEngine.EventSystems;
 public class SkillJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
     //[Tooltip("Image tay cầm (con của nền, anchor giữa, Raycast Target TẮT)")]
-    //public RectTransform handle;
 
     //[Tooltip("Bán kính kéo tối đa của tay cầm (đơn vị UI). Nên nhỏ hơn nửa kích thước nền.")]
-    //public float radius = 70f;
 
-    //public Vector2 Value { get; private set; }
 
-    //private RectTransform baseRt;
 
     //private void Awake()
-    //{
-    //    baseRt = transform as RectTransform;
-    //}
 
     //public void OnPointerDown(PointerEventData eventData)
-    //{
-    //    OnDrag(eventData);
-    //}
 
     //public void OnDrag(PointerEventData eventData)
-    //{
-    //    if (baseRt == null) baseRt = transform as RectTransform;
-    //    if (baseRt == null) return;
 
-    //    Vector2 local;
     //    if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(baseRt, eventData.position, eventData.pressEventCamera, out local))
-    //        return;
 
-    //    Vector2 clamped = Vector2.ClampMagnitude(local, radius);
-    //    if (handle != null) handle.anchoredPosition = clamped;
-    //    Value = radius > 0f ? clamped / radius : Vector2.zero;
-    //}
 
     //public void OnPointerUp(PointerEventData eventData)
-    //{
-    //    ResetValue();
-    //}
 
     //public void ResetValue()
-    //{
-    //    Value = Vector2.zero;
-    //    if (handle != null) handle.anchoredPosition = Vector2.zero;
-    //}
 
     //private void OnDisable()
-    //{
-    //    ResetValue();
-    //}
 
     [Tooltip("Image tay cầm (con của nền, anchor giữa, Raycast Target TẮT)")]
     public RectTransform handle;

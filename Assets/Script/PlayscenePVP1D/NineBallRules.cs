@@ -7,11 +7,6 @@ public class NineBallRules : MonoBehaviour
     // Tìm bi có số nhỏ nhất hiện còn trên bàn
     public int GetCurrentTargetBall(List<int> pottedBalls)
     {
-        //for (int i = 1; i <= 9; i++)
-        //{
-        //    if (!pottedBalls.Contains(i)) return i;
-        //}
-        //return -1; // Đã vào hết bi
 
         for (int i = 1; i <= 9; i++)
         {
@@ -26,7 +21,6 @@ public class NineBallRules : MonoBehaviour
         return firstBallHit == currentTarget;
     }
 
-    // Kiểm tra điều kiện thắng (Vào bi số 9 mà không phạm lỗi)
     public bool CheckWinCondition(int ballPotted, bool isFoul)
     {
         return (ballPotted == 9 && !isFoul);

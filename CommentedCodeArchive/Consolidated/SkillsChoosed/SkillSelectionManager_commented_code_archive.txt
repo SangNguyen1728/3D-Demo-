@@ -1,0 +1,2400 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/SkillsChoosed/SkillSelectionManager.cs
+Total blocks: 296
+Total commented lines: 612
+Generated: 2026-12-22T02:03:27.964Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/296
+Lines: 6-6 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+6:     //public static SkillSelectionManager Instance { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 2/296
+Lines: 8-8 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+8:     //public enum State { Idle, Delay, Selecting, Ready, Targeting, Closed }
+
+--------------------------------------------------------------------------------
+BLOCK 3/296
+Lines: 10-12 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+10:     //[Header("References (để trống sẽ tự tìm)")]
+  11:     //public PocketTowPs pocket;
+  12:     //public CueStickController cueStick;
+
+--------------------------------------------------------------------------------
+BLOCK 4/296
+Lines: 14-17 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+14:     //[Header("Timing")]
+  15:     //[Tooltip("Chờ thêm sau khi bi dừng. CueStickController đã tự chờ ~1s ổn định nên để 0.")]
+  16:     //public float delayBeforeWindow = 0f;
+  17:     //public float selectionDuration = 3f;
+
+--------------------------------------------------------------------------------
+BLOCK 5/296
+Lines: 19-23 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+19:     //[Header("Khi nào có cửa sổ")]
+  20:     //[Tooltip("Cửa sổ chỉ mở từ cú đánh thứ N trở đi. 3 = bắt đầu ở cú thứ 3.")]
+  21:     //public int firstShotWithWindow = 3;
+  22:     //[Tooltip("true = nếu không ai đủ stamina (hoặc không dùng được) cho skill nào thì không mở cửa sổ.")]
+  23:     //public bool hideIfNobodyCanAfford = false;
+
+--------------------------------------------------------------------------------
+BLOCK 6/296
+Lines: 25-27 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+25:     //[Header("Đồng hồ lượt")]
+  26:     //[Tooltip("true = đóng băng đồng hồ lượt trong lúc khóa input (Delay/Selecting/Targeting).")]
+  27:     //public bool freezeTurnTimerWhileLocked = true;
+
+--------------------------------------------------------------------------------
+BLOCK 7/296
+Lines: 29-30 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+29:     //[Tooltip("true = đồng hồ lượt (thanh xanh) CHỈ bắt đầu chạy sau khi giai đoạn dùng skill (thanh đỏ) kết thúc. false = đồng hồ lượt chạy lại ngay khi người trong lượt giành được skill. Cần Freeze Turn Timer While Locked bật.")]
+  30:     //public bool freezeTurnTimerDuringSkill = true;
+
+--------------------------------------------------------------------------------
+BLOCK 8/296
+Lines: 32-34 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+32:     //[Header("Phạt khi giành skill mà không dùng")]
+  33:     //[Tooltip("Số stamina bị trừ cố định nếu giành skill nhưng không dùng. 0 = tắt phạt.")]
+  34:     //public float unusedGrabPenaltyFlat = 20f;
+
+--------------------------------------------------------------------------------
+BLOCK 9/296
+Lines: 36-38 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+36:     //[Header("Thời hạn dùng skill đã giành")]
+  37:     //[Tooltip("Số giây được dùng skill sau khi giành. Hết giờ chưa dùng -> bị phạt và khóa skill. 0 = không giới hạn.")]
+  38:     //public float readyDuration = 7f;
+
+--------------------------------------------------------------------------------
+BLOCK 10/296
+Lines: 40-44 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+40:     //[Header("Chọn vùng / chọn mục tiêu")]
+  41:     //[Tooltip("Thời gian tối đa ở chế độ chọn. Hết giờ = hủy. 0 = không giới hạn.")]
+  42:     //public float targetingDuration = 10f;
+  43:     //[Tooltip("true = bấm Hủy hoặc hết giờ ở chế độ chọn thì bị phạt như 'giành mà không dùng'.")]
+  44:     //public bool cancelPenalizes = true;
+
+--------------------------------------------------------------------------------
+BLOCK 11/296
+Lines: 46-48 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+46:     //[Header("Skill giành ngoài lượt")]
+  47:     //[Tooltip("true = trong lúc người NGOÀI lượt đang giữ / chọn skill, người trong lượt bị khóa ngắm + đánh và đồng hồ lượt dừng, để người giành có đủ thời gian dùng skill. false = người trong lượt vẫn đánh được (đánh trước khi skill được dùng thì người giành bị phạt).")]
+  48:     //public bool lockTurnPlayerWhileOutOfTurnSkill = true;
+
+--------------------------------------------------------------------------------
+BLOCK 12/296
+Lines: 50-51 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+50:     //[Header("Debug")]
+  51:     //public bool verboseLog = true;
+
+--------------------------------------------------------------------------------
+BLOCK 13/296
+Lines: 53-64 (12 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+53:     //// ===== Trạng thái cho UI đọc =====
+  54:     //public State CurrentState { get; private set; } = State.Idle;
+  55:     //public int TurnPlayer { get; private set; }
+  56:     //public float TimeLeft { get; private set; }
+  57:     //public int ReadyPlayer { get; private set; }
+  58:     //public int ReadySlot { get; private set; }
+  59:     //public float ReadyTimeLeft { get; private set; }
+  60:     //public string LastMessage { get; private set; } = "";
+  61:     //public float LastMessageTime { get; private set; } = -999f;
+  62:     //public bool IsInDelay => CurrentState == State.Delay;
+  63:     //public bool IsSelecting => CurrentState == State.Selecting;
+  64:     //public bool IsTargeting => CurrentState == State.Targeting;
+
+--------------------------------------------------------------------------------
+BLOCK 14/296
+Lines: 66-69 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+66:     //public bool IsOutOfTurnSkillPending =>
+  67:     //   lockTurnPlayerWhileOutOfTurnSkill &&
+  68:     //   (CurrentState == State.Ready || CurrentState == State.Targeting) &&
+  69:     //   ReadyPlayer != TurnPlayer;
+
+--------------------------------------------------------------------------------
+BLOCK 15/296
+Lines: 71-72 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+71:     ///// <summary>Logo phép Toggle chỉ hiện vào lượt của CHỦ NHÂN nó (tới khi chủ nhân bắt đầu cú đánh kế tiếp).</summary>
+  72:     //public bool BadgeVisible => BadgeSkill != null && pocket != null && pocket.currentPlayer == BadgePlayer;
+
+--------------------------------------------------------------------------------
+BLOCK 16/296
+Lines: 74-76 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+74:     //// Chọn vùng / mục tiêu
+  75:     //public BaseSkills TargetingSkill { get; private set; }
+  76:     //public float TargetingTimeLeft { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 17/296
+Lines: 78-80 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+78:     //// Logo phép Toggle (hiện dưới joystick tới khi bắt đầu cú đánh kế tiếp)
+  79:     //public BaseSkills BadgeSkill { get; private set; }
+  80:     //public int BadgePlayer { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 18/296
+Lines: 82-87 (6 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+82:     //// Phản hồi "skill đã khóa" cho UI
+  83:     //public bool LockFeedbackActive { get; private set; }
+  84:     //public int LockedPlayer { get; private set; }
+  85:     //public int LockedSlot { get; private set; }
+  86:     //public float LockedPenalty { get; private set; }
+  87:     //public float LockFeedbackTime { get; private set; } = -999f;
+
+--------------------------------------------------------------------------------
+BLOCK 19/296
+Lines: 89-90 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+89:     //private int shotsStarted = 0;
+  90:     //public int ShotsStarted => shotsStarted;
+
+--------------------------------------------------------------------------------
+BLOCK 20/296
+Lines: 93-94 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+93:     ///// <summary>true nếu cửa sổ sẽ mở cho cú đánh kế tiếp (dựa trên số cú đã đánh).</summary>
+  94:     //public bool WindowEnabledForNextShot => shotsStarted + 1 >= firstShotWithWindow;
+
+--------------------------------------------------------------------------------
+BLOCK 21/296
+Lines: 96-97 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+96:     //private enum RequestKind { Grab, Use, Confirm, Cancel }
+  97:     //private struct Request
+
+--------------------------------------------------------------------------------
+BLOCK 22/296
+Lines: 99-102 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+99:     //    public int player;
+ 100:     //    public int slot;
+ 101:     //    public RequestKind kind;
+ 102:     //    public SkillTargetData data;
+
+--------------------------------------------------------------------------------
+BLOCK 23/296
+Lines: 105-111 (7 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+105:     //private readonly List<Request> queue = new List<Request>();
+ 106:     //private readonly List<Request> workList = new List<Request>();
+ 107:     //private readonly bool[,] usable = new bool[3, 4]; // [player 1..2, slot 1..3]
+ 108:     //private int readyFrame = -1;
+ 109:     //private int targetingFrame = -1;
+ 110:     //private bool timerFrozenByUs = false;
+ 111:     //private float lastPenaltyTaken = 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 24/296
+Lines: 113-113 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+113:     //private bool previewCommitted = false;
+
+--------------------------------------------------------------------------------
+BLOCK 25/296
+Lines: 115-116 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+115:     //// ================================================================
+ 116:     //private void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 26/296
+Lines: 118-120 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+118:     //    Instance = this;
+ 119:     //    if (pocket == null) pocket = FindFirstObjectByType<PocketTowPs>();
+ 120:     //    if (pocket == null) Debug.LogError("[SkillSelect] Không tìm thấy PocketTowPs!");
+
+--------------------------------------------------------------------------------
+BLOCK 27/296
+Lines: 122-123 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+122:     //    if (cueStick == null) cueStick = FindFirstObjectByType<CueStickController>();
+ 123:     //    if (cueStick == null) Debug.LogWarning("[SkillSelect] Không tìm thấy CueStickController (sẽ không đóng băng được đồng hồ lượt)");
+
+--------------------------------------------------------------------------------
+BLOCK 28/296
+Lines: 126-126 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+126:     //private void OnDestroy()
+
+--------------------------------------------------------------------------------
+BLOCK 29/296
+Lines: 128-128 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+128:     //    if (Instance == this) Instance = null;
+
+--------------------------------------------------------------------------------
+BLOCK 30/296
+Lines: 131-133 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+131:     //// ================================================================
+ 132:     //// API GỌI TỪ BÊN NGOÀI
+ 133:     //// ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 31/296
+Lines: 135-136 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+135:     ///// <summary>Gọi cuối CueStickController.OnAllBallsStoppedAction (sau khi đã xử lý đổi lượt).</summary>
+ 136:     //public void BeginSelection(int turnPlayerNumber)
+
+--------------------------------------------------------------------------------
+BLOCK 32/296
+Lines: 138-138 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+138:     //    ClearLockFeedback();
+
+--------------------------------------------------------------------------------
+BLOCK 33/296
+Lines: 140-140 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+140:     //    if (pocket != null && pocket.gameEnd)
+
+--------------------------------------------------------------------------------
+BLOCK 34/296
+Lines: 142-143 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+142:     //        Log("BeginSelection bị bỏ qua: game đã kết thúc");
+ 143:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 35/296
+Lines: 146-146 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+146:     //    if (!WindowEnabledForNextShot)
+
+--------------------------------------------------------------------------------
+BLOCK 36/296
+Lines: 148-150 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+148:     //        CurrentState = State.Idle;
+ 149:     //        Log($"BeginSelection bị bỏ qua: mới đánh {shotsStarted} cú, cửa sổ bắt đầu từ cú thứ {firstShotWithWindow}");
+ 150:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 37/296
+Lines: 153-158 (6 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+153:     //    RevokeAllGrants();
+ 154:     //    queue.Clear();
+ 155:     //    ReadyPlayer = 0;
+ 156:     //    ReadySlot = 0;
+ 157:     //    TargetingSkill = null;
+ 158:     //    TurnPlayer = turnPlayerNumber;
+
+--------------------------------------------------------------------------------
+BLOCK 38/296
+Lines: 160-160 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+160:     //    if (delayBeforeWindow > 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 39/296
+Lines: 162-165 (4 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+162:     //        CurrentState = State.Delay;
+ 163:     //        TimeLeft = delayBeforeWindow;
+ 164:     //        FreezeTurnTimer(true);
+ 165:     //        Log($"DELAY {delayBeforeWindow}s trước khi mở cửa sổ | lượt P{TurnPlayer}");
+
+--------------------------------------------------------------------------------
+BLOCK 40/296
+Lines: 167-167 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+167:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 41/296
+Lines: 169-169 (1 lines)
+Category: GAME_RULES
+--------------------------------------------------------------------------------
+169:     //        OpenWindow();
+
+--------------------------------------------------------------------------------
+BLOCK 42/296
+Lines: 173-174 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+173:     ///// <summary>Gọi trong CueStickController.HitCueBall khi cú đánh bắt đầu.</summary>
+ 174:     //public void OnShotStarted()
+
+--------------------------------------------------------------------------------
+BLOCK 43/296
+Lines: 176-178 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+176:     //    ClearLockFeedback();
+ 177:     //    //ClearBadge();
+ 178:     //    if (BadgeSkill != null && pocket != null && pocket.currentPlayer == BadgePlayer) ClearBadge();
+
+--------------------------------------------------------------------------------
+BLOCK 44/296
+Lines: 180-181 (2 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+180:     //    shotsStarted++;
+ 181:     //    Log($"SHOT STARTED | cú đánh thứ {shotsStarted}");
+
+--------------------------------------------------------------------------------
+BLOCK 45/296
+Lines: 183-184 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+183:     //    bool hadSkill = CurrentState == State.Ready || CurrentState == State.Targeting;
+ 184:     //    int readyP = ReadyPlayer;
+
+--------------------------------------------------------------------------------
+BLOCK 46/296
+Lines: 186-186 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+186:     //    RevokeAllGrants();
+
+--------------------------------------------------------------------------------
+BLOCK 47/296
+Lines: 188-188 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+188:     //    if (CurrentState == State.Delay || CurrentState == State.Selecting || hadSkill)
+
+--------------------------------------------------------------------------------
+BLOCK 48/296
+Lines: 190-193 (4 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+190:     //        CloseWindow(hadSkill
+ 191:     //            ? $"cú đánh đã thực hiện, P{readyP} không dùng skill"
+ 192:     //            : "cú đánh đã được thực hiện",
+ 193:     //            penalizeUnused: hadSkill);
+
+--------------------------------------------------------------------------------
+BLOCK 49/296
+Lines: 197-198 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+197:     ///// <summary>Giành skill. slot = 1..3.</summary>
+ 198:     //public void RequestSkill(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 50/296
+Lines: 200-200 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+200:     //    if (player < 1 || player > 2 || slot < 1 || slot > 3)
+
+--------------------------------------------------------------------------------
+BLOCK 51/296
+Lines: 202-203 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+202:     //        Debug.LogWarning($"[SkillSelect] Request không hợp lệ: P{player} slot{slot}");
+ 203:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 52/296
+Lines: 206-207 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+206:     //    queue.Add(new Request { player = player, slot = slot, kind = RequestKind.Grab });
+ 207:     //    Log($"REQUEST SKILL P{player} slot{slot} | frame {Time.frameCount}");
+
+--------------------------------------------------------------------------------
+BLOCK 53/296
+Lines: 210-211 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+210:     ///// <summary>Người đã giành skill chọn DÙNG (chạm nút skill).</summary>
+ 211:     //public void RequestUse(int player)
+
+--------------------------------------------------------------------------------
+BLOCK 54/296
+Lines: 213-214 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+213:     //    queue.Add(new Request { player = player, slot = 0, kind = RequestKind.Use });
+ 214:     //    Log($"REQUEST USE P{player} | frame {Time.frameCount}");
+
+--------------------------------------------------------------------------------
+BLOCK 55/296
+Lines: 217-218 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+217:     ///// <summary>Bấm DUYỆT ở chế độ chọn vùng / mục tiêu.</summary>
+ 218:     //public void RequestConfirm(int player, SkillTargetData data)
+
+--------------------------------------------------------------------------------
+BLOCK 56/296
+Lines: 220-222 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+220:     //    queue.Add(new Request { player = player, slot = 0, kind = RequestKind.Confirm, data = data });
+ 221:     //    //Log($"REQUEST CONFIRM P{player} | pos={data.position} | ball={(data.ball != null ? data.ball.name : "none")} | frame {Time.frameCount}");
+ 222:     //    Log($"REQUEST CONFIRM P{player} | ball={(data.ball != null ? data.ball.name : "none")} | frame {Time.frameCount}");
+
+--------------------------------------------------------------------------------
+BLOCK 57/296
+Lines: 225-226 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+225:     ///// <summary>Bấm HỦY ở chế độ chọn vùng / mục tiêu.</summary>
+ 226:     //public void RequestCancel(int player)
+
+--------------------------------------------------------------------------------
+BLOCK 58/296
+Lines: 228-229 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+228:     //    queue.Add(new Request { player = player, slot = 0, kind = RequestKind.Cancel });
+ 229:     //    Log($"REQUEST CANCEL P{player} | frame {Time.frameCount}");
+
+--------------------------------------------------------------------------------
+BLOCK 59/296
+Lines: 232-233 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+232:     //// ===== Truy vấn cho UI =====
+ 233:     //public BaseSkills GetSkill(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 60/296
+Lines: 235-236 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+235:     //    PlayerSkillController psc = GetPSC(player);
+ 236:     //    return psc != null ? psc.GetSkill(slot) : null;
+
+--------------------------------------------------------------------------------
+BLOCK 61/296
+Lines: 239-239 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+239:     //public bool CanAfford(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 62/296
+Lines: 241-242 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+241:     //    BaseSkills skill = GetSkill(player, slot);
+ 242:     //    if (skill == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 63/296
+Lines: 244-246 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+244:     //    StaminaManager st = StaminaManagerRegistry.Get(player);
+ 245:     //    if (st == null) return true;
+ 246:     //    return st.GetCurrentStamina() >= skill.staminaCost;
+
+--------------------------------------------------------------------------------
+BLOCK 64/296
+Lines: 249-250 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+249:     ///// <summary>Skill có dùng được lúc này không (vd: Target mà hết bi hợp lệ thì false). Tính 1 lần khi mở cửa sổ.</summary>
+ 250:     //public bool IsUsable(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 65/296
+Lines: 252-253 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+252:     //    if (player < 1 || player > 2 || slot < 1 || slot > 3) return false;
+ 253:     //    return usable[player, slot];
+
+--------------------------------------------------------------------------------
+BLOCK 66/296
+Lines: 256-256 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+256:     //public bool IsSlotLit(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 67/296
+Lines: 258-258 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+258:     //    return CurrentState == State.Selecting && CanAfford(player, slot) && IsUsable(player, slot);
+
+--------------------------------------------------------------------------------
+BLOCK 68/296
+Lines: 261-261 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+261:     //private bool AnyoneCanAfford()
+
+--------------------------------------------------------------------------------
+BLOCK 69/296
+Lines: 263-266 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+263:     //    for (int p = 1; p <= 2; p++)
+ 264:     //        for (int s = 1; s <= 3; s++)
+ 265:     //            if (CanAfford(p, s) && usable[p, s]) return true;
+ 266:     //    return false;
+
+--------------------------------------------------------------------------------
+BLOCK 70/296
+Lines: 269-272 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+269:     //// ================================================================
+ 270:     //// VÒNG LẶP CHÍNH
+ 271:     //// ================================================================
+ 272:     //private void LateUpdate()
+
+--------------------------------------------------------------------------------
+BLOCK 71/296
+Lines: 274-274 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+274:     //    if (Time.timeScale <= 0f) // đang pause
+
+--------------------------------------------------------------------------------
+BLOCK 72/296
+Lines: 276-277 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+276:     //        queue.Clear();
+ 277:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 73/296
+Lines: 280-282 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+280:     //    ProcessQueue();
+ 281:     //    Tick();
+ 282:     //    UpdateBadgeLifetime();
+
+--------------------------------------------------------------------------------
+BLOCK 74/296
+Lines: 285-285 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+285:     //private void ProcessQueue()
+
+--------------------------------------------------------------------------------
+BLOCK 75/296
+Lines: 287-287 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+287:     //    if (queue.Count == 0) return;
+
+--------------------------------------------------------------------------------
+BLOCK 76/296
+Lines: 289-289 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+289:     //    if (CurrentState != State.Selecting && CurrentState != State.Ready && CurrentState != State.Targeting)
+
+--------------------------------------------------------------------------------
+BLOCK 77/296
+Lines: 291-293 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+291:     //        Log($"Bỏ qua {queue.Count} request (state={CurrentState})");
+ 292:     //        queue.Clear();
+ 293:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 78/296
+Lines: 296-299 (4 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+296:     //    // Snapshot rồi xóa queue NGAY, để Resolve() có đóng cửa sổ cũng không làm hỏng vòng lặp
+ 297:     //    workList.Clear();
+ 298:     //    workList.AddRange(queue);
+ 299:     //    queue.Clear();
+
+--------------------------------------------------------------------------------
+BLOCK 79/296
+Lines: 301-303 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+301:     //    // Cùng 1 frame: người có lượt xử lý trước
+ 302:     //    bool hasTurn = false, hasOther = false;
+ 303:     //    for (int i = 0; i < workList.Count; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 80/296
+Lines: 305-305 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+305:     //        if (workList[i].player == TurnPlayer) hasTurn = true; else hasOther = true;
+
+--------------------------------------------------------------------------------
+BLOCK 81/296
+Lines: 307-308 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+307:     //    if (hasTurn && hasOther)
+ 308:     //        Log("SAME-FRAME TIE -> ưu tiên người đang có lượt");
+
+--------------------------------------------------------------------------------
+BLOCK 82/296
+Lines: 310-310 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+310:     //    for (int pass = 0; pass < 2; pass++)
+
+--------------------------------------------------------------------------------
+BLOCK 83/296
+Lines: 312-312 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+312:     //        for (int i = 0; i < workList.Count; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 84/296
+Lines: 314-316 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+314:     //            Request r = workList[i];
+ 315:     //            bool isTurnPlayer = r.player == TurnPlayer;
+ 316:     //            if ((pass == 0) == isTurnPlayer) Resolve(r);
+
+--------------------------------------------------------------------------------
+BLOCK 85/296
+Lines: 321-321 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+321:     //private void Resolve(Request r)
+
+--------------------------------------------------------------------------------
+BLOCK 86/296
+Lines: 323-323 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+323:     //    switch (CurrentState)
+
+--------------------------------------------------------------------------------
+BLOCK 87/296
+Lines: 325-327 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+325:     //        case State.Selecting: ResolveSelecting(r); break;
+ 326:     //        case State.Ready: ResolveReady(r); break;
+ 327:     //        case State.Targeting: ResolveTargeting(r); break;
+
+--------------------------------------------------------------------------------
+BLOCK 88/296
+Lines: 331-331 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+331:     //private void ResolveSelecting(Request r)
+
+--------------------------------------------------------------------------------
+BLOCK 89/296
+Lines: 333-337 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+333:     //    //if (r.kind != RequestKind.Grab)
+ 334:     //    //{
+ 335:     //    //    Log($"P{r.player} {r.kind}: chưa có skill nào được giành -> bỏ qua");
+ 336:     //    //    return;
+ 337:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 90/296
+Lines: 339-343 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+339:     //    //if (GetSkill(r.player, r.slot) == null)
+ 340:     //    //{
+ 341:     //    //    Log($"P{r.player} slot{r.slot}: không có skill -> bỏ qua");
+ 342:     //    //    return;
+ 343:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 91/296
+Lines: 345-349 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+345:     //    //if (!CanAfford(r.player, r.slot))
+ 346:     //    //{
+ 347:     //    //    Log($"P{r.player} slot{r.slot}: thiếu stamina (đang tối) -> bỏ qua");
+ 348:     //    //    return;
+ 349:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 92/296
+Lines: 351-355 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+351:     //    //if (!IsUsable(r.player, r.slot))
+ 352:     //    //{
+ 353:     //    //    Log($"P{r.player} slot{r.slot}: không dùng được lúc này (không có mục tiêu hợp lệ) -> bỏ qua");
+ 354:     //    //    return;
+ 355:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 93/296
+Lines: 357-363 (7 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+357:     //    //if (r.player != TurnPlayer)
+ 358:     //    //{
+ 359:     //    //    Post($"P{r.player} grabbed out of turn - nobody can use skills");
+ 360:     //    //    CloseWindow($"P{r.player} giành ngoài lượt -> không ai được dùng skill");
+ 361:     //    //    RaiseLockFeedback(r.player, r.slot, 0f);
+ 362:     //    //    return;
+ 363:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 94/296
+Lines: 365-365 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+365:     //    //MakeReady(r.player, r.slot);
+
+--------------------------------------------------------------------------------
+BLOCK 95/296
+Lines: 367-367 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+367:     //    if (r.kind != RequestKind.Grab)
+
+--------------------------------------------------------------------------------
+BLOCK 96/296
+Lines: 369-370 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+369:     //        Log($"P{r.player} {r.kind}: chưa có skill nào được giành -> bỏ qua");
+ 370:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 97/296
+Lines: 373-373 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+373:     //    if (GetSkill(r.player, r.slot) == null)
+
+--------------------------------------------------------------------------------
+BLOCK 98/296
+Lines: 375-376 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+375:     //        Log($"P{r.player} slot{r.slot}: không có skill -> bỏ qua");
+ 376:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 99/296
+Lines: 379-379 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+379:     //    if (!CanAfford(r.player, r.slot))
+
+--------------------------------------------------------------------------------
+BLOCK 100/296
+Lines: 381-382 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+381:     //        Log($"P{r.player} slot{r.slot}: thiếu stamina (đang tối) -> bỏ qua");
+ 382:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 101/296
+Lines: 385-385 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+385:     //    if (!IsUsable(r.player, r.slot))
+
+--------------------------------------------------------------------------------
+BLOCK 102/296
+Lines: 387-388 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+387:     //        Log($"P{r.player} slot{r.slot}: không dùng được lúc này (không có mục tiêu hợp lệ, hoặc không cho dùng ngoài lượt) -> bỏ qua");
+ 388:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 103/296
+Lines: 391-392 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+391:     //    // Ai giành trước (hợp lệ) thì có quyền dùng skill, KỂ CẢ người ngoài lượt
+ 392:     //    MakeReady(r.player, r.slot);
+
+--------------------------------------------------------------------------------
+BLOCK 104/296
+Lines: 395-395 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+395:     //private void ResolveReady(Request r)
+
+--------------------------------------------------------------------------------
+BLOCK 105/296
+Lines: 397-397 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+397:     //    if (r.kind != RequestKind.Use)
+
+--------------------------------------------------------------------------------
+BLOCK 106/296
+Lines: 399-400 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+399:     //        Log($"P{r.player} {r.kind}: không hợp lệ ở trạng thái READY -> bỏ qua");
+ 400:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 107/296
+Lines: 403-403 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+403:     //    if (r.player != ReadyPlayer)
+
+--------------------------------------------------------------------------------
+BLOCK 108/296
+Lines: 405-406 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+405:     //        Log($"P{r.player} USE: không phải người đã giành (P{ReadyPlayer}) -> bỏ qua");
+ 406:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 109/296
+Lines: 409-410 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+409:     //    // Chặn USE trong chính frame vừa giành (phòng 1 lần chạm bị đăng ký 2 lần)
+ 410:     //    if (Time.frameCount == readyFrame)
+
+--------------------------------------------------------------------------------
+BLOCK 110/296
+Lines: 412-413 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+412:     //        Log("USE cùng frame với lúc giành -> bỏ qua");
+ 413:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 111/296
+Lines: 416-416 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+416:     //    UseReady();
+
+--------------------------------------------------------------------------------
+BLOCK 112/296
+Lines: 419-419 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+419:     //private void ResolveTargeting(Request r)
+
+--------------------------------------------------------------------------------
+BLOCK 113/296
+Lines: 421-421 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+421:     //    if (r.kind != RequestKind.Confirm && r.kind != RequestKind.Cancel)
+
+--------------------------------------------------------------------------------
+BLOCK 114/296
+Lines: 423-424 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+423:     //        Log($"P{r.player} {r.kind}: không hợp lệ ở chế độ chọn -> bỏ qua");
+ 424:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 115/296
+Lines: 427-427 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+427:     //    if (r.player != ReadyPlayer)
+
+--------------------------------------------------------------------------------
+BLOCK 116/296
+Lines: 429-430 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+429:     //        Log($"P{r.player} {r.kind}: không phải người đang chọn (P{ReadyPlayer}) -> bỏ qua");
+ 430:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 117/296
+Lines: 433-433 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+433:     //    if (Time.frameCount == targetingFrame)
+
+--------------------------------------------------------------------------------
+BLOCK 118/296
+Lines: 435-436 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+435:     //        Log($"{r.kind} cùng frame với lúc vào chế độ chọn -> bỏ qua");
+ 436:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 119/296
+Lines: 439-440 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+439:     //    if (r.kind == RequestKind.Confirm) ConfirmTargeting(r.data);
+ 440:     //    else CancelTargeting("người chơi bấm Hủy");
+
+--------------------------------------------------------------------------------
+BLOCK 120/296
+Lines: 443-443 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+443:     //private void Tick()
+
+--------------------------------------------------------------------------------
+BLOCK 121/296
+Lines: 445-445 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+445:     //    switch (CurrentState)
+
+--------------------------------------------------------------------------------
+BLOCK 122/296
+Lines: 447-451 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+447:     //        case State.Delay:
+ 448:     //            if (ShouldAbort()) return;
+ 449:     //            TimeLeft -= Time.deltaTime;
+ 450:     //            if (TimeLeft <= 0f) OpenWindow();
+ 451:     //            break;
+
+--------------------------------------------------------------------------------
+BLOCK 123/296
+Lines: 453-456 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+453:     //        case State.Selecting:
+ 454:     //            if (ShouldAbort()) return;
+ 455:     //            TimeLeft -= Time.deltaTime;
+ 456:     //            if (TimeLeft <= 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 124/296
+Lines: 458-459 (2 lines)
+Category: GAME_RULES
+--------------------------------------------------------------------------------
+458:     //                TimeLeft = 0f;
+ 459:     //                CloseWindow("hết giờ, không ai giành");
+
+--------------------------------------------------------------------------------
+BLOCK 125/296
+Lines: 461-461 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+461:     //            break;
+
+--------------------------------------------------------------------------------
+BLOCK 126/296
+Lines: 463-464 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+463:     //        case State.Ready:
+ 464:     //            if (ShouldAbort()) return;
+
+--------------------------------------------------------------------------------
+BLOCK 127/296
+Lines: 466-466 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+466:     //            if (readyDuration > 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 128/296
+Lines: 468-469 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+468:     //                ReadyTimeLeft -= Time.deltaTime;
+ 469:     //                if (ReadyTimeLeft <= 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 129/296
+Lines: 471-473 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+471:     //                    ReadyTimeLeft = 0f;
+ 472:     //                    int expiredPlayer = ReadyPlayer;
+ 473:     //                    int expiredSlot = ReadySlot;
+
+--------------------------------------------------------------------------------
+BLOCK 130/296
+Lines: 475-477 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+475:     //                    CloseWindow($"P{expiredPlayer} giữ skill quá {readyDuration:0.#}s mà không dùng -> phạt và khóa skill",
+ 476:     //                                penalizeUnused: true);
+ 477:     //                    RaiseLockFeedback(expiredPlayer, expiredSlot, lastPenaltyTaken);
+
+--------------------------------------------------------------------------------
+BLOCK 131/296
+Lines: 480-480 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+480:     //            break;
+
+--------------------------------------------------------------------------------
+BLOCK 132/296
+Lines: 482-483 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+482:     //        case State.Targeting:
+ 483:     //            if (ShouldAbort()) return;
+
+--------------------------------------------------------------------------------
+BLOCK 133/296
+Lines: 485-485 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+485:     //            if (targetingDuration > 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 134/296
+Lines: 487-488 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+487:     //                TargetingTimeLeft -= Time.deltaTime;
+ 488:     //                if (TargetingTimeLeft <= 0f)
+
+--------------------------------------------------------------------------------
+BLOCK 135/296
+Lines: 490-491 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+490:     //                    TargetingTimeLeft = 0f;
+ 491:     //                    CancelTargeting($"hết {targetingDuration:0.#}s chọn");
+
+--------------------------------------------------------------------------------
+BLOCK 136/296
+Lines: 494-494 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+494:     //            break;
+
+--------------------------------------------------------------------------------
+BLOCK 137/296
+Lines: 498-498 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+498:     //private bool ShouldAbort()
+
+--------------------------------------------------------------------------------
+BLOCK 138/296
+Lines: 500-500 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+500:     //    if (pocket == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 139/296
+Lines: 502-502 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+502:     //    if (pocket.gameEnd)
+
+--------------------------------------------------------------------------------
+BLOCK 140/296
+Lines: 504-505 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+504:     //        CloseWindow("game kết thúc");
+ 505:     //        return true;
+
+--------------------------------------------------------------------------------
+BLOCK 141/296
+Lines: 508-508 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+508:     //    if (pocket.currentPlayer != TurnPlayer)
+
+--------------------------------------------------------------------------------
+BLOCK 142/296
+Lines: 510-511 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+510:     //        CloseWindow($"đổi lượt (P{TurnPlayer} -> P{pocket.currentPlayer})", penalizeUnused: true);
+ 511:     //        return true;
+
+--------------------------------------------------------------------------------
+BLOCK 143/296
+Lines: 514-514 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+514:     //    return false;
+
+--------------------------------------------------------------------------------
+BLOCK 144/296
+Lines: 517-520 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+517:     //// ================================================================
+ 518:     //// CÁC BƯỚC TRẠNG THÁI
+ 519:     //// ================================================================
+ 520:     //private void OpenWindow()
+
+--------------------------------------------------------------------------------
+BLOCK 145/296
+Lines: 522-522 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+522:     //    RefreshUsableCache();
+
+--------------------------------------------------------------------------------
+BLOCK 146/296
+Lines: 524-524 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+524:     //    if (hideIfNobodyCanAfford && !AnyoneCanAfford())
+
+--------------------------------------------------------------------------------
+BLOCK 147/296
+Lines: 526-529 (4 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+526:     //        FreezeTurnTimer(false);
+ 527:     //        CurrentState = State.Idle;
+ 528:     //        Log("Không ai đủ stamina / không dùng được skill nào -> không mở cửa sổ");
+ 529:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 148/296
+Lines: 532-534 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+532:     //    CurrentState = State.Selecting;
+ 533:     //    TimeLeft = selectionDuration;
+ 534:     //    FreezeTurnTimer(true);
+
+--------------------------------------------------------------------------------
+BLOCK 149/296
+Lines: 536-537 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+536:     //    Log($"=== MỞ CỬA SỔ {selectionDuration}s | lượt P{TurnPlayer} | KHÓA xoay ngắm + đánh ===");
+ 537:     //    for (int p = 1; p <= 2; p++)
+
+--------------------------------------------------------------------------------
+BLOCK 150/296
+Lines: 539-539 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+539:     //        for (int s = 1; s <= 3; s++)
+
+--------------------------------------------------------------------------------
+BLOCK 151/296
+Lines: 541-545 (5 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+541:     //            BaseSkills sk = GetSkill(p, s);
+ 542:     //            string nm = sk != null ? sk.skillName : "NULL";
+ 543:     //            int cost = sk != null ? sk.staminaCost : 0;
+ 544:     //            string type = sk != null ? sk.targetingType.ToString() : "-";
+ 545:     //            Log($"   P{p} slot{s}: {nm} [{type}] | cost={cost} | đủ stamina={CanAfford(p, s)} | dùng được={usable[p, s]}");
+
+--------------------------------------------------------------------------------
+BLOCK 152/296
+Lines: 550-550 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+550:     //private void RefreshUsableCache()
+
+--------------------------------------------------------------------------------
+BLOCK 153/296
+Lines: 552-554 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+552:     //    for (int p = 1; p <= 2; p++)
+ 553:     //        for (int s = 1; s <= 3; s++)
+ 554:     //            usable[p, s] = ComputeUsable(p, s);
+
+--------------------------------------------------------------------------------
+BLOCK 154/296
+Lines: 557-557 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+557:     //private bool ComputeUsable(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 155/296
+Lines: 559-560 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+559:     //    //BaseSkills sk = GetSkill(player, slot);
+ 560:     //    //if (sk == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 156/296
+Lines: 562-564 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+562:     //    //GlaszekManager g = PlayerManagerRegistry.Get(player);
+ 563:     //    //if (g == null) return true;
+ 564:     //    //return sk.CanUse(g.gameObject, g);
+
+--------------------------------------------------------------------------------
+BLOCK 157/296
+Lines: 566-567 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+566:     //    BaseSkills sk = GetSkill(player, slot);
+ 567:     //    if (sk == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 158/296
+Lines: 569-570 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+569:     //    // Người NGOÀI lượt chỉ giành được skill cho phép dùng ngoài lượt
+ 570:     //    if (player != TurnPlayer && !sk.usableOutOfTurn) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 159/296
+Lines: 572-574 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+572:     //    GlaszekManager g = PlayerManagerRegistry.Get(player);
+ 573:     //    if (g == null) return true;
+ 574:     //    return sk.CanUse(g.gameObject, g);
+
+--------------------------------------------------------------------------------
+BLOCK 160/296
+Lines: 577-577 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+577:     //private void MakeReady(int player, int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 161/296
+Lines: 581-585 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+581:     //    ReadyPlayer = player;
+ 582:     //    ReadySlot = slot;
+ 583:     //    CurrentState = State.Ready;
+ 584:     //    readyFrame = Time.frameCount;
+ 585:     //    ReadyTimeLeft = readyDuration;
+
+--------------------------------------------------------------------------------
+BLOCK 162/296
+Lines: 589-589 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+589:     //    bool outOfTurn = player != TurnPlayer;
+
+--------------------------------------------------------------------------------
+BLOCK 163/296
+Lines: 591-594 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+591:     //    // Đồng hồ lượt (thanh xanh) chỉ bắt đầu chạy sau khi giai đoạn dùng skill (thanh đỏ) kết thúc.
+ 592:     //    // Người NGOÀI lượt giữ skill: luôn đóng băng (người trong lượt không bị mất giờ)
+ 593:     //    bool keepFrozen = freezeTurnTimerDuringSkill || (outOfTurn && lockTurnPlayerWhileOutOfTurnSkill);
+ 594:     //    if (!keepFrozen) FreezeTurnTimer(false);
+
+--------------------------------------------------------------------------------
+BLOCK 164/296
+Lines: 596-597 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+596:     //    PlayerSkillController psc = GetPSC(player);
+ 597:     //    if (psc != null) psc.GrantSlot(slot);
+
+--------------------------------------------------------------------------------
+BLOCK 165/296
+Lines: 599-601 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+599:     //    BaseSkills sk = GetSkill(player, slot);
+ 600:     //    Post($"P{player} grabbed {(sk != null ? sk.skillName : "skill")}{(outOfTurn ? " (out of turn)" : "")}");
+ 601:     //    Log($"READY P{player} slot{slot} ({(sk != null ? sk.targetingType.ToString() : "?")}) {(outOfTurn ? "NGOÀI LƯỢT" : "trong lượt")} | có {readyDuration:0.#}s | chưa trừ stamina: chạm nút để dùng, hết giờ hoặc bị đánh trước thì bị phạt");
+
+--------------------------------------------------------------------------------
+BLOCK 166/296
+Lines: 604-604 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+604:     //private void UseReady()
+
+--------------------------------------------------------------------------------
+BLOCK 167/296
+Lines: 606-607 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+606:     //    BaseSkills skill = GetSkill(ReadyPlayer, ReadySlot);
+ 607:     //    if (skill == null)
+
+--------------------------------------------------------------------------------
+BLOCK 168/296
+Lines: 609-610 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+609:     //        CloseWindow("lỗi: không có skill ở slot đang giữ");
+ 610:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 169/296
+Lines: 613-620 (8 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+613:     //    //if (skill.targetingType == SkillTargetingType.Toggle)
+ 614:     //    //{
+ 615:     //    //    UseNow(skill, false, default(SkillTargetData));
+ 616:     //    //}
+ 617:     //    //else
+ 618:     //    //{
+ 619:     //    //    BeginTargeting(skill);
+ 620:     //    //}
+
+--------------------------------------------------------------------------------
+BLOCK 170/296
+Lines: 622-622 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+622:     //    if (!skill.IsTargetSkill)
+
+--------------------------------------------------------------------------------
+BLOCK 171/296
+Lines: 624-624 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+624:     //        UseNow(skill, false, default(SkillTargetData));
+
+--------------------------------------------------------------------------------
+BLOCK 172/296
+Lines: 626-626 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+626:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 173/296
+Lines: 628-628 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+628:     //        BeginTargeting(skill);
+
+--------------------------------------------------------------------------------
+BLOCK 174/296
+Lines: 632-632 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+632:     //private void BeginTargeting(BaseSkills skill)
+
+--------------------------------------------------------------------------------
+BLOCK 175/296
+Lines: 634-635 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+634:     //    GlaszekManager g = PlayerManagerRegistry.Get(ReadyPlayer);
+ 635:     //    if (g != null && !skill.CanUse(g.gameObject, g))
+
+--------------------------------------------------------------------------------
+BLOCK 176/296
+Lines: 637-639 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+637:     //        Post("No valid target");
+ 638:     //        Log($"{skill.skillName}: không còn mục tiêu hợp lệ -> không vào chế độ chọn (vẫn ở READY)");
+ 639:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 177/296
+Lines: 642-645 (4 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+642:     //    CurrentState = State.Targeting;
+ 643:     //    TargetingSkill = skill;
+ 644:     //    TargetingTimeLeft = targetingDuration;
+ 645:     //    targetingFrame = Time.frameCount;
+
+--------------------------------------------------------------------------------
+BLOCK 178/296
+Lines: 647-647 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+647:     //    previewCommitted = false;
+
+--------------------------------------------------------------------------------
+BLOCK 179/296
+Lines: 649-649 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+649:     //    FreezeTurnTimer(true);
+
+--------------------------------------------------------------------------------
+BLOCK 180/296
+Lines: 651-651 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+651:     //    Log($"=== VÀO CHẾ ĐỘ CHỌN {skill.targetingType} | P{ReadyPlayer} | {skill.skillName} | tối đa {targetingDuration:0.#}s ===");
+
+--------------------------------------------------------------------------------
+BLOCK 181/296
+Lines: 654-654 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+654:     //private void ConfirmTargeting(SkillTargetData data)
+
+--------------------------------------------------------------------------------
+BLOCK 182/296
+Lines: 656-657 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+656:     //    BaseSkills skill = GetSkill(ReadyPlayer, ReadySlot);
+ 657:     //    GlaszekManager g = PlayerManagerRegistry.Get(ReadyPlayer);
+
+--------------------------------------------------------------------------------
+BLOCK 183/296
+Lines: 659-659 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+659:     //    if (skill == null || g == null)
+
+--------------------------------------------------------------------------------
+BLOCK 184/296
+Lines: 661-662 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+661:     //        CancelTargeting("thiếu skill hoặc manager");
+ 662:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 185/296
+Lines: 665-670 (6 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+665:     //    //bool valid;
+ 666:     //    //if (skill.targetingType == SkillTargetingType.Area)
+ 667:     //    //    valid = skill.IsValidArea(data.position, g);
+ 668:     //    //else
+ 669:     //    //    valid = data.ball != null && data.ball.gameObject.activeInHierarchy && skill.IsValidTarget(data.ball, g);
+ 670:     //    bool valid = data.ball != null && data.ball.gameObject.activeInHierarchy && skill.IsValidTarget(data.ball, g);
+
+--------------------------------------------------------------------------------
+BLOCK 186/296
+Lines: 672-672 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+672:     //    if (!valid)
+
+--------------------------------------------------------------------------------
+BLOCK 187/296
+Lines: 674-676 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+674:     //        Post("Invalid selection");
+ 675:     //        Log($"CONFIRM không hợp lệ (ball={(data.ball != null ? data.ball.name : "none")}) -> vẫn ở chế độ chọn");
+ 676:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 188/296
+Lines: 679-679 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+679:     //    if (!valid)
+
+--------------------------------------------------------------------------------
+BLOCK 189/296
+Lines: 681-683 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+681:     //        Post("Invalid selection");
+ 682:     //        Log($"CONFIRM không hợp lệ (pos={data.position}, ball={(data.ball != null ? data.ball.name : "none")}) -> vẫn ở chế độ chọn");
+ 683:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 190/296
+Lines: 686-686 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+686:     //    UseNow(skill, true, data);
+
+--------------------------------------------------------------------------------
+BLOCK 191/296
+Lines: 689-689 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+689:     //private void CancelTargeting(string reason)
+
+--------------------------------------------------------------------------------
+BLOCK 192/296
+Lines: 691-693 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+691:     //    BaseSkills skill = GetSkill(ReadyPlayer, ReadySlot);
+ 692:     //    Post($"P{ReadyPlayer} cancelled {(skill != null ? skill.skillName : "skill")}");
+ 693:     //    CloseWindow($"P{ReadyPlayer} hủy chọn: {reason}", penalizeUnused: cancelPenalizes);
+
+--------------------------------------------------------------------------------
+BLOCK 193/296
+Lines: 696-696 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+696:     //private void UseNow(BaseSkills skill, bool withTarget, SkillTargetData data)
+
+--------------------------------------------------------------------------------
+BLOCK 194/296
+Lines: 698-699 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+698:     //    PlayerSkillController psc = GetPSC(ReadyPlayer);
+ 699:     //    if (psc == null)
+
+--------------------------------------------------------------------------------
+BLOCK 195/296
+Lines: 701-703 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+701:     //        Debug.LogError("[SkillSelect] Không tìm thấy PlayerSkillController để dùng skill!");
+ 702:     //        CloseWindow("lỗi: thiếu PlayerSkillController");
+ 703:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 196/296
+Lines: 706-707 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+706:     //    bool ok = withTarget ? psc.TryUseSlotWithTarget(ReadySlot, data) : psc.TryUseSlot(ReadySlot);
+ 707:     //    if (ok)
+
+--------------------------------------------------------------------------------
+BLOCK 197/296
+Lines: 709-714 (6 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+709:     //        previewCommitted = true;
+ 710:     //        // Phép Toggle muốn hiện logo dưới joystick tới cú đánh kế tiếp
+ 711:     //        //if (skill.targetingType == SkillTargetingType.Toggle && skill.showLogoUntilNextShot)
+ 712:     //        //    SetBadge(skill, ReadyPlayer);
+ 713:     //        if (!skill.IsTargetSkill && skill.showLogoUntilNextShot)
+ 714:     //            SetBadge(skill, ReadyPlayer);
+
+--------------------------------------------------------------------------------
+BLOCK 198/296
+Lines: 716-717 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+716:     //        Post($"P{ReadyPlayer} used {skill.skillName}");
+ 717:     //        CloseWindow("skill đã được dùng");
+
+--------------------------------------------------------------------------------
+BLOCK 199/296
+Lines: 719-719 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+719:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 200/296
+Lines: 721-722 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+721:     //        Debug.LogWarning("[SkillSelect] TryUse thất bại (xem log [PSC]) -> đóng cửa sổ");
+ 722:     //        CloseWindow("dùng skill thất bại");
+
+--------------------------------------------------------------------------------
+BLOCK 201/296
+Lines: 726-726 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+726:     //private void CloseWindow(string reason, bool penalizeUnused = false)
+
+--------------------------------------------------------------------------------
+BLOCK 202/296
+Lines: 728-728 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+728:     //    lastPenaltyTaken = 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 203/296
+Lines: 730-730 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+730:     //    if (CurrentState == State.Targeting && TargetingSkill != null && TargetingSkill.livePreview && !previewCommitted)
+
+--------------------------------------------------------------------------------
+BLOCK 204/296
+Lines: 732-733 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+732:     //        TargetingSkill.CancelPreview(PlayerManagerRegistry.Get(ReadyPlayer));
+ 733:     //        Log($"Thu hồi bản xem trước của {TargetingSkill.skillName}");
+
+--------------------------------------------------------------------------------
+BLOCK 205/296
+Lines: 736-738 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+736:     //    // Giành skill nhưng không dùng (đang READY hoặc đang chọn) -> phạt (xét TRƯỚC khi đổi state)
+ 737:     //    if (penalizeUnused && (CurrentState == State.Ready || CurrentState == State.Targeting))
+ 738:     //        ApplyUnusedPenalty();
+
+--------------------------------------------------------------------------------
+BLOCK 206/296
+Lines: 740-745 (6 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+740:     //    RevokeAllGrants();
+ 741:     //    queue.Clear();
+ 742:     //    TargetingSkill = null;
+ 743:     //    CurrentState = State.Closed;
+ 744:     //    FreezeTurnTimer(false);
+ 745:     //    Log($"=== ĐÓNG CỬA SỔ: {reason} ===");
+
+--------------------------------------------------------------------------------
+BLOCK 207/296
+Lines: 748-748 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+748:     //private void ApplyUnusedPenalty()
+
+--------------------------------------------------------------------------------
+BLOCK 208/296
+Lines: 750-750 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+750:     //    if (unusedGrabPenaltyFlat <= 0f) return;
+
+--------------------------------------------------------------------------------
+BLOCK 209/296
+Lines: 752-753 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+752:     //    StaminaManager st = StaminaManagerRegistry.Get(ReadyPlayer);
+ 753:     //    if (st == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 210/296
+Lines: 755-756 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+755:     //    BaseSkills sk = GetSkill(ReadyPlayer, ReadySlot);
+ 756:     //    string skillName = sk != null ? sk.skillName : "skill";
+
+--------------------------------------------------------------------------------
+BLOCK 211/296
+Lines: 758-759 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+758:     //    float taken = st.ConsumeUpTo(unusedGrabPenaltyFlat);
+ 759:     //    lastPenaltyTaken = taken;
+
+--------------------------------------------------------------------------------
+BLOCK 212/296
+Lines: 761-762 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+761:     //    Post($"P{ReadyPlayer} lost {taken:0.#} stamina (skill not used)");
+ 762:     //    Log($"PHẠT: P{ReadyPlayer} giành {skillName} nhưng không dùng -> trừ {taken:0.##}/{unusedGrabPenaltyFlat:0.##} stamina");
+
+--------------------------------------------------------------------------------
+BLOCK 213/296
+Lines: 765-765 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+765:     //private void RaiseLockFeedback(int player, int slot, float penalty)
+
+--------------------------------------------------------------------------------
+BLOCK 214/296
+Lines: 767-772 (6 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+767:     //    LockFeedbackActive = true;
+ 768:     //    LockedPlayer = player;
+ 769:     //    LockedSlot = slot;
+ 770:     //    LockedPenalty = penalty;
+ 771:     //    LockFeedbackTime = Time.unscaledTime;
+ 772:     //    Log($"LOCK FEEDBACK: skill P{player} slot{slot} bị khóa (phạt {penalty:0.##})");
+
+--------------------------------------------------------------------------------
+BLOCK 215/296
+Lines: 775-775 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+775:     //private void ClearLockFeedback()
+
+--------------------------------------------------------------------------------
+BLOCK 216/296
+Lines: 777-779 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+777:     //    if (!LockFeedbackActive) return;
+ 778:     //    LockFeedbackActive = false;
+ 779:     //    Log("Tắt phản hồi khóa skill");
+
+--------------------------------------------------------------------------------
+BLOCK 217/296
+Lines: 782-783 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+782:     //// ===== Logo phép Toggle =====
+ 783:     //private void SetBadge(BaseSkills skill, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 218/296
+Lines: 785-787 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+785:     //    BadgeSkill = skill;
+ 786:     //    BadgePlayer = player;
+ 787:     //    Log($"BADGE: logo {skill.skillName} hiện dưới joystick tới khi bắt đầu cú đánh kế tiếp");
+
+--------------------------------------------------------------------------------
+BLOCK 219/296
+Lines: 790-790 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+790:     //private void ClearBadge()
+
+--------------------------------------------------------------------------------
+BLOCK 220/296
+Lines: 792-794 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+792:     //    if (BadgeSkill == null) return;
+ 793:     //    Log($"BADGE: tắt logo {BadgeSkill.skillName}");
+ 794:     //    BadgeSkill = null;
+
+--------------------------------------------------------------------------------
+BLOCK 221/296
+Lines: 797-797 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+797:     //private void UpdateBadgeLifetime()
+
+--------------------------------------------------------------------------------
+BLOCK 222/296
+Lines: 799-800 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+799:     //    //if (BadgeSkill == null || pocket == null) return;
+ 800:     //    //if (pocket.gameEnd || pocket.currentPlayer != BadgePlayer) ClearBadge();
+
+--------------------------------------------------------------------------------
+BLOCK 223/296
+Lines: 802-803 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+802:     //    if (BadgeSkill == null || pocket == null) return;
+ 803:     //    if (pocket.gameEnd) ClearBadge();
+
+--------------------------------------------------------------------------------
+BLOCK 224/296
+Lines: 806-806 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+806:     //private void RevokeAllGrants()
+
+--------------------------------------------------------------------------------
+BLOCK 225/296
+Lines: 808-808 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+808:     //    for (int p = 1; p <= 2; p++)
+
+--------------------------------------------------------------------------------
+BLOCK 226/296
+Lines: 810-811 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+810:     //        PlayerSkillController psc = GetPSC(p);
+ 811:     //        if (psc != null) psc.RevokeGrant();
+
+--------------------------------------------------------------------------------
+BLOCK 227/296
+Lines: 815-818 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+815:     //// ================================================================
+ 816:     //// ĐỒNG HỒ LƯỢT: đóng băng trong lúc khóa input, chỉ chạy lại nếu chính mình đã đóng băng nó
+ 817:     //// ================================================================
+ 818:     //private void FreezeTurnTimer(bool freeze)
+
+--------------------------------------------------------------------------------
+BLOCK 228/296
+Lines: 820-820 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+820:     //    if (cueStick == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 229/296
+Lines: 822-822 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+822:     //    if (freeze)
+
+--------------------------------------------------------------------------------
+BLOCK 230/296
+Lines: 824-827 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+824:     //        if (!freezeTurnTimerWhileLocked || timerFrozenByUs) return;
+ 825:     //        timerFrozenByUs = true;
+ 826:     //        cueStick.stopTimer = true;
+ 827:     //        Log("Đóng băng đồng hồ lượt");
+
+--------------------------------------------------------------------------------
+BLOCK 231/296
+Lines: 829-829 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+829:     //    else if (timerFrozenByUs)
+
+--------------------------------------------------------------------------------
+BLOCK 232/296
+Lines: 831-831 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+831:     //        timerFrozenByUs = false;
+
+--------------------------------------------------------------------------------
+BLOCK 233/296
+Lines: 833-834 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+833:     //        // Game đã kết thúc thì PocketTowPs tự giữ stopTimer = true, không được ghi đè
+ 834:     //        if (pocket == null || !pocket.gameEnd)
+
+--------------------------------------------------------------------------------
+BLOCK 234/296
+Lines: 836-837 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+836:     //            cueStick.stopTimer = false;
+ 837:     //            Log("Chạy lại đồng hồ lượt");
+
+--------------------------------------------------------------------------------
+BLOCK 235/296
+Lines: 842-845 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+842:     //// ================================================================
+ 843:     //// HELPERS
+ 844:     //// ================================================================
+ 845:     //private PlayerSkillController GetPSC(int player)
+
+--------------------------------------------------------------------------------
+BLOCK 236/296
+Lines: 847-848 (2 lines)
+Category: LOOKUP
+--------------------------------------------------------------------------------
+847:     //    GlaszekManager g = PlayerManagerRegistry.Get(player);
+ 848:     //    return g != null ? g.GetComponent<PlayerSkillController>() : null;
+
+--------------------------------------------------------------------------------
+BLOCK 237/296
+Lines: 851-851 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+851:     //private void Post(string msg)
+
+--------------------------------------------------------------------------------
+BLOCK 238/296
+Lines: 853-854 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+853:     //    LastMessage = msg;
+ 854:     //    LastMessageTime = Time.unscaledTime;
+
+--------------------------------------------------------------------------------
+BLOCK 239/296
+Lines: 857-857 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+857:     //private void Log(string msg)
+
+--------------------------------------------------------------------------------
+BLOCK 240/296
+Lines: 859-859 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+859:     //    if (verboseLog) Debug.Log($"[SkillSelect] {msg}");
+
+--------------------------------------------------------------------------------
+BLOCK 241/296
+Lines: 862-866 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+862:     //// ================================================================
+ 863:     //// DEBUG (chuột phải vào component trong Play Mode)
+ 864:     //// ================================================================
+ 865:     //[ContextMenu("DEBUG: +100 stamina cho cả 2 player")]
+ 866:     //private void DebugAddStamina()
+
+--------------------------------------------------------------------------------
+BLOCK 242/296
+Lines: 868-868 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+868:     //    for (int p = 1; p <= 2; p++)
+
+--------------------------------------------------------------------------------
+BLOCK 243/296
+Lines: 870-871 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+870:     //        StaminaManager st = StaminaManagerRegistry.Get(p);
+ 871:     //        if (st != null) st.AddStamina(100f);
+
+--------------------------------------------------------------------------------
+BLOCK 244/296
+Lines: 875-876 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+875:     //[ContextMenu("DEBUG: Mở cửa sổ ngay (cho lượt hiện tại)")]
+ 876:     //private void DebugOpenWindow()
+
+--------------------------------------------------------------------------------
+BLOCK 245/296
+Lines: 878-878 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+878:     //    if (pocket != null) BeginSelection(pocket.currentPlayer);
+
+--------------------------------------------------------------------------------
+BLOCK 246/296
+Lines: 881-882 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+881:     //[ContextMenu("DEBUG: In trạng thái hiện tại")]
+ 882:     //private void DebugDumpState()
+
+--------------------------------------------------------------------------------
+BLOCK 247/296
+Lines: 884-884 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+884:     //    Debug.Log($"[SkillSelect] STATE={CurrentState} | TurnPlayer=P{TurnPlayer} | pocket.currentPlayer=P{(pocket != null ? pocket.currentPlayer : -1)} | shotsStarted={shotsStarted} | Ready=P{ReadyPlayer}/slot{ReadySlot} | Targeting={(TargetingSkill != null ? TargetingSkill.skillName : "none")} | Badge={(BadgeSkill != null ? BadgeSkill.skillName : "none")}");
+
+--------------------------------------------------------------------------------
+BLOCK 248/296
+Lines: 886-886 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+886:     //    for (int p = 1; p <= 2; p++)
+
+--------------------------------------------------------------------------------
+BLOCK 249/296
+Lines: 888-890 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+888:     //        PlayerSkillController psc = GetPSC(p);
+ 889:     //        StaminaManager st = StaminaManagerRegistry.Get(p);
+ 890:     //        Debug.Log($"[SkillSelect]   P{p}: stamina={(st != null ? st.GetCurrentStamina().ToString("F1") : "NULL")} | {(psc != null ? psc.DebugState() : "PSC NULL")}");
+
+--------------------------------------------------------------------------------
+BLOCK 250/296
+Lines: 892-892 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+892:     //        for (int s = 1; s <= 3; s++)
+
+--------------------------------------------------------------------------------
+BLOCK 251/296
+Lines: 894-895 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+894:     //            BaseSkills sk = GetSkill(p, s);
+ 895:     //            Debug.Log($"[SkillSelect]      slot{s}: {(sk != null ? sk.skillName : "NULL")} [{(sk != null ? sk.targetingType.ToString() : "-")}] | cost={(sk != null ? sk.staminaCost : 0)} | đủ stamina={CanAfford(p, s)} | dùng được={usable[p, s]}");
+
+--------------------------------------------------------------------------------
+BLOCK 252/296
+Lines: 952-952 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+952:     // ===== Trạng thái cho UI đọc =====
+
+--------------------------------------------------------------------------------
+BLOCK 253/296
+Lines: 986-986 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+986:     /// <summary>Người NGOÀI lượt đang giữ / chọn / thao tác skill (CueStickController dùng để khóa người trong lượt).</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 254/296
+Lines: 996-996 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+996:     // Thao tác thêm (vd đặt lỗ)
+
+--------------------------------------------------------------------------------
+BLOCK 255/296
+Lines: 999-999 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+999:     // Thời gian còn lại / tổng của giai đoạn dùng skill hiện tại (thanh đỏ, vòng đếm ngược, số trong chế độ chọn)
+
+--------------------------------------------------------------------------------
+BLOCK 256/296
+Lines: 1003-1003 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1003:     // Logo phép Toggle (hiện dưới joystick tới khi CHỦ NHÂN bắt đầu cú đánh kế tiếp)
+
+--------------------------------------------------------------------------------
+BLOCK 257/296
+Lines: 1017-1017 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1017:     /// <summary>true nếu cửa sổ sẽ mở cho cú đánh kế tiếp (dựa trên số cú đã đánh).</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 258/296
+Lines: 1045-1045 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1045:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 259/296
+Lines: 1063-1065 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1063:     // ================================================================
+1064:     // API GỌI TỪ BÊN NGOÀI
+1065:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 260/296
+Lines: 1067-1067 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1067:     /// <summary>Gọi cuối CueStickController.OnAllBallsStoppedAction (sau khi đã xử lý đổi lượt).</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 261/296
+Lines: 1106-1106 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1106:     /// <summary>Gọi trong CueStickController.HitCueBall khi cú đánh bắt đầu.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 262/296
+Lines: 1131-1131 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1131:     /// <summary>Giành skill. slot = 1..3.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 263/296
+Lines: 1144-1144 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1144:     /// <summary>Người đã giành skill chọn DÙNG (chạm nút skill).</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 264/296
+Lines: 1151-1151 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1151:     /// <summary>Bấm DUYỆT ở chế độ chọn mục tiêu.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 265/296
+Lines: 1158-1158 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1158:     /// <summary>Bấm HỦY ở chế độ chọn mục tiêu.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 266/296
+Lines: 1165-1165 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+1165:     // ===== Truy vấn cho UI =====
+
+--------------------------------------------------------------------------------
+BLOCK 267/296
+Lines: 1182-1182 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1182:     /// <summary>Skill có dùng được lúc này không (hết bi hợp lệ, hoặc không cho dùng ngoài lượt thì false). Tính 1 lần khi mở cửa sổ.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 268/296
+Lines: 1202-1204 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1202:     // ================================================================
+1203:     // VÒNG LẶP CHÍNH
+1204:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 269/296
+Lines: 1230-1230 (1 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+1230:         // Snapshot rồi xóa queue NGAY, để Resolve() có đóng cửa sổ cũng không làm hỏng vòng lặp
+
+--------------------------------------------------------------------------------
+BLOCK 270/296
+Lines: 1235-1235 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1235:         // Cùng 1 frame: người có lượt xử lý trước
+
+--------------------------------------------------------------------------------
+BLOCK 271/296
+Lines: 1291-1291 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1291:         // Ai giành trước (hợp lệ) thì có quyền dùng skill, KỂ CẢ người ngoài lượt
+
+--------------------------------------------------------------------------------
+BLOCK 272/296
+Lines: 1309-1309 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1309:         // Chặn USE trong chính frame vừa giành (phòng 1 lần chạm bị đăng ký 2 lần)
+
+--------------------------------------------------------------------------------
+BLOCK 273/296
+Lines: 1399-1400 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1399:                 // Bước thao tác đã kết thúc (skill báo xong) -> tính là ĐÃ DÙNG skill.
+1400:                 // Bỏ qua frame bắt đầu để skill kịp khởi động bước thao tác.
+
+--------------------------------------------------------------------------------
+BLOCK 274/296
+Lines: 1404-1404 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1404:                     //if (!PerformingSkill.IsSetupRunning(g))
+
+--------------------------------------------------------------------------------
+BLOCK 275/296
+Lines: 1419-1419 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1419:     // Trừ ReadyTimeLeft. Hết giờ thì hủy việc dở dang, phạt, khóa skill và trả về true.
+
+--------------------------------------------------------------------------------
+BLOCK 276/296
+Lines: 1457-1459 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1457:     // ================================================================
+1458:     // CÁC BƯỚC TRẠNG THÁI
+1459:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 277/296
+Lines: 1523-1524 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1523:         // Đồng hồ lượt (thanh xanh) chỉ bắt đầu chạy sau khi giai đoạn dùng skill (thanh đỏ) kết thúc.
+1524:         // Người NGOÀI lượt giữ skill: luôn đóng băng (người trong lượt không bị mất giờ)
+
+--------------------------------------------------------------------------------
+BLOCK 278/296
+Lines: 1549-1549 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1549:     // ===== Skill có bước thao tác thêm (vd đặt lỗ) =====
+
+--------------------------------------------------------------------------------
+BLOCK 279/296
+Lines: 1560-1560 (1 lines)
+Category: STAMINA
+--------------------------------------------------------------------------------
+1560:         // Chạy Activate (bắt đầu bước thao tác) nhưng CHƯA trừ stamina: chỉ trừ khi bước thao tác xong
+
+--------------------------------------------------------------------------------
+BLOCK 280/296
+Lines: 1588-1588 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1588:     // Hủy bước thao tác dở dang (hết giờ / đổi lượt / đánh bi)
+
+--------------------------------------------------------------------------------
+BLOCK 281/296
+Lines: 1596-1597 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1596:             // Stamina đã bị trừ lúc chạm nút (skill chưa khai báo HasSetupStep) -> hoàn lại vì chưa dùng xong.
+1597:             // Hết giờ vẫn bị phạt riêng 20 như skill khác.
+
+--------------------------------------------------------------------------------
+BLOCK 282/296
+Lines: 1610-1610 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1610:     // Vào giai đoạn thao tác cho skill chưa khai báo HasSetupStep nhưng đang đặt lỗ
+
+--------------------------------------------------------------------------------
+BLOCK 283/296
+Lines: 1630-1630 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1630:         //float paid = psc != null ? psc.ChargeSetupCost(ReadySlot) : 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 284/296
+Lines: 1643-1643 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1643:     // ===== Chọn mục tiêu =====
+
+--------------------------------------------------------------------------------
+BLOCK 285/296
+Lines: 1656-1656 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1656:         // Ngân sách chung: KHÔNG đặt lại thời gian, tiếp tục đếm từ lúc giành
+
+--------------------------------------------------------------------------------
+BLOCK 286/296
+Lines: 1695-1695 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1695:     // ===== Dùng skill (Toggle chạy ngay, Target sau khi Duyệt) =====
+
+--------------------------------------------------------------------------------
+BLOCK 287/296
+Lines: 1711-1712 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1711:                 // Skill vừa chạy xong Activate mà bước đặt lỗ đang diễn ra nhưng skill chưa khai báo HasSetupStep:
+1712:                 // tự giữ giai đoạn skill cho tới khi đặt xong (không đóng cửa sổ sớm)
+
+--------------------------------------------------------------------------------
+BLOCK 288/296
+Lines: 1740-1740 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1740:         // Đang xem trước mà không chốt (Hủy / hết giờ / đổi lượt / lỗi) -> thu hồi bản xem trước
+
+--------------------------------------------------------------------------------
+BLOCK 289/296
+Lines: 1747-1748 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1747:         //// Đang thao tác dở mà chưa xong (hết giờ / đổi lượt / đánh bi) -> hủy bước đó, thu hồi mọi thứ đã tạo
+1748:         //if (CurrentState == State.Performing && PerformingSkill != null && !setupCompleted)
+
+--------------------------------------------------------------------------------
+BLOCK 290/296
+Lines: 1750-1751 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1750:         //    PerformingSkill.CancelSetup(PlayerManagerRegistry.Get(ReadyPlayer));
+1751:         //    Log($"Hủy bước thao tác dở dang của {PerformingSkill.skillName}");
+
+--------------------------------------------------------------------------------
+BLOCK 291/296
+Lines: 1759-1759 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1759:         // Giành skill nhưng không dùng xong (đang READY / chọn / thao tác) -> phạt (xét TRƯỚC khi đổi state)
+
+--------------------------------------------------------------------------------
+BLOCK 292/296
+Lines: 1807-1807 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1807:     // ===== Logo phép Toggle =====
+
+--------------------------------------------------------------------------------
+BLOCK 293/296
+Lines: 1850-1852 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1850:     // ================================================================
+1851:     // ĐỒNG HỒ LƯỢT: đóng băng trong lúc khóa input, chỉ chạy lại nếu chính mình đã đóng băng nó
+1852:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 294/296
+Lines: 1868-1868 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1868:             // Game đã kết thúc thì PocketTowPs tự giữ stopTimer = true, không được ghi đè
+
+--------------------------------------------------------------------------------
+BLOCK 295/296
+Lines: 1877-1879 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1877:     // ================================================================
+1878:     // HELPERS
+1879:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 296/296
+Lines: 1897-1899 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1897:     // ================================================================
+1898:     // DEBUG (chuột phải vào component trong Play Mode)
+1899:     // ================================================================
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/SkillsChoosed/SkillSelectionManager.cs
+================================================================================

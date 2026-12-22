@@ -3,20 +3,10 @@ using UnityEngine.UI;
 
 public class UIHomeScreen : MonoBehaviour
 {
-    //public Button playButton;
-    //public string modeSelectSceneName = "ModeSelectScene"; // đổi từ playSceneName cũ
 
     //private void Start()
-    //{
-    //    if (playButton != null)
-    //        playButton.onClick.AddListener(OnPlayClicked);
-    //}
 
     //private void OnPlayClicked()
-    //{
-    //    Debug.Log("[UIHomeScreen] Nút Play được nhấn -> vào màn chọn chế độ");
-    //    SceneLoader.Instance.LoadScene(modeSelectSceneName);
-    //}
 
 
     [Header("Nút bấm ở Home")]

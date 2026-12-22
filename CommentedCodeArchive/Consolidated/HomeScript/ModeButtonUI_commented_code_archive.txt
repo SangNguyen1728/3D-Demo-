@@ -1,0 +1,62 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/HomeScript/HomeScreen/ModeButtonUI.cs
+Total blocks: 6
+Total commented lines: 14
+Generated: 2026-12-22T02:03:27.955Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/6
+Lines: 9-12 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+9:     //public Button button;
+  10:     //public Text titleText;      // hoặc TMP_Text nếu bạn dùng TextMeshPro
+  11:     //public Text descriptionText;
+  12:     //public Image iconImage;
+
+--------------------------------------------------------------------------------
+BLOCK 2/6
+Lines: 14-15 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+14:     //private GameModeSO modeData;
+  15:     //private Action<GameModeSO> onClickCallback;
+
+--------------------------------------------------------------------------------
+BLOCK 3/6
+Lines: 17-17 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+17:     //public void Setup(GameModeSO mode, Action<GameModeSO> callback)
+
+--------------------------------------------------------------------------------
+BLOCK 4/6
+Lines: 19-20 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+19:     //    modeData = mode;
+  20:     //    onClickCallback = callback;
+
+--------------------------------------------------------------------------------
+BLOCK 5/6
+Lines: 22-24 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+22:     //    if (titleText != null) titleText.text = mode.displayName;
+  23:     //    if (descriptionText != null) descriptionText.text = mode.description;
+  24:     //    if (iconImage != null && mode.icon != null) iconImage.sprite = mode.icon;
+
+--------------------------------------------------------------------------------
+BLOCK 6/6
+Lines: 26-27 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+26:     //    button.onClick.RemoveAllListeners();
+  27:     //    button.onClick.AddListener(() => onClickCallback?.Invoke(modeData));
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/HomeScript/HomeScreen/ModeButtonUI.cs
+================================================================================

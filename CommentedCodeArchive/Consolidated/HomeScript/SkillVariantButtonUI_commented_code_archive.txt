@@ -1,0 +1,120 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/HomeScript/HomeScreen/UI Layer/SkillVariantButtonUI.cs
+Total blocks: 14
+Total commented lines: 24
+Generated: 2026-12-22T02:03:27.956Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/14
+Lines: 10-14 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+10:     //public Button button;
+  11:     //public TMP_Text titleText;
+  12:     //public Image iconImage;
+  13:     //public GameObject selectedHighlight;
+  14:     //public GameObject lockedOverlay;
+
+--------------------------------------------------------------------------------
+BLOCK 2/14
+Lines: 16-16 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+16:     //public BaseSkills VariantData { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 3/14
+Lines: 18-18 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+18:     //private Action<BaseSkills> onClickCallback;
+
+--------------------------------------------------------------------------------
+BLOCK 4/14
+Lines: 20-20 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+20:     //public void Setup(BaseSkills variant, bool isUnlocked, Action<BaseSkills> callback)
+
+--------------------------------------------------------------------------------
+BLOCK 5/14
+Lines: 22-23 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+22:     //    VariantData = variant;
+  23:     //    onClickCallback = callback;
+
+--------------------------------------------------------------------------------
+BLOCK 6/14
+Lines: 25-26 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+25:     //    if (titleText != null) titleText.text = variant.skillName;
+  26:     //    if (iconImage != null && variant.icon != null) iconImage.sprite = variant.icon;
+
+--------------------------------------------------------------------------------
+BLOCK 7/14
+Lines: 28-29 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+28:     //    button.interactable = isUnlocked;
+  29:     //    if (lockedOverlay != null) lockedOverlay.SetActive(!isUnlocked);
+
+--------------------------------------------------------------------------------
+BLOCK 8/14
+Lines: 31-33 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+31:     //    button.onClick.RemoveAllListeners();
+  32:     //    if (isUnlocked)
+  33:     //        button.onClick.AddListener(() => onClickCallback?.Invoke(VariantData));
+
+--------------------------------------------------------------------------------
+BLOCK 9/14
+Lines: 35-35 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+35:     //    SetSelected(false);
+
+--------------------------------------------------------------------------------
+BLOCK 10/14
+Lines: 38-38 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+38:     //public void SetSelected(bool isSelected)
+
+--------------------------------------------------------------------------------
+BLOCK 11/14
+Lines: 40-41 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+40:     //    if (selectedHighlight != null)
+  41:     //        selectedHighlight.SetActive(isSelected);
+
+--------------------------------------------------------------------------------
+BLOCK 12/14
+Lines: 78-78 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+78:     // ----- Long press tooltip -----
+
+--------------------------------------------------------------------------------
+BLOCK 13/14
+Lines: 93-93 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+93:         // ngón tay/chuột trượt ra ngoài nút trong lúc đang giữ -> huỷ luôn, tránh kẹt popup
+
+--------------------------------------------------------------------------------
+BLOCK 14/14
+Lines: 122-122 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+122:         // đề phòng nút bị destroy/disable đột ngột trong lúc đang giữ (VD đổi nhân vật, đóng panel)
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/HomeScript/HomeScreen/UI Layer/SkillVariantButtonUI.cs
+================================================================================

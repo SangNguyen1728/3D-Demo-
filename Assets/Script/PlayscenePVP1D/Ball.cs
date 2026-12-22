@@ -5,7 +5,6 @@ using UnityEngine;
 
 public class Ball : MonoBehaviour
 {
-    //public GameObject cueBall;
     [SerializeField] public Rigidbody cueBallRigitBody;
     [SerializeField] public Transform cueStickPivot, stickTransform;
 
@@ -22,7 +21,6 @@ public class Ball : MonoBehaviour
    
     public void Start()
     {
-        //switch1 = false;
         numberOfForces = 20;
 
        StartCoroutine(AssignBallsToList());
@@ -30,7 +28,6 @@ public class Ball : MonoBehaviour
     public void Update()
     {
         AddForceOnCueBall(newVector);
-        //switch1 = SwitchBool();
         amountOfForce = ForceNumber();
 
         MouseInputRay();
@@ -55,15 +52,12 @@ public class Ball : MonoBehaviour
         float lerpSpeed = 0f, duration = 1f;
         while (lerpSpeed < duration)
         {
-            //stickTransform.localPosition = Vector3.MoveTowards(stickTransform.localPosition, stickEndPosition, lerpSpeed);
-            //lerpSpeed += Time.deltaTime * speed;
             stickTransform.localPosition = Vector3.Lerp(startPosition, targetPosition, lerpSpeed / duration);
             lerpSpeed += Time.deltaTime;
             yield return null;
            
         }
 
-       // stickTransform.localPosition = targetPosition;
     }
 
     public void AddForceOnCueBall(Vector3 cueBallForward)
@@ -87,10 +81,6 @@ public class Ball : MonoBehaviour
 
     public bool SwitchBool()
     {
-        //if(amountOfForce == 2)
-        //{
-        //    return true;
-        //}
         return false;
     }
 
@@ -106,15 +96,8 @@ public class Ball : MonoBehaviour
 
 
     //private void AssignBallsToList()
-    //{
-    //    GameObject[] ballWithTags = GameObject.FindGameObjectsWithTag("Ball");
 
     //    foreach (GameObject gameObject in ballWithTags)
-    //    {
-    //        Balls.Add(gameObject);
-    //        Debug.Log(gameObject);
-    //    }
-    //}
 
     private void MouseInputRay()
     {

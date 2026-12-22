@@ -1,0 +1,3110 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/CueBall/BallForceFieldAbility.cs
+Total blocks: 384
+Total commented lines: 794
+Generated: 2026-12-22T02:03:27.948Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/384
+Lines: 6-6 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+6:     //public static BallForceFieldAbility Instance { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 2/384
+Lines: 8-8 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+8:     //private const string SystemObjectName = "BallForceFieldSystem";
+
+--------------------------------------------------------------------------------
+BLOCK 3/384
+Lines: 10-11 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+10:     //private bool dormant;           // true = component CŨ gắn trên bi cái (sẽ tự huỷ)
+  11:     //private bool settingsImported;  // hệ thống đã nhận cài đặt từ component cũ chưa
+
+--------------------------------------------------------------------------------
+BLOCK 4/384
+Lines: 13-14 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+13:     ///// <summary>true nếu đây là hệ thống riêng (không phải component cũ trên bi cái)</summary>
+  14:     //public bool IsPersistentSystem => !dormant;
+
+--------------------------------------------------------------------------------
+BLOCK 5/384
+Lines: 16-16 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+16:     //public static BallForceFieldAbility GetOrCreate()
+
+--------------------------------------------------------------------------------
+BLOCK 6/384
+Lines: 18-18 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+18:     //    if (Instance != null) return Instance;
+
+--------------------------------------------------------------------------------
+BLOCK 7/384
+Lines: 20-21 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+20:     //    GameObject go = new GameObject(SystemObjectName);
+  21:     //    return go.AddComponent<BallForceFieldAbility>(); // Awake sẽ gán Instance
+
+--------------------------------------------------------------------------------
+BLOCK 8/384
+Lines: 24-25 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+24:     //[Tooltip("Bán kính dự phòng cho vòng hiển thị, chỉ dùng khi Collider bi cái đang tắt và không tìm thấy Renderer")]
+  25:     //public float fallbackBallRadius = 0.0285f;
+
+--------------------------------------------------------------------------------
+BLOCK 9/384
+Lines: 27-29 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+27:     //[Header("Bi mục tiêu")]
+  28:     //[Tooltip("Số của các bi KHÔNG bị hút/đẩy (mặc định: bi 8). Bi trắng luôn bị bỏ qua")]
+  29:     //public int[] excludedBallNumbers = { 8 };
+
+--------------------------------------------------------------------------------
+BLOCK 10/384
+Lines: 31-33 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+31:     //[Tooltip("Khoảng hở (theo tỉ lệ bán kính bi cái) coi là 'đã chạm' — chỉ là DỰ PHÒNG cho trường hợp bi đã dính sát bi cái từ đầu, nên để nhỏ (0.01). " +
+  32:     //         "Nếu tắt 'Attract Bounce On Contact' thì đây là mức hở mà bi Hút ngừng hút")]
+  33:     //public float contactGapRatio = 0.01f;
+
+--------------------------------------------------------------------------------
+BLOCK 11/384
+Lines: 35-36 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+35:     //[Tooltip("Lực ở mép vùng so với lực khi sát bi cái (0.7 = 70%). Dùng chung cho Hút và Đẩy. Đừng để quá thấp: lực quá nhỏ sẽ bị 'stopThreshold' của CueStickController triệt tiêu")]
+  36:     //[Range(0f, 1f)] public float edgeForceFactor = 0.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 12/384
+Lines: 38-41 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+38:     //[Header("Vòng hiển thị")]
+  39:     //[Tooltip("Material cho vòng (shader Sprites/Default). Để trống sẽ tự tạo từ Sprites/Default")]
+  40:     //public Material ringMaterial;
+  41:     //public int ringSegments = 64;
+
+--------------------------------------------------------------------------------
+BLOCK 13/384
+Lines: 43-44 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+43:     //[Tooltip("Độ dày vòng viền theo tỉ lệ bán kính bi cái (0.25 = khá rõ)")]
+  44:     //[Range(0.02f, 0.6f)] public float ringWidthRatio = 0.25f;
+
+--------------------------------------------------------------------------------
+BLOCK 14/384
+Lines: 46-47 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+46:     //[Tooltip("Nâng vòng khỏi mặt bàn (theo tỉ lệ bán kính bi cái) để tránh bị nuốt vào mặt bàn")]
+  47:     //public float ringLiftRatio = 0.12f;
+
+--------------------------------------------------------------------------------
+BLOCK 15/384
+Lines: 49-51 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+49:     //[Header("Vòng hiển thị — độ rõ")]
+  50:     //[Tooltip("Độ sáng thấp nhất của vòng viền khi nhấp nháy (1 = không nhấp nháy, sáng đều)")]
+  51:     //[Range(0.1f, 1f)] public float ringMinAlpha = 0.65f;
+
+--------------------------------------------------------------------------------
+BLOCK 16/384
+Lines: 53-54 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+53:     //[Tooltip("Bật đĩa tô mờ phủ kín vùng ảnh hưởng")]
+  54:     //public bool showFillDisc = true;
+
+--------------------------------------------------------------------------------
+BLOCK 17/384
+Lines: 56-57 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+56:     //[Tooltip("Độ đậm của đĩa tô (0.2 = mờ nhẹ)")]
+  57:     //[Range(0f, 0.6f)] public float fillAlpha = 0.2f;
+
+--------------------------------------------------------------------------------
+BLOCK 18/384
+Lines: 59-60 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+59:     //[Tooltip("Bật các vòng sóng chạy: Hút = chạy VÀO bi trắng, Đẩy = chạy RA mép vùng")]
+  60:     //public bool showFlowWaves = true;
+
+--------------------------------------------------------------------------------
+BLOCK 19/384
+Lines: 62-63 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+62:     //[Tooltip("Số vòng sóng chạy cùng lúc")]
+  63:     //[Range(1, 4)] public int flowWaveCount = 2;
+
+--------------------------------------------------------------------------------
+BLOCK 20/384
+Lines: 65-66 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+65:     //[Tooltip("Tốc độ sóng (số lần chạy hết vùng mỗi giây)")]
+  66:     //public float flowWaveSpeed = 1.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 21/384
+Lines: 68-70 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+68:     //[Header("Xem trước khi chọn bi")]
+  69:     //[Tooltip("Hiện vòng mờ quanh bi trắng ngay khi chọn bi Hút/Đẩy lúc đang ngắm, để biết bi đã được 'nạp'. Khi chạm màn hình kích hoạt, vòng sáng lên đầy đủ")]
+  70:     //public bool showPreviewWhenSelected = true;
+
+--------------------------------------------------------------------------------
+BLOCK 22/384
+Lines: 72-73 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+72:     //[Tooltip("Độ đậm của vòng xem trước (0.45 = mờ vừa)")]
+  73:     //[Range(0.05f, 1f)] public float previewAlpha = 0.45f;
+
+--------------------------------------------------------------------------------
+BLOCK 23/384
+Lines: 75-78 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+75:     //[Header("Bi cái rơi lỗ / respawn")]
+  76:     //[Tooltip("Bật: khi bi cái đang ở dưới mặt bàn (rơi lỗ) hoặc đang bị tắt, đồng hồ kỹ năng TẠM DỪNG, vòng giữ nguyên trên mặt bàn. " +
+  77:     //         "Bi cái về lại bàn thì kỹ năng chạy tiếp. Tắt: đồng hồ vẫn chạy bình thường (kỹ năng có thể hết giờ trong lúc bi rơi)")]
+  78:     //public bool pauseTimerWhenBallPotted = true;
+
+--------------------------------------------------------------------------------
+BLOCK 24/384
+Lines: 80-81 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+80:     //[Tooltip("Tổng thời gian tạm dừng tối đa mỗi lần kích hoạt (giây). Hết mức này mà bi cái chưa về bàn thì kỹ năng tắt, tránh kẹt vô hạn")]
+  81:     //public float maxPausedSeconds = 3f;
+
+--------------------------------------------------------------------------------
+BLOCK 25/384
+Lines: 83-85 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+83:     //[Header("Độ cao vòng (so với mặt bàn)")]
+  84:     //[Tooltip("Nâng vòng thêm một khoảng tuyệt đối (mét) so với mặt bàn, cộng với Ring Lift Ratio. Nếu vòng bị chìm dưới mặt nỉ hãy tăng dần (0.004 -> 0.01 -> 0.02)")]
+  85:     //public float ringHeightOffset = 0.004f;
+
+--------------------------------------------------------------------------------
+BLOCK 26/384
+Lines: 87-88 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+87:     //[Tooltip("Bật: không tự dò mặt bàn, dùng đúng giá trị Manual Table Y bên dưới (chắc chắn nhất nếu tự dò vẫn sai)")]
+  88:     //public bool useManualTableY = false;
+
+--------------------------------------------------------------------------------
+BLOCK 27/384
+Lines: 90-91 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+90:     //[Tooltip("Độ cao Y của mặt bàn (mét) = đáy bi cái khi nằm yên trên bàn = (Y tâm bi) - (bán kính bi). Xem trong log [FF-DIAG] / 'Ghi nhớ độ cao mặt bàn'")]
+  91:     //public float manualTableY = 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 28/384
+Lines: 93-95 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+93:     //[Header("Debug")]
+  94:     //[Tooltip("In log [FF-DIAG] định kỳ khi từ trường đang chạy (trạng thái vòng, bi cái, độ cao mặt bàn). Tắt khi phát hành")]
+  95:     //public bool debugDiagnostics = true;
+
+--------------------------------------------------------------------------------
+BLOCK 29/384
+Lines: 97-98 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+97:     //[Tooltip("Chu kỳ in log [FF-DIAG] (giây)")]
+  98:     //public float diagnosticInterval = 0.15f;
+
+--------------------------------------------------------------------------------
+BLOCK 30/384
+Lines: 100-100 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+100:     //public bool IsActive { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 31/384
+Lines: 102-102 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+102:     //private class TargetState
+
+--------------------------------------------------------------------------------
+BLOCK 32/384
+Lines: 104-106 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+104:     //    public Rigidbody rb;
+ 105:     //    public Collider col;
+ 106:     //    public bool done; // đã được hút tới + va chạm + bật ra -> không hút nữa
+
+--------------------------------------------------------------------------------
+BLOCK 33/384
+Lines: 109-116 (8 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+109:     //private BallScaleConfig cfg;   // config đang hoạt động (sau khi chạm kích hoạt)
+ 110:     //private CueStickController stick;
+ 111:     //private float endTime;
+ 112:     //private float activateTime;
+ 113:     //private float nextFindTime;
+ 114:     //private float nextDiagTime;
+ 115:     //private bool visibilityChecked;
+ 116:     //private bool previewShown;
+
+--------------------------------------------------------------------------------
+BLOCK 34/384
+Lines: 118-120 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+118:     //// Tạm dừng khi bi cái rơi lỗ
+ 119:     //private bool isPaused;
+ 120:     //private float pausedTotal;
+
+--------------------------------------------------------------------------------
+BLOCK 35/384
+Lines: 122-125 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+122:     //// Bi cái HIỆN TẠI (lấy từ CueStickController.cueBall mỗi frame)
+ 123:     //private Rigidbody cueBody;
+ 124:     //private Collider cueCol;
+ 125:     //private Vector3 cueVelocityBeforeStep; // vận tốc bi cái ngay TRƯỚC bước vật lý hiện tại (để giữ đường đi sau va chạm)
+
+--------------------------------------------------------------------------------
+BLOCK 36/384
+Lines: 127-133 (7 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+127:     //// Độ cao mặt bàn + vị trí cuối của bi cái khi còn trên bàn
+ 128:     //private float tableSurfaceY;
+ 129:     //private bool hasTableSurfaceY;
+ 130:     //private bool wasUnderTable;
+ 131:     //private bool hasLastGeometry;
+ 132:     //private Vector3 lastCenter;
+ 133:     //private float lastRadius;
+
+--------------------------------------------------------------------------------
+BLOCK 37/384
+Lines: 135-142 (8 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+135:     //// Hiển thị
+ 136:     //private LineRenderer ring;
+ 137:     //private readonly List<LineRenderer> waves = new List<LineRenderer>();
+ 138:     //private GameObject fillObj;
+ 139:     //private MeshRenderer fillRenderer;
+ 140:     //private Mesh fillMesh;
+ 141:     //private MaterialPropertyBlock mpb;
+ 142:     //private Vector3[] ringPoints;
+
+--------------------------------------------------------------------------------
+BLOCK 38/384
+Lines: 144-148 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+144:     //// Bi mục tiêu
+ 145:     //private readonly List<TargetState> targets = new List<TargetState>();
+ 146:     //private readonly Dictionary<Rigidbody, TargetState> targetLookup = new Dictionary<Rigidbody, TargetState>();
+ 147:     //private readonly HashSet<Rigidbody> affectedTotal = new HashSet<Rigidbody>();
+ 148:     //private int bouncedCount;
+
+--------------------------------------------------------------------------------
+BLOCK 39/384
+Lines: 150-153 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+150:     //// ================================
+ 151:     //// 🔧 VÒNG ĐỜI
+ 152:     //// ================================
+ 153:     //void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 40/384
+Lines: 155-156 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+155:     //    // Component KIỂU CŨ gắn trên bi cái -> chuyển sang hệ thống riêng (không phụ thuộc vòng đời bi cái)
+ 156:     //    if (GetComponent<CueBallController>() != null)
+
+--------------------------------------------------------------------------------
+BLOCK 41/384
+Lines: 158-158 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+158:     //        dormant = true;
+
+--------------------------------------------------------------------------------
+BLOCK 42/384
+Lines: 160-161 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+160:     //        BallForceFieldAbility system = GetOrCreate();
+ 161:     //        if (!system.settingsImported)
+
+--------------------------------------------------------------------------------
+BLOCK 43/384
+Lines: 163-164 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+163:     //            system.CopySettingsFrom(this); // giữ nguyên cài đặt bạn đã chỉnh trong Inspector
+ 164:     //            system.settingsImported = true;
+
+--------------------------------------------------------------------------------
+BLOCK 44/384
+Lines: 167-170 (4 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+167:     //        Debug.Log($"[BallForceFieldAbility] Component trên bi cái '{name}' là kiểu CŨ -> chuyển sang hệ thống riêng '{SystemObjectName}' (giữ nguyên cài đặt). Component này tự huỷ. " +
+ 168:     //                  "(Nên gỡ component này khỏi prefab bi cái)");
+ 169:     //        Destroy(this);
+ 170:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 45/384
+Lines: 173-173 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+173:     //    if (Instance != null && Instance != this)
+
+--------------------------------------------------------------------------------
+BLOCK 46/384
+Lines: 175-177 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+175:     //        Debug.LogWarning($"[BallForceFieldAbility] Đã có hệ thống từ trường '{Instance.name}' -> huỷ bản trùng '{name}'");
+ 176:     //        Destroy(gameObject); // đã có hệ thống rồi
+ 177:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 47/384
+Lines: 180-182 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+180:     //    Instance = this;
+ 181:     //    lastRadius = fallbackBallRadius;
+ 182:     //    BuildVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 48/384
+Lines: 184-184 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+184:     //    Debug.Log($"[BallForceFieldAbility] KHỞI TẠO hệ thống từ trường riêng '{name}' (instanceID {GetInstanceID()}) — không phụ thuộc vòng đời của bi cái");
+
+--------------------------------------------------------------------------------
+BLOCK 49/384
+Lines: 187-187 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+187:     //void Start()
+
+--------------------------------------------------------------------------------
+BLOCK 50/384
+Lines: 189-190 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+189:     //    if (dormant) return;
+ 190:     //    stick = FindFirstObjectByType<CueStickController>();
+
+--------------------------------------------------------------------------------
+BLOCK 51/384
+Lines: 193-193 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+193:     //void OnDisable()
+
+--------------------------------------------------------------------------------
+BLOCK 52/384
+Lines: 195-195 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+195:     //    if (dormant) return;
+
+--------------------------------------------------------------------------------
+BLOCK 53/384
+Lines: 197-199 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+197:     //    StopInternal("hệ thống từ trường bị tắt");
+ 198:     //    previewShown = false;
+ 199:     //    SetVisualsVisible(false, false);
+
+--------------------------------------------------------------------------------
+BLOCK 54/384
+Lines: 202-202 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+202:     //void OnEnable()
+
+--------------------------------------------------------------------------------
+BLOCK 55/384
+Lines: 204-204 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+204:     //    if (dormant) return;
+
+--------------------------------------------------------------------------------
+BLOCK 56/384
+Lines: 206-207 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+206:     //    previewShown = false;
+ 207:     //    if (ring == null && Instance == this) EnsureVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 57/384
+Lines: 210-210 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+210:     //void OnDestroy()
+
+--------------------------------------------------------------------------------
+BLOCK 58/384
+Lines: 212-212 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+212:     //    if (dormant) return;
+
+--------------------------------------------------------------------------------
+BLOCK 59/384
+Lines: 214-215 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+214:     //    if (Instance == this) Instance = null;
+ 215:     //    DestroyVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 60/384
+Lines: 218-219 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+218:     //// Nhận cài đặt từ component cũ trên bi cái
+ 219:     //private void CopySettingsFrom(BallForceFieldAbility other)
+
+--------------------------------------------------------------------------------
+BLOCK 61/384
+Lines: 221-221 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+221:     //    JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(other), this);
+
+--------------------------------------------------------------------------------
+BLOCK 62/384
+Lines: 223-225 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+223:     //    // Hình dạng vòng có thể đã đổi (số đoạn, số sóng...) -> dựng lại
+ 224:     //    DestroyVisuals();
+ 225:     //    BuildVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 63/384
+Lines: 228-232 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+228:     //// ================================
+ 229:     //// 🎱 BI CÁI HIỆN TẠI
+ 230:     //// ================================
+ 231:     //// Luôn lấy bi cái theo CueStickController.cueBall (game dùng mỗi frame nên luôn đúng, kể cả sau khi bi rơi lỗ / được tạo lại)
+ 232:     //private void RefreshCueBall()
+
+--------------------------------------------------------------------------------
+BLOCK 64/384
+Lines: 234-234 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+234:     //    if (stick == null) stick = FindFirstObjectByType<CueStickController>();
+
+--------------------------------------------------------------------------------
+BLOCK 65/384
+Lines: 236-236 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+236:     //    Rigidbody current = stick != null ? stick.cueBall : null;
+
+--------------------------------------------------------------------------------
+BLOCK 66/384
+Lines: 238-239 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+238:     //    // Dự phòng: tự tìm bi cái đang bật (giới hạn 2 lần/giây để không tốn)
+ 239:     //    if (current == null && Time.unscaledTime >= nextFindTime)
+
+--------------------------------------------------------------------------------
+BLOCK 67/384
+Lines: 241-241 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+241:     //        nextFindTime = Time.unscaledTime + 0.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 68/384
+Lines: 243-244 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+243:     //        CueBallController cbc = FindFirstObjectByType<CueBallController>();
+ 244:     //        if (cbc != null) current = cbc.GetComponent<Rigidbody>();
+
+--------------------------------------------------------------------------------
+BLOCK 69/384
+Lines: 247-247 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+247:     //    if (current != cueBody)
+
+--------------------------------------------------------------------------------
+BLOCK 70/384
+Lines: 249-250 (2 lines)
+Category: LOOKUP
+--------------------------------------------------------------------------------
+249:     //        cueBody = current;
+ 250:     //        cueCol = current != null ? current.GetComponent<Collider>() : null;
+
+--------------------------------------------------------------------------------
+BLOCK 71/384
+Lines: 252-255 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+252:     //        if (current != null)
+ 253:     //            Debug.Log($"[BallForceFieldAbility] Bi cái hiện tại: '{current.name}' (instanceID {current.GetInstanceID()})");
+ 254:     //        else
+ 255:     //            Debug.Log("[BallForceFieldAbility] Chưa có bi cái (CueStickController.cueBall null)");
+
+--------------------------------------------------------------------------------
+BLOCK 72/384
+Lines: 259-260 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+259:     //// Tâm + bán kính bi cái dùng cho vòng và lực. Có dự phòng nếu Collider đang tắt (bounds sẽ bằng 0)
+ 260:     //private bool GetCueGeometry(out Vector3 center, out float radius)
+
+--------------------------------------------------------------------------------
+BLOCK 73/384
+Lines: 262-263 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+262:     //    center = Vector3.zero;
+ 263:     //    radius = 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 74/384
+Lines: 265-265 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+265:     //    if (cueBody == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 75/384
+Lines: 267-267 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+267:     //    center = cueBody.transform.position;
+
+--------------------------------------------------------------------------------
+BLOCK 76/384
+Lines: 269-269 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+269:     //    if (cueCol != null && cueCol.enabled && cueCol.gameObject.activeInHierarchy)
+
+--------------------------------------------------------------------------------
+BLOCK 77/384
+Lines: 271-272 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+271:     //        center = cueCol.bounds.center;
+ 272:     //        radius = cueCol.bounds.extents.x;
+
+--------------------------------------------------------------------------------
+BLOCK 78/384
+Lines: 275-275 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+275:     //    if (radius < 0.0001f)
+
+--------------------------------------------------------------------------------
+BLOCK 79/384
+Lines: 277-278 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+277:     //        Renderer rend = cueBody.GetComponentInChildren<Renderer>();
+ 278:     //        if (rend != null && rend.bounds.extents.x > 0.0001f)
+
+--------------------------------------------------------------------------------
+BLOCK 80/384
+Lines: 280-281 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+280:     //            center = rend.bounds.center;
+ 281:     //            radius = rend.bounds.extents.x;
+
+--------------------------------------------------------------------------------
+BLOCK 81/384
+Lines: 283-283 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+283:     //        else
+
+--------------------------------------------------------------------------------
+BLOCK 82/384
+Lines: 285-285 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+285:     //            radius = fallbackBallRadius;
+
+--------------------------------------------------------------------------------
+BLOCK 83/384
+Lines: 289-289 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+289:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 84/384
+Lines: 292-296 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+292:     //// ================================
+ 293:     //// 📏 ĐỘ CAO MẶT BÀN + NEO VÒNG
+ 294:     //// ================================
+ 295:     //// Ghi nhớ độ cao mặt bàn khi bi nằm yên trên bàn -> vòng luôn vẽ ở độ cao này, không chìm theo bi cái khi rơi lỗ
+ 296:     //private void TrackTableHeight(Vector3 center, float radius)
+
+--------------------------------------------------------------------------------
+BLOCK 85/384
+Lines: 298-299 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+298:     //    // 1) Giá trị nhập tay (chắc chắn nhất)
+ 299:     //    if (useManualTableY)
+
+--------------------------------------------------------------------------------
+BLOCK 86/384
+Lines: 301-301 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+301:     //        if (!hasTableSurfaceY || Mathf.Abs(tableSurfaceY - manualTableY) > 0.00001f)
+
+--------------------------------------------------------------------------------
+BLOCK 87/384
+Lines: 303-305 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+303:     //            tableSurfaceY = manualTableY;
+ 304:     //            hasTableSurfaceY = true;
+ 305:     //            Debug.Log($"[BallForceFieldAbility] Dùng độ cao mặt bàn NHẬP TAY y = {tableSurfaceY:F4}");
+
+--------------------------------------------------------------------------------
+BLOCK 88/384
+Lines: 307-307 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+307:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 89/384
+Lines: 310-311 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+310:     //    // 2) Tự dò theo các bi mục tiêu đang nằm yên (luôn nằm trên mặt bàn) — tự sửa nếu từng ghi nhớ sai
+ 311:     //    if (ScanTableHeightFromTargets()) return;
+
+--------------------------------------------------------------------------------
+BLOCK 90/384
+Lines: 313-314 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+313:     //    // 3) Dự phòng: dùng bi cái khi nằm yên trên bàn
+ 314:     //    if (cueBody == null || !cueBody.gameObject.activeInHierarchy) return;
+
+--------------------------------------------------------------------------------
+BLOCK 91/384
+Lines: 316-317 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+316:     //    float bottom = center.y - radius;
+ 317:     //    bool resting = !cueBody.isKinematic && Mathf.Abs(cueBody.linearVelocity.y) < 0.05f;
+
+--------------------------------------------------------------------------------
+BLOCK 92/384
+Lines: 319-319 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+319:     //    if (!hasTableSurfaceY)
+
+--------------------------------------------------------------------------------
+BLOCK 93/384
+Lines: 321-321 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+321:     //        if (resting)
+
+--------------------------------------------------------------------------------
+BLOCK 94/384
+Lines: 323-325 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+323:     //            tableSurfaceY = bottom;
+ 324:     //            hasTableSurfaceY = true;
+ 325:     //            Debug.Log($"[BallForceFieldAbility] Ghi nhớ độ cao mặt bàn y = {tableSurfaceY:F4} (từ bi cái)");
+
+--------------------------------------------------------------------------------
+BLOCK 95/384
+Lines: 327-327 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+327:     //        else
+
+--------------------------------------------------------------------------------
+BLOCK 96/384
+Lines: 329-329 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+329:     //            TryTableHeightFromTargets();
+
+--------------------------------------------------------------------------------
+BLOCK 97/384
+Lines: 331-331 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+331:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 98/384
+Lines: 334-336 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+334:     //    // Chỉ tinh chỉnh khi bi đang nằm gần mặt bàn (không cập nhật khi bi đang ở dưới lỗ)
+ 335:     //    if (resting && Mathf.Abs(bottom - tableSurfaceY) < radius)
+ 336:     //        tableSurfaceY = bottom;
+
+--------------------------------------------------------------------------------
+BLOCK 99/384
+Lines: 339-341 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+339:     //private readonly List<float> tableSamples = new List<float>();
+ 340:     //private float nextTableScanTime;
+ 341:     //private bool lastTableScanOk;
+
+--------------------------------------------------------------------------------
+BLOCK 100/384
+Lines: 343-344 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+343:     //// Dò mặt bàn = giá trị giữa (median) của đáy các bi mục tiêu đang nằm yên. Quét 4 lần/giây.
+ 344:     //private bool ScanTableHeightFromTargets()
+
+--------------------------------------------------------------------------------
+BLOCK 101/384
+Lines: 346-346 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+346:     //    if (stick == null || stick.balls == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 102/384
+Lines: 348-349 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+348:     //    if (hasTableSurfaceY && Time.unscaledTime < nextTableScanTime) return lastTableScanOk;
+ 349:     //    nextTableScanTime = Time.unscaledTime + 0.25f;
+
+--------------------------------------------------------------------------------
+BLOCK 103/384
+Lines: 351-351 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+351:     //    tableSamples.Clear();
+
+--------------------------------------------------------------------------------
+BLOCK 104/384
+Lines: 353-353 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+353:     //    foreach (Rigidbody rb in stick.balls)
+
+--------------------------------------------------------------------------------
+BLOCK 105/384
+Lines: 355-356 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+355:     //        if (rb == null || rb == cueBody || !rb.gameObject.activeInHierarchy || rb.isKinematic) continue;
+ 356:     //        if (rb.linearVelocity.sqrMagnitude > 0.01f) continue; // chỉ lấy bi đang nằm yên
+
+--------------------------------------------------------------------------------
+BLOCK 106/384
+Lines: 358-359 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+358:     //        Collider col = rb.GetComponent<Collider>();
+ 359:     //        if (col == null || !col.enabled) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 107/384
+Lines: 361-361 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+361:     //        tableSamples.Add(col.bounds.min.y);
+
+--------------------------------------------------------------------------------
+BLOCK 108/384
+Lines: 364-365 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+364:     //    lastTableScanOk = tableSamples.Count > 0;
+ 365:     //    if (!lastTableScanOk) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 109/384
+Lines: 367-368 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+367:     //    tableSamples.Sort();
+ 368:     //    float median = tableSamples[tableSamples.Count / 2];
+
+--------------------------------------------------------------------------------
+BLOCK 110/384
+Lines: 370-370 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+370:     //    if (!hasTableSurfaceY || Mathf.Abs(median - tableSurfaceY) > 0.001f)
+
+--------------------------------------------------------------------------------
+BLOCK 111/384
+Lines: 372-374 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+372:     //        Debug.Log($"[BallForceFieldAbility] Cập nhật độ cao mặt bàn y = {(hasTableSurfaceY ? tableSurfaceY.ToString("F4") : "(chưa có)")} -> {median:F4} (từ {tableSamples.Count} bi mục tiêu đang nằm yên)");
+ 373:     //        tableSurfaceY = median;
+ 374:     //        hasTableSurfaceY = true;
+
+--------------------------------------------------------------------------------
+BLOCK 112/384
+Lines: 377-377 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+377:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 113/384
+Lines: 380-381 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+380:     //// Dự phòng: lấy độ cao mặt bàn từ 1 bi mục tiêu đang nằm yên trên bàn
+ 381:     //private void TryTableHeightFromTargets()
+
+--------------------------------------------------------------------------------
+BLOCK 114/384
+Lines: 383-383 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+383:     //    if (stick == null || stick.balls == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 115/384
+Lines: 385-385 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+385:     //    foreach (Rigidbody rb in stick.balls)
+
+--------------------------------------------------------------------------------
+BLOCK 116/384
+Lines: 387-388 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+387:     //        if (rb == null || rb == cueBody || !rb.gameObject.activeInHierarchy || rb.isKinematic) continue;
+ 388:     //        if (Mathf.Abs(rb.linearVelocity.y) > 0.05f) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 117/384
+Lines: 390-391 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+390:     //        Collider col = rb.GetComponent<Collider>();
+ 391:     //        if (col == null || !col.enabled) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 118/384
+Lines: 393-396 (4 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+393:     //        tableSurfaceY = col.bounds.min.y;
+ 394:     //        hasTableSurfaceY = true;
+ 395:     //        Debug.Log($"[BallForceFieldAbility] Ghi nhớ độ cao mặt bàn y = {tableSurfaceY:F4} (từ bi '{rb.name}')");
+ 396:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 119/384
+Lines: 400-400 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+400:     //private bool IsUnderTable(Vector3 center, float radius)
+
+--------------------------------------------------------------------------------
+BLOCK 120/384
+Lines: 402-403 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+402:     //    if (!hasTableSurfaceY) return false;
+ 403:     //    return (center.y - radius) < tableSurfaceY - radius * 0.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 121/384
+Lines: 406-406 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+406:     //private float GetRingBaseY(Vector3 center, float radius)
+
+--------------------------------------------------------------------------------
+BLOCK 122/384
+Lines: 408-408 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+408:     //    return (hasTableSurfaceY ? tableSurfaceY : center.y - radius) + ringHeightOffset;
+
+--------------------------------------------------------------------------------
+BLOCK 123/384
+Lines: 411-414 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+411:     //// Vị trí + bán kính dùng để vẽ vòng.
+ 412:     //// Bi cái còn trên bàn -> theo bi. Bi cái rơi lỗ / bị tắt -> giữ vị trí cuối trên bàn.
+ 413:     //// unavailable = true khi đang dùng vị trí cũ (bi rơi lỗ / bị tắt)
+ 414:     //private bool GetRingAnchor(out Vector3 center, out float radius, out bool unavailable)
+
+--------------------------------------------------------------------------------
+BLOCK 124/384
+Lines: 416-418 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+416:     //    unavailable = false;
+ 417:     //    center = lastCenter;
+ 418:     //    radius = lastRadius;
+
+--------------------------------------------------------------------------------
+BLOCK 125/384
+Lines: 420-422 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+420:     //    Vector3 c = Vector3.zero;
+ 421:     //    float r = 0f;
+ 422:     //    bool live = cueBody != null && cueBody.gameObject.activeInHierarchy && GetCueGeometry(out c, out r);
+
+--------------------------------------------------------------------------------
+BLOCK 126/384
+Lines: 424-424 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+424:     //    if (live)
+
+--------------------------------------------------------------------------------
+BLOCK 127/384
+Lines: 426-426 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+426:     //        TrackTableHeight(c, r);
+
+--------------------------------------------------------------------------------
+BLOCK 128/384
+Lines: 428-429 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+428:     //        bool under = IsUnderTable(c, r);
+ 429:     //        if (under != wasUnderTable)
+
+--------------------------------------------------------------------------------
+BLOCK 129/384
+Lines: 431-434 (4 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+431:     //            wasUnderTable = under;
+ 432:     //            Debug.Log(under
+ 433:     //                ? $"[BallForceFieldAbility] Bi cái đang DƯỚI mặt bàn (đáy bi y = {c.y - r:F3}, mặt bàn y = {tableSurfaceY:F3}) -> vòng giữ nguyên trên mặt bàn tại vị trí cuối"
+ 434:     //                : $"[BallForceFieldAbility] Bi cái đã TRỞ LẠI mặt bàn -> vòng chạy theo bi | đáy bi y = {c.y - r:F4} | mặt bàn y = {tableSurfaceY:F4} | vòng y = {GetRingBaseY(c, r):F4}");
+
+--------------------------------------------------------------------------------
+BLOCK 130/384
+Lines: 437-437 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+437:     //        if (!under)
+
+--------------------------------------------------------------------------------
+BLOCK 131/384
+Lines: 439-444 (6 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+439:     //            lastCenter = c;
+ 440:     //            lastRadius = r;
+ 441:     //            hasLastGeometry = true;
+ 442:     //            center = c;
+ 443:     //            radius = r;
+ 444:     //            return true;
+
+--------------------------------------------------------------------------------
+BLOCK 132/384
+Lines: 447-448 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+447:     //        unavailable = true;
+ 448:     //        return hasLastGeometry;
+
+--------------------------------------------------------------------------------
+BLOCK 133/384
+Lines: 451-452 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+451:     //    unavailable = true;
+ 452:     //    return hasLastGeometry;
+
+--------------------------------------------------------------------------------
+BLOCK 134/384
+Lines: 455-458 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+455:     //// ================================
+ 456:     //// ⚡ KÍCH HOẠT (gọi từ CueBallController.ActivateAbility)
+ 457:     //// ================================
+ 458:     //public void Activate(BallScaleConfig config, List<Rigidbody> balls)
+
+--------------------------------------------------------------------------------
+BLOCK 135/384
+Lines: 460-460 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+460:     //    if (dormant) return;
+
+--------------------------------------------------------------------------------
+BLOCK 136/384
+Lines: 462-462 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+462:     //    if (config == null || !config.enableForceField)
+
+--------------------------------------------------------------------------------
+BLOCK 137/384
+Lines: 464-465 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+464:     //        Debug.LogWarning("[BallForceFieldAbility] Activate bị gọi nhưng config không bật Enable Force Field");
+ 465:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 138/384
+Lines: 468-468 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+468:     //    RefreshCueBall();
+
+--------------------------------------------------------------------------------
+BLOCK 139/384
+Lines: 470-470 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+470:     //    if (cueBody == null)
+
+--------------------------------------------------------------------------------
+BLOCK 140/384
+Lines: 472-473 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+472:     //        Debug.LogError("[BallForceFieldAbility] Không thể kích hoạt: không tìm thấy bi cái (CueStickController.cueBall null)");
+ 473:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 141/384
+Lines: 476-476 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+476:     //    StopInternal("kích hoạt lại");
+
+--------------------------------------------------------------------------------
+BLOCK 142/384
+Lines: 478-479 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+478:     //    cfg = config;
+ 479:     //    BuildTargets(balls);
+
+--------------------------------------------------------------------------------
+BLOCK 143/384
+Lines: 481-491 (11 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+481:     //    endTime = Time.time + cfg.forceFieldDuration;
+ 482:     //    activateTime = Time.time;
+ 483:     //    visibilityChecked = false;
+ 484:     //    IsActive = true;
+ 485:     //    previewShown = false;
+ 486:     //    isPaused = false;
+ 487:     //    pausedTotal = 0f;
+ 488:     //    wasUnderTable = false;
+ 489:     //    affectedTotal.Clear();
+ 490:     //    bouncedCount = 0;
+ 491:     //    cueVelocityBeforeStep = cueBody.linearVelocity;
+
+--------------------------------------------------------------------------------
+BLOCK 144/384
+Lines: 493-494 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+493:     //    EnsureVisuals();          // vòng bị huỷ thì tạo lại
+ 494:     //    SetVisualsVisible(true, true);
+
+--------------------------------------------------------------------------------
+BLOCK 145/384
+Lines: 496-496 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+496:     //    GetRingAnchor(out Vector3 c, out float r, out bool unavailable);
+
+--------------------------------------------------------------------------------
+BLOCK 146/384
+Lines: 498-500 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+498:     //    string bounceInfo = (cfg.forceFieldMode == ForceFieldMode.Attract && cfg.attractBounceOnContact)
+ 499:     //        ? $" | HÚT-VA CHẠM-BẬT RA (tốc độ bật tối thiểu {cfg.attractBounceSpeed})"
+ 500:     //        : "";
+
+--------------------------------------------------------------------------------
+BLOCK 147/384
+Lines: 502-504 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+502:     //    Debug.Log($"[BallForceFieldAbility] BẬT từ trường {cfg.forceFieldMode} '{cfg.displayName}' | {cfg.forceFieldDuration}s | " +
+ 503:     //              $"đường kính bi cái = {r * 2f:F3} -> đường kính vùng = {r * 2f * cfg.forceFieldDiameterMultiplier:F3} | " +
+ 504:     //              $"lực = {cfg.forceFieldStrength} (mép = {cfg.forceFieldStrength * edgeForceFactor:F1}) | {targets.Count} bi mục tiêu hợp lệ{bounceInfo}");
+
+--------------------------------------------------------------------------------
+BLOCK 148/384
+Lines: 506-508 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+506:     //    Debug.Log($"[BallForceFieldAbility] Vòng hiển thị: viền={(ring != null && ring.enabled)}, đĩa tô={(fillObj != null && fillObj.activeSelf)}, " +
+ 507:     //              $"sóng={waves.Count} | bi cái '{cueBody.name}' tại {c} | bán kính bi = {r:F3} | mặt bàn y = {(hasTableSurfaceY ? tableSurfaceY.ToString("F3") : "CHƯA CÓ")} | " +
+ 508:     //              $"tạm dừng khi rơi lỗ = {pauseTimerWhenBallPotted} (tối đa {maxPausedSeconds}s)");
+
+--------------------------------------------------------------------------------
+BLOCK 149/384
+Lines: 511-512 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+511:     //// Gọi từ CueBallController.ApplyScaleConfig (đổi bi / reset sau cú đánh)
+ 512:     //public void Stop()
+
+--------------------------------------------------------------------------------
+BLOCK 150/384
+Lines: 514-515 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+514:     //    if (dormant) return;
+ 515:     //    StopInternal("bị dừng từ CueBallController");
+
+--------------------------------------------------------------------------------
+BLOCK 151/384
+Lines: 518-518 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+518:     //private void StopInternal(string why)
+
+--------------------------------------------------------------------------------
+BLOCK 152/384
+Lines: 520-520 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+520:     //    if (!IsActive) return;
+
+--------------------------------------------------------------------------------
+BLOCK 153/384
+Lines: 522-526 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+522:     //    IsActive = false;
+ 523:     //    isPaused = false;
+ 524:     //    targets.Clear();
+ 525:     //    targetLookup.Clear();
+ 526:     //    SetVisualsVisible(false, false);
+
+--------------------------------------------------------------------------------
+BLOCK 154/384
+Lines: 528-528 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+528:     //    Debug.Log($"[BallForceFieldAbility] TẮT từ trường ({why}) — đã tác động {affectedTotal.Count} bi, bật ra sau va chạm {bouncedCount} bi | tổng thời gian tạm dừng {pausedTotal:F2}s");
+
+--------------------------------------------------------------------------------
+BLOCK 155/384
+Lines: 531-532 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+531:     //// Lập danh sách bi mục tiêu từ CueStickController.balls (bỏ bi trắng + bi bị loại trừ như bi 8)
+ 532:     //private void BuildTargets(List<Rigidbody> balls)
+
+--------------------------------------------------------------------------------
+BLOCK 156/384
+Lines: 534-535 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+534:     //    targets.Clear();
+ 535:     //    targetLookup.Clear();
+
+--------------------------------------------------------------------------------
+BLOCK 157/384
+Lines: 537-537 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+537:     //    if (balls == null)
+
+--------------------------------------------------------------------------------
+BLOCK 158/384
+Lines: 539-540 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+539:     //        Debug.LogWarning("[BallForceFieldAbility] Danh sách bi (CueStickController.balls) null -> không có bi nào bị tác động (vòng vẫn hiển thị)");
+ 540:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 159/384
+Lines: 543-543 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+543:     //    foreach (Rigidbody rb in balls)
+
+--------------------------------------------------------------------------------
+BLOCK 160/384
+Lines: 545-546 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+545:     //        if (rb == null || rb == cueBody) continue;
+ 546:     //        if (!rb.gameObject.activeInHierarchy) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 161/384
+Lines: 548-549 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+548:     //        BallNo no = rb.GetComponent<BallNo>();
+ 549:     //        if (no != null)
+
+--------------------------------------------------------------------------------
+BLOCK 162/384
+Lines: 551-551 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+551:     //            if (no.isCueBall) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 163/384
+Lines: 553-553 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+553:     //            if (IsExcluded(no.ballNumber))
+
+--------------------------------------------------------------------------------
+BLOCK 164/384
+Lines: 555-556 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+555:     //                Debug.Log($"[BallForceFieldAbility] Bỏ qua bi số {no.ballNumber} (nằm trong danh sách loại trừ)");
+ 556:     //                continue;
+
+--------------------------------------------------------------------------------
+BLOCK 165/384
+Lines: 560-561 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+560:     //        Collider col = rb.GetComponent<Collider>();
+ 561:     //        if (col == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 166/384
+Lines: 563-565 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+563:     //        TargetState st = new TargetState { rb = rb, col = col, done = false };
+ 564:     //        targets.Add(st);
+ 565:     //        targetLookup[rb] = st;
+
+--------------------------------------------------------------------------------
+BLOCK 167/384
+Lines: 569-569 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+569:     //private bool IsExcluded(int ballNumber)
+
+--------------------------------------------------------------------------------
+BLOCK 168/384
+Lines: 571-571 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+571:     //    if (excludedBallNumbers == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 169/384
+Lines: 573-574 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+573:     //    for (int i = 0; i < excludedBallNumbers.Length; i++)
+ 574:     //        if (excludedBallNumbers[i] == ballNumber) return true;
+
+--------------------------------------------------------------------------------
+BLOCK 170/384
+Lines: 576-576 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+576:     //    return false;
+
+--------------------------------------------------------------------------------
+BLOCK 171/384
+Lines: 579-583 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+579:     //// ================================
+ 580:     //// 💥 VA CHẠM THẬT GIỮA BI TRẮNG VÀ BI MỤC TIÊU (chỉ cho chế độ Hút)
+ 581:     //// Gọi từ CueBallController.OnCollisionEnter
+ 582:     //// ================================
+ 583:     //public void NotifyCueBallCollision(Collision collision)
+
+--------------------------------------------------------------------------------
+BLOCK 172/384
+Lines: 585-586 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+585:     //    if (dormant || !IsActive || cfg == null) return;
+ 586:     //    if (cfg.forceFieldMode != ForceFieldMode.Attract || !cfg.attractBounceOnContact) return;
+
+--------------------------------------------------------------------------------
+BLOCK 173/384
+Lines: 588-589 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+588:     //    Rigidbody other = collision.rigidbody;
+ 589:     //    if (other == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 174/384
+Lines: 591-592 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+591:     //    if (targetLookup.TryGetValue(other, out TargetState st) && !st.done)
+ 592:     //        BounceTarget(st, "va chạm thật với bi trắng", true);
+
+--------------------------------------------------------------------------------
+BLOCK 175/384
+Lines: 595-596 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+595:     //// Bi mục tiêu bị bật ra khỏi bi trắng, đánh dấu đã xong (không bị hút lại)
+ 596:     //private void BounceTarget(TargetState st, string how, bool fromRealCollision)
+
+--------------------------------------------------------------------------------
+BLOCK 176/384
+Lines: 598-598 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+598:     //    st.done = true;
+
+--------------------------------------------------------------------------------
+BLOCK 177/384
+Lines: 600-600 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+600:     //    if (st.rb == null || st.col == null || cueBody == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 178/384
+Lines: 602-602 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+602:     //    GetCueGeometry(out Vector3 cueCenter, out float _);
+
+--------------------------------------------------------------------------------
+BLOCK 179/384
+Lines: 604-606 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+604:     //    Vector3 away = st.col.bounds.center - cueCenter;
+ 605:     //    away.y = 0f;
+ 606:     //    away = away.sqrMagnitude > 0.000001f ? away.normalized : Vector3.right;
+
+--------------------------------------------------------------------------------
+BLOCK 180/384
+Lines: 608-610 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+608:     //    // (a) Giữ đường đi bi trắng: trả vận tốc bi trắng về giá trị TRƯỚC va chạm (không bị lệch/cong bởi cú va)
+ 609:     //    bool keptCue = false;
+ 610:     //    Vector3 cueVel = cueBody.linearVelocity;
+
+--------------------------------------------------------------------------------
+BLOCK 181/384
+Lines: 612-612 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+612:     //    if (fromRealCollision && cfg.attractKeepCuePath)
+
+--------------------------------------------------------------------------------
+BLOCK 182/384
+Lines: 614-616 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+614:     //        cueBody.linearVelocity = cueVelocityBeforeStep;
+ 615:     //        cueVel = cueVelocityBeforeStep;
+ 616:     //        keptCue = true;
+
+--------------------------------------------------------------------------------
+BLOCK 183/384
+Lines: 619-623 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+619:     //    // (b) Bật ra TƯƠNG ĐỐI so với bi trắng: giữ nguyên kết quả vật lý, chỉ bổ sung nếu bi chưa rời đủ nhanh
+ 620:     //    Vector3 v = st.rb.linearVelocity;
+ 621:     //    Vector3 rel = v - cueVel;
+ 622:     //    rel.y = 0f;
+ 623:     //    float relAlong = Vector3.Dot(rel, away);
+
+--------------------------------------------------------------------------------
+BLOCK 184/384
+Lines: 625-626 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+625:     //    if (relAlong < cfg.attractBounceSpeed)
+ 626:     //        v += away * (cfg.attractBounceSpeed - relAlong);
+
+--------------------------------------------------------------------------------
+BLOCK 185/384
+Lines: 628-629 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+628:     //    st.rb.linearVelocity = v;
+ 629:     //    bouncedCount++;
+
+--------------------------------------------------------------------------------
+BLOCK 186/384
+Lines: 631-632 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+631:     //    Debug.Log($"[BallForceFieldAbility] Bi '{st.rb.name}' đã được hút tới ({how}) -> BẬT RA: tốc độ tương đối tối thiểu {cfg.attractBounceSpeed} " +
+ 632:     //              $"(trước đó {relAlong:F2}) | giữ đường đi bi trắng = {keptCue} | không bị hút lại");
+
+--------------------------------------------------------------------------------
+BLOCK 187/384
+Lines: 635-638 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+635:     //// ================================
+ 636:     //// 🧲 LỰC HÚT / ĐẨY (mỗi bước vật lý)
+ 637:     //// ================================
+ 638:     //void FixedUpdate()
+
+--------------------------------------------------------------------------------
+BLOCK 188/384
+Lines: 640-640 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+640:     //    if (dormant || !IsActive) return;
+
+--------------------------------------------------------------------------------
+BLOCK 189/384
+Lines: 642-642 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+642:     //    RefreshCueBall();
+
+--------------------------------------------------------------------------------
+BLOCK 190/384
+Lines: 644-644 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+644:     //    if (cfg == null || cueBody == null)
+
+--------------------------------------------------------------------------------
+BLOCK 191/384
+Lines: 646-647 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+646:     //        StopInternal("mất config hoặc bi cái (null)");
+ 647:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 192/384
+Lines: 650-653 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+650:     //    bool live = cueBody.gameObject.activeInHierarchy;
+ 651:     //    Vector3 center = lastCenter;
+ 652:     //    float cueRadius = lastRadius;
+ 653:     //    bool underTable = false;
+
+--------------------------------------------------------------------------------
+BLOCK 193/384
+Lines: 655-655 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+655:     //    if (live)
+
+--------------------------------------------------------------------------------
+BLOCK 194/384
+Lines: 657-659 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+657:     //        GetCueGeometry(out center, out cueRadius);
+ 658:     //        TrackTableHeight(center, cueRadius);
+ 659:     //        underTable = IsUnderTable(center, cueRadius);
+
+--------------------------------------------------------------------------------
+BLOCK 195/384
+Lines: 662-662 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+662:     //    bool unavailable = !live || underTable;
+
+--------------------------------------------------------------------------------
+BLOCK 196/384
+Lines: 664-665 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+664:     //    // ---- Bi cái đang rơi lỗ / bị tắt / chờ respawn ----
+ 665:     //    if (unavailable)
+
+--------------------------------------------------------------------------------
+BLOCK 197/384
+Lines: 667-667 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+667:     //        if (pauseTimerWhenBallPotted)
+
+--------------------------------------------------------------------------------
+BLOCK 198/384
+Lines: 669-669 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+669:     //            if (pausedTotal >= maxPausedSeconds)
+
+--------------------------------------------------------------------------------
+BLOCK 199/384
+Lines: 671-672 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+671:     //                StopInternal($"bi cái không về bàn sau {maxPausedSeconds}s");
+ 672:     //                return;
+
+--------------------------------------------------------------------------------
+BLOCK 200/384
+Lines: 675-676 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+675:     //            endTime += Time.fixedDeltaTime;
+ 676:     //            pausedTotal += Time.fixedDeltaTime;
+
+--------------------------------------------------------------------------------
+BLOCK 201/384
+Lines: 678-678 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+678:     //            if (!isPaused)
+
+--------------------------------------------------------------------------------
+BLOCK 202/384
+Lines: 680-681 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+680:     //                isPaused = true;
+ 681:     //                Debug.Log($"[BallForceFieldAbility] TẠM DỪNG kỹ năng: bi cái {(live ? "đang dưới mặt bàn (rơi lỗ)" : "đang bị tắt")} | còn {Mathf.Max(0f, endTime - Time.time):F2}s");
+
+--------------------------------------------------------------------------------
+BLOCK 203/384
+Lines: 683-683 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+683:     //            return;
+
+--------------------------------------------------------------------------------
+BLOCK 204/384
+Lines: 686-687 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+686:     //        // Không tạm dừng: đồng hồ vẫn chạy
+ 687:     //        if (!live)
+
+--------------------------------------------------------------------------------
+BLOCK 205/384
+Lines: 689-690 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+689:     //            StopInternal("bi cái bị tắt (không bật tạm dừng)");
+ 690:     //            return;
+
+--------------------------------------------------------------------------------
+BLOCK 206/384
+Lines: 693-693 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+693:     //        if (Time.time >= endTime)
+
+--------------------------------------------------------------------------------
+BLOCK 207/384
+Lines: 695-696 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+695:     //            StopInternal("hết thời gian (bi cái đang rơi lỗ)");
+ 696:     //            return;
+
+--------------------------------------------------------------------------------
+BLOCK 208/384
+Lines: 699-699 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+699:     //        return; // bi dưới bàn: không tác dụng lực
+
+--------------------------------------------------------------------------------
+BLOCK 209/384
+Lines: 702-702 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+702:     //    if (isPaused)
+
+--------------------------------------------------------------------------------
+BLOCK 210/384
+Lines: 704-705 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+704:     //        isPaused = false;
+ 705:     //        Debug.Log($"[BallForceFieldAbility] TIẾP TỤC kỹ năng: bi cái đã về mặt bàn | còn {Mathf.Max(0f, endTime - Time.time):F2}s | đã tạm dừng {pausedTotal:F2}s");
+
+--------------------------------------------------------------------------------
+BLOCK 211/384
+Lines: 708-708 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+708:     //    if (Time.time >= endTime)
+
+--------------------------------------------------------------------------------
+BLOCK 212/384
+Lines: 710-711 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+710:     //        StopInternal("hết thời gian");
+ 711:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 213/384
+Lines: 714-715 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+714:     //    // Ghi lại vận tốc bi cái TRƯỚC bước vật lý này (dùng để giữ đường đi bi cái sau va chạm)
+ 715:     //    cueVelocityBeforeStep = cueBody.linearVelocity;
+
+--------------------------------------------------------------------------------
+BLOCK 214/384
+Lines: 717-722 (6 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+717:     //    // Đường kính vùng = multiplier × đường kính bi cái  =>  bán kính vùng = multiplier × bán kính bi cái
+ 718:     //    float zoneRadius = cueRadius * cfg.forceFieldDiameterMultiplier;
+ 719:     //    float maxGap = Mathf.Max(zoneRadius - cueRadius, 0.0001f); // khoảng hở bề mặt tối đa còn nằm trong vùng
+ 720:     //    float contactGap = cueRadius * contactGapRatio;
+ 721:     //    bool attract = cfg.forceFieldMode == ForceFieldMode.Attract;
+ 722:     //    bool bounceMode = attract && cfg.attractBounceOnContact;
+
+--------------------------------------------------------------------------------
+BLOCK 215/384
+Lines: 724-724 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+724:     //    for (int i = 0; i < targets.Count; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 216/384
+Lines: 726-726 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+726:     //        TargetState t = targets[i];
+
+--------------------------------------------------------------------------------
+BLOCK 217/384
+Lines: 728-728 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+728:     //        if (t.done) continue; // đã hút + bật ra rồi -> thả tự do
+
+--------------------------------------------------------------------------------
+BLOCK 218/384
+Lines: 730-731 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+730:     //        // Bi đã rơi lỗ / bị huỷ / bị tắt -> bỏ qua
+ 731:     //        if (t.rb == null || t.col == null || !t.rb.gameObject.activeInHierarchy || t.rb.isKinematic) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 219/384
+Lines: 733-737 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+733:     //        // Chỉ tính trên mặt phẳng bàn (XZ)
+ 734:     //        Vector3 delta = t.col.bounds.center - center;
+ 735:     //        delta.y = 0f;
+ 736:     //        float dist = delta.magnitude;
+ 737:     //        if (dist < 0.0001f) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 220/384
+Lines: 739-740 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+739:     //        float targetRadius = t.col.bounds.extents.x;
+ 740:     //        float gap = dist - cueRadius - targetRadius; // khoảng hở giữa 2 mặt bi
+
+--------------------------------------------------------------------------------
+BLOCK 221/384
+Lines: 742-742 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+742:     //        if (gap > maxGap) continue; // bi chưa lọt vào vùng
+
+--------------------------------------------------------------------------------
+BLOCK 222/384
+Lines: 744-744 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+744:     //        if (attract && gap <= contactGap)
+
+--------------------------------------------------------------------------------
+BLOCK 223/384
+Lines: 746-748 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+746:     //            // Dự phòng: bi đã dính sát bi trắng mà chưa có sự kiện va chạm (VD: đã chạm từ lúc bật kỹ năng)
+ 747:     //            if (bounceMode) BounceTarget(t, "đã dính sát bi trắng", false);
+ 748:     //            continue; // chế độ hút-giữ cũ: ngừng hút khi dính sát
+
+--------------------------------------------------------------------------------
+BLOCK 224/384
+Lines: 751-752 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+751:     //        Vector3 dir = delta / dist;   // hướng từ bi cái ra bi mục tiêu
+ 752:     //        if (attract) dir = -dir;      // hút = hướng ngược lại
+
+--------------------------------------------------------------------------------
+BLOCK 225/384
+Lines: 754-756 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+754:     //        // Càng sát bi cái lực càng mạnh, ra mép vùng thì còn edgeForceFactor
+ 755:     //        float k = Mathf.Clamp01(gap / maxGap);
+ 756:     //        float factor = Mathf.Lerp(1f, edgeForceFactor, k);
+
+--------------------------------------------------------------------------------
+BLOCK 226/384
+Lines: 758-758 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+758:     //        t.rb.AddForce(dir * cfg.forceFieldStrength * factor, ForceMode.Acceleration);
+
+--------------------------------------------------------------------------------
+BLOCK 227/384
+Lines: 760-761 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+760:     //        if (affectedTotal.Add(t.rb))
+ 761:     //            Debug.Log($"[BallForceFieldAbility] Bi '{t.rb.name}' vào vùng từ trường (hở bề mặt {gap:F3}, lực {cfg.forceFieldStrength * factor:F1})");
+
+--------------------------------------------------------------------------------
+BLOCK 228/384
+Lines: 765-768 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+765:     //// ================================
+ 766:     //// 🎨 HIỂN THỊ: vòng viền + đĩa tô + sóng chạy
+ 767:     //// ================================
+ 768:     //private void BuildVisuals()
+
+--------------------------------------------------------------------------------
+BLOCK 229/384
+Lines: 770-771 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+770:     //    mpb = new MaterialPropertyBlock();
+ 771:     //    ringPoints = new Vector3[ringSegments];
+
+--------------------------------------------------------------------------------
+BLOCK 230/384
+Lines: 773-774 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+773:     //    Material mat = ringMaterial;
+ 774:     //    if (mat == null)
+
+--------------------------------------------------------------------------------
+BLOCK 231/384
+Lines: 776-778 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+776:     //        Shader sh = Shader.Find("Sprites/Default");
+ 777:     //        if (sh != null) mat = new Material(sh);
+ 778:     //        else Debug.LogError("[BallForceFieldAbility] Không tìm thấy shader Sprites/Default — hãy gán Ring Material trong Inspector!");
+
+--------------------------------------------------------------------------------
+BLOCK 232/384
+Lines: 781-781 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+781:     //    ring = CreateLine("ForceFieldRing", mat);
+
+--------------------------------------------------------------------------------
+BLOCK 233/384
+Lines: 783-785 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+783:     //    waves.Clear();
+ 784:     //    for (int i = 0; i < flowWaveCount; i++)
+ 785:     //        waves.Add(CreateLine("ForceFieldWave" + i, mat));
+
+--------------------------------------------------------------------------------
+BLOCK 234/384
+Lines: 787-788 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+787:     //    BuildFillDisc(mat);
+ 788:     //    SetVisualsVisible(false, false);
+
+--------------------------------------------------------------------------------
+BLOCK 235/384
+Lines: 791-792 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+791:     //// Vòng còn nguyên (không bị huỷ bởi script/scene khác) hay không
+ 792:     //private bool VisualsValid()
+
+--------------------------------------------------------------------------------
+BLOCK 236/384
+Lines: 794-794 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+794:     //    if (ring == null || fillObj == null || fillRenderer == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 237/384
+Lines: 796-797 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+796:     //    for (int i = 0; i < waves.Count; i++)
+ 797:     //        if (waves[i] == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 238/384
+Lines: 799-799 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+799:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 239/384
+Lines: 802-803 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+802:     //// Nếu vòng bị mất -> tạo lại để lần sau vẫn hiển thị
+ 803:     //private void EnsureVisuals()
+
+--------------------------------------------------------------------------------
+BLOCK 240/384
+Lines: 805-805 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+805:     //    if (VisualsValid()) return;
+
+--------------------------------------------------------------------------------
+BLOCK 241/384
+Lines: 807-809 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+807:     //    Debug.LogWarning("[BallForceFieldAbility] Vòng hiển thị bị huỷ/mất -> TẠO LẠI");
+ 808:     //    DestroyVisuals();
+ 809:     //    BuildVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 242/384
+Lines: 812-812 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+812:     //private void DestroyVisuals()
+
+--------------------------------------------------------------------------------
+BLOCK 243/384
+Lines: 814-815 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+814:     //    if (ring != null) Destroy(ring.gameObject);
+ 815:     //    ring = null;
+
+--------------------------------------------------------------------------------
+BLOCK 244/384
+Lines: 817-819 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+817:     //    foreach (LineRenderer w in waves)
+ 818:     //        if (w != null) Destroy(w.gameObject);
+ 819:     //    waves.Clear();
+
+--------------------------------------------------------------------------------
+BLOCK 245/384
+Lines: 821-823 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+821:     //    if (fillObj != null) Destroy(fillObj);
+ 822:     //    fillObj = null;
+ 823:     //    fillRenderer = null;
+
+--------------------------------------------------------------------------------
+BLOCK 246/384
+Lines: 825-826 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+825:     //    if (fillMesh != null) Destroy(fillMesh);
+ 826:     //    fillMesh = null;
+
+--------------------------------------------------------------------------------
+BLOCK 247/384
+Lines: 829-829 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+829:     //private LineRenderer CreateLine(string objName, Material mat)
+
+--------------------------------------------------------------------------------
+BLOCK 248/384
+Lines: 831-831 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+831:     //    GameObject go = new GameObject(objName);
+
+--------------------------------------------------------------------------------
+BLOCK 249/384
+Lines: 833-843 (11 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+833:     //    LineRenderer lr = go.AddComponent<LineRenderer>();
+ 834:     //    lr.loop = true;
+ 835:     //    lr.useWorldSpace = true;
+ 836:     //    lr.positionCount = ringSegments;
+ 837:     //    lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+ 838:     //    lr.receiveShadows = false;
+ 839:     //    lr.allowOcclusionWhenDynamic = false; // không bị occlusion culling loại bỏ
+ 840:     //    lr.sortingOrder = 50;
+ 841:     //    if (mat != null) lr.sharedMaterial = mat;
+ 842:     //    lr.enabled = false;
+ 843:     //    return lr;
+
+--------------------------------------------------------------------------------
+BLOCK 250/384
+Lines: 846-847 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+846:     //// Đĩa tô: tam giác quạt bán kính 1 đơn vị, phóng theo bán kính vùng mỗi frame
+ 847:     //private void BuildFillDisc(Material mat)
+
+--------------------------------------------------------------------------------
+BLOCK 251/384
+Lines: 849-849 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+849:     //    fillObj = new GameObject("ForceFieldFill");
+
+--------------------------------------------------------------------------------
+BLOCK 252/384
+Lines: 851-857 (7 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+851:     //    MeshFilter mf = fillObj.AddComponent<MeshFilter>();
+ 852:     //    fillRenderer = fillObj.AddComponent<MeshRenderer>();
+ 853:     //    fillRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+ 854:     //    fillRenderer.receiveShadows = false;
+ 855:     //    fillRenderer.allowOcclusionWhenDynamic = false;
+ 856:     //    fillRenderer.sortingOrder = 49;
+ 857:     //    if (mat != null) fillRenderer.sharedMaterial = mat;
+
+--------------------------------------------------------------------------------
+BLOCK 253/384
+Lines: 859-863 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+859:     //    int n = ringSegments;
+ 860:     //    Vector3[] verts = new Vector3[n + 1];
+ 861:     //    Vector2[] uvs = new Vector2[n + 1];
+ 862:     //    Color[] cols = new Color[n + 1];
+ 863:     //    int[] tris = new int[n * 3];
+
+--------------------------------------------------------------------------------
+BLOCK 254/384
+Lines: 865-867 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+865:     //    verts[0] = Vector3.zero;
+ 866:     //    uvs[0] = new Vector2(0.5f, 0.5f);
+ 867:     //    cols[0] = Color.white;
+
+--------------------------------------------------------------------------------
+BLOCK 255/384
+Lines: 869-869 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+869:     //    for (int i = 0; i < n; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 256/384
+Lines: 871-874 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+871:     //        float a = (float)i / n * Mathf.PI * 2f;
+ 872:     //        verts[i + 1] = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+ 873:     //        uvs[i + 1] = new Vector2(0.5f, 0.5f);
+ 874:     //        cols[i + 1] = Color.white;
+
+--------------------------------------------------------------------------------
+BLOCK 257/384
+Lines: 876-878 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+876:     //        tris[i * 3] = 0;
+ 877:     //        tris[i * 3 + 1] = i + 1;
+ 878:     //        tris[i * 3 + 2] = (i + 1) % n + 1;
+
+--------------------------------------------------------------------------------
+BLOCK 258/384
+Lines: 881-887 (7 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+881:     //    fillMesh = new Mesh { name = "ForceFieldFillDisc" };
+ 882:     //    fillMesh.vertices = verts;
+ 883:     //    fillMesh.uv = uvs;
+ 884:     //    fillMesh.colors = cols;
+ 885:     //    fillMesh.triangles = tris;
+ 886:     //    fillMesh.RecalculateBounds();
+ 887:     //    mf.sharedMesh = fillMesh;
+
+--------------------------------------------------------------------------------
+BLOCK 259/384
+Lines: 889-889 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+889:     //    fillObj.SetActive(false);
+
+--------------------------------------------------------------------------------
+BLOCK 260/384
+Lines: 892-892 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+892:     //private void SetVisualsVisible(bool on, bool withWaves)
+
+--------------------------------------------------------------------------------
+BLOCK 261/384
+Lines: 894-894 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+894:     //    if (ring != null) ring.enabled = on;
+
+--------------------------------------------------------------------------------
+BLOCK 262/384
+Lines: 896-897 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+896:     //    for (int i = 0; i < waves.Count; i++)
+ 897:     //        if (waves[i] != null) waves[i].enabled = on && withWaves && showFlowWaves;
+
+--------------------------------------------------------------------------------
+BLOCK 263/384
+Lines: 899-899 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+899:     //    if (fillObj != null) fillObj.SetActive(on && showFillDisc);
+
+--------------------------------------------------------------------------------
+BLOCK 264/384
+Lines: 902-902 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+902:     //private void DrawCircle(LineRenderer lr, Vector3 center, float y, float radius)
+
+--------------------------------------------------------------------------------
+BLOCK 265/384
+Lines: 904-904 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+904:     //    if (lr == null || float.IsNaN(radius) || radius <= 0f) return;
+
+--------------------------------------------------------------------------------
+BLOCK 266/384
+Lines: 906-906 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+906:     //    for (int i = 0; i < ringSegments; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 267/384
+Lines: 908-909 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+908:     //        float a = (float)i / ringSegments * Mathf.PI * 2f;
+ 909:     //        ringPoints[i] = new Vector3(center.x + Mathf.Cos(a) * radius, y, center.z + Mathf.Sin(a) * radius);
+
+--------------------------------------------------------------------------------
+BLOCK 268/384
+Lines: 911-911 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+911:     //    lr.SetPositions(ringPoints);
+
+--------------------------------------------------------------------------------
+BLOCK 269/384
+Lines: 914-914 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+914:     //private static Color WithAlpha(Color c, float a)
+
+--------------------------------------------------------------------------------
+BLOCK 270/384
+Lines: 916-917 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+916:     //    c.a = Mathf.Clamp01(a);
+ 917:     //    return c;
+
+--------------------------------------------------------------------------------
+BLOCK 271/384
+Lines: 920-920 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+920:     //private void SetFillColor(Color col)
+
+--------------------------------------------------------------------------------
+BLOCK 272/384
+Lines: 922-922 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+922:     //    if (fillRenderer == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 273/384
+Lines: 924-927 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+924:     //    fillRenderer.GetPropertyBlock(mpb);
+ 925:     //    mpb.SetColor("_Color", col);
+ 926:     //    mpb.SetColor("_BaseColor", col);
+ 927:     //    fillRenderer.SetPropertyBlock(mpb);
+
+--------------------------------------------------------------------------------
+BLOCK 274/384
+Lines: 930-930 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+930:     //void LateUpdate()
+
+--------------------------------------------------------------------------------
+BLOCK 275/384
+Lines: 932-932 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+932:     //    if (dormant) return;
+
+--------------------------------------------------------------------------------
+BLOCK 276/384
+Lines: 934-934 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+934:     //    RefreshCueBall();
+
+--------------------------------------------------------------------------------
+BLOCK 277/384
+Lines: 936-939 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+936:     //    if (IsActive && cfg != null)
+ 937:     //        UpdateActiveVisuals();
+ 938:     //    else
+ 939:     //        UpdatePreviewVisuals();
+
+--------------------------------------------------------------------------------
+BLOCK 278/384
+Lines: 942-943 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+942:     //// ---- Đang hoạt động (sau khi chạm màn hình): viền + đĩa tô + sóng chạy ----
+ 943:     //private void UpdateActiveVisuals()
+
+--------------------------------------------------------------------------------
+BLOCK 279/384
+Lines: 945-946 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+945:     //    // Tự phục hồi: vòng bị huỷ -> tạo lại; bị script khác tắt -> bật lại
+ 946:     //    if (!VisualsValid())
+
+--------------------------------------------------------------------------------
+BLOCK 280/384
+Lines: 948-949 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+948:     //        EnsureVisuals();
+ 949:     //        SetVisualsVisible(true, true);
+
+--------------------------------------------------------------------------------
+BLOCK 281/384
+Lines: 951-951 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+951:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 282/384
+Lines: 953-954 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+953:     //        if (!ring.enabled) ring.enabled = true;
+ 954:     //        if (showFillDisc && !fillObj.activeSelf) fillObj.SetActive(true);
+
+--------------------------------------------------------------------------------
+BLOCK 283/384
+Lines: 957-958 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+957:     //    if (ring == null) return;
+ 958:     //    if (!GetRingAnchor(out Vector3 c, out float r, out bool unavailable)) return;
+
+--------------------------------------------------------------------------------
+BLOCK 284/384
+Lines: 960-960 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+960:     //    float zoneRadius = r * cfg.forceFieldDiameterMultiplier;
+
+--------------------------------------------------------------------------------
+BLOCK 285/384
+Lines: 962-964 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+962:     //    float baseY = GetRingBaseY(c, r);                // luôn là mặt bàn, không chìm theo bi cái
+ 963:     //    float yRing = baseY + r * ringLiftRatio;
+ 964:     //    float yFill = baseY + r * ringLiftRatio * 0.6f;  // đĩa tô thấp hơn vòng 1 chút
+
+--------------------------------------------------------------------------------
+BLOCK 286/384
+Lines: 966-966 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+966:     //    LogDiagnostics(c, r, zoneRadius, baseY, unavailable);
+
+--------------------------------------------------------------------------------
+BLOCK 287/384
+Lines: 968-971 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+968:     //    // Mờ dần 0.2s cuối (không mờ khi đang tạm dừng)
+ 969:     //    float fade = isPaused ? 1f : Mathf.Clamp01((endTime - Time.time) / 0.2f);
+ 970:     //    Color baseCol = cfg.forceFieldColor;
+ 971:     //    float lineWidth = r * ringWidthRatio;
+
+--------------------------------------------------------------------------------
+BLOCK 288/384
+Lines: 973-979 (7 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+973:     //    // 1) Vòng viền ngoài (nhấp nháy giữa ringMinAlpha và 1)
+ 974:     //    float pulse = Mathf.Lerp(ringMinAlpha, 1f, 0.5f + 0.5f * Mathf.Sin(Time.time * 10f));
+ 975:     //    DrawCircle(ring, c, yRing, zoneRadius);
+ 976:     //    ring.widthMultiplier = lineWidth;
+ 977:     //    Color ringCol = WithAlpha(baseCol, baseCol.a * pulse * fade);
+ 978:     //    ring.startColor = ringCol;
+ 979:     //    ring.endColor = ringCol;
+
+--------------------------------------------------------------------------------
+BLOCK 289/384
+Lines: 981-982 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+981:     //    // 2) Đĩa tô mờ phủ kín vùng
+ 982:     //    if (showFillDisc && fillObj != null)
+
+--------------------------------------------------------------------------------
+BLOCK 290/384
+Lines: 984-986 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+984:     //        fillObj.transform.position = new Vector3(c.x, yFill, c.z);
+ 985:     //        fillObj.transform.localScale = new Vector3(zoneRadius, 1f, zoneRadius);
+ 986:     //        SetFillColor(WithAlpha(baseCol, baseCol.a * fillAlpha * fade));
+
+--------------------------------------------------------------------------------
+BLOCK 291/384
+Lines: 989-990 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+989:     //    // 3) Sóng chạy: Hút = từ mép vào bi trắng, Đẩy = từ bi trắng ra mép
+ 990:     //    if (showFlowWaves)
+
+--------------------------------------------------------------------------------
+BLOCK 292/384
+Lines: 992-992 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+992:     //        bool attract = cfg.forceFieldMode == ForceFieldMode.Attract;
+
+--------------------------------------------------------------------------------
+BLOCK 293/384
+Lines: 994-994 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+994:     //        for (int i = 0; i < waves.Count; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 294/384
+Lines: 996-998 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+996:     //            LineRenderer w = waves[i];
+ 997:     //            if (w == null) continue;
+ 998:     //            if (!w.enabled) w.enabled = true;
+
+--------------------------------------------------------------------------------
+BLOCK 295/384
+Lines: 1000-1002 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1000:     //            float phase = Mathf.Repeat(Time.time * flowWaveSpeed + (float)i / waves.Count, 1f);
+1001:     //            float f = attract ? 1f - phase : phase;
+1002:     //            float radius = Mathf.Lerp(r * 1.05f, zoneRadius, f);
+
+--------------------------------------------------------------------------------
+BLOCK 296/384
+Lines: 1004-1005 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1004:     //            DrawCircle(w, c, yRing, radius);
+1005:     //            w.widthMultiplier = lineWidth * 0.6f;
+
+--------------------------------------------------------------------------------
+BLOCK 297/384
+Lines: 1007-1011 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1007:     //            // Mờ ở 2 đầu hành trình, đậm ở giữa
+1008:     //            float a = Mathf.Sin(phase * Mathf.PI) * 0.9f;
+1009:     //            Color wc = WithAlpha(baseCol, baseCol.a * a * fade);
+1010:     //            w.startColor = wc;
+1011:     //            w.endColor = wc;
+
+--------------------------------------------------------------------------------
+BLOCK 298/384
+Lines: 1015-1016 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1015:     //    // Kiểm tra camera có thực sự nhìn thấy vòng không (chỉ 1 lần mỗi lần kích hoạt)
+1016:     //    if (!visibilityChecked && Time.time - activateTime > 0.15f)
+
+--------------------------------------------------------------------------------
+BLOCK 299/384
+Lines: 1018-1018 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1018:     //        visibilityChecked = true;
+
+--------------------------------------------------------------------------------
+BLOCK 300/384
+Lines: 1020-1024 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1020:     //        if (ring.isVisible)
+1021:     //            Debug.Log("[BallForceFieldAbility] Kiểm tra hiển thị: camera NHÌN THẤY vòng viền");
+1022:     //        else
+1023:     //            Debug.LogWarning($"[BallForceFieldAbility] Kiểm tra hiển thị: camera KHÔNG nhìn thấy vòng viền (isVisible=False) | tâm = {c} | " +
+1024:     //                             $"bán kính vùng = {zoneRadius:F3} | kiểm tra Culling Mask của camera và vị trí/độ cao của bi cái");
+
+--------------------------------------------------------------------------------
+BLOCK 301/384
+Lines: 1028-1030 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+1028:     //// ---- Xem trước khi chọn bi Hút/Đẩy lúc đang ngắm (mờ, không có sóng) ----
+1029:     //// Đọc trạng thái TRỰC TIẾP từ BallInventoryManager mỗi frame (không dùng sự kiện) nên không bao giờ bị lỡ.
+1030:     //private void UpdatePreviewVisuals()
+
+--------------------------------------------------------------------------------
+BLOCK 302/384
+Lines: 1032-1032 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1032:     //    if (GetPreviewBlockReason() != null)
+
+--------------------------------------------------------------------------------
+BLOCK 303/384
+Lines: 1034-1034 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1034:     //        if (previewShown)
+
+--------------------------------------------------------------------------------
+BLOCK 304/384
+Lines: 1036-1037 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1036:     //            SetVisualsVisible(false, false);
+1037:     //            previewShown = false;
+
+--------------------------------------------------------------------------------
+BLOCK 305/384
+Lines: 1039-1039 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+1039:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 306/384
+Lines: 1042-1044 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1042:     //    if (!VisualsValid()) EnsureVisuals();
+1043:     //    if (ring == null) return;
+1044:     //    if (!GetRingAnchor(out Vector3 c, out float r, out bool unavailable)) return;
+
+--------------------------------------------------------------------------------
+BLOCK 307/384
+Lines: 1046-1047 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1046:     //    BallScaleConfig sel = BallInventoryManager.Instance.CurrentConfig;
+1047:     //    float zoneRadius = r * sel.forceFieldDiameterMultiplier;
+
+--------------------------------------------------------------------------------
+BLOCK 308/384
+Lines: 1049-1051 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1049:     //    float baseY = GetRingBaseY(c, r);
+1050:     //    float yRing = baseY + r * ringLiftRatio;
+1051:     //    float yFill = baseY + r * ringLiftRatio * 0.6f;
+
+--------------------------------------------------------------------------------
+BLOCK 309/384
+Lines: 1053-1053 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1053:     //    Color baseCol = sel.forceFieldColor;
+
+--------------------------------------------------------------------------------
+BLOCK 310/384
+Lines: 1055-1059 (5 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1055:     //    DrawCircle(ring, c, yRing, zoneRadius);
+1056:     //    ring.widthMultiplier = r * ringWidthRatio * 0.8f;
+1057:     //    Color ringCol = WithAlpha(baseCol, baseCol.a * previewAlpha);
+1058:     //    ring.startColor = ringCol;
+1059:     //    ring.endColor = ringCol;
+
+--------------------------------------------------------------------------------
+BLOCK 311/384
+Lines: 1061-1061 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1061:     //    if (showFillDisc && fillObj != null)
+
+--------------------------------------------------------------------------------
+BLOCK 312/384
+Lines: 1063-1065 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1063:     //        fillObj.transform.position = new Vector3(c.x, yFill, c.z);
+1064:     //        fillObj.transform.localScale = new Vector3(zoneRadius, 1f, zoneRadius);
+1065:     //        SetFillColor(WithAlpha(baseCol, baseCol.a * fillAlpha * 0.6f));
+
+--------------------------------------------------------------------------------
+BLOCK 313/384
+Lines: 1068-1068 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1068:     //    SetVisualsVisible(true, false);
+
+--------------------------------------------------------------------------------
+BLOCK 314/384
+Lines: 1070-1070 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1070:     //    if (!previewShown)
+
+--------------------------------------------------------------------------------
+BLOCK 315/384
+Lines: 1072-1073 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+1072:     //        previewShown = true;
+1073:     //        Debug.Log($"[BallForceFieldAbility] Hiện vòng XEM TRƯỚC cho bi '{sel.displayName}' (chạm màn hình khi bi đang lăn để kích hoạt)");
+
+--------------------------------------------------------------------------------
+BLOCK 316/384
+Lines: 1077-1078 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+1077:     //// null = được phép hiện vòng xem trước; khác null = lý do đang bị ẩn
+1078:     //private string GetPreviewBlockReason()
+
+--------------------------------------------------------------------------------
+BLOCK 317/384
+Lines: 1080-1081 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1080:     //    if (!showPreviewWhenSelected) return "tuỳ chọn Show Preview When Selected đang TẮT";
+1081:     //    if (!enabled) return "hệ thống từ trường đang bị tắt";
+
+--------------------------------------------------------------------------------
+BLOCK 318/384
+Lines: 1083-1085 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1083:     //    RefreshCueBall();
+1084:     //    if (cueBody == null) return "không tìm thấy bi cái (CueStickController.cueBall null)";
+1085:     //    if (!cueBody.gameObject.activeInHierarchy) return $"object bi cái '{cueBody.name}' đang bị TẮT";
+
+--------------------------------------------------------------------------------
+BLOCK 319/384
+Lines: 1087-1088 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1087:     //    BallInventoryManager mgr = BallInventoryManager.Instance;
+1088:     //    if (mgr == null) return "không có BallInventoryManager";
+
+--------------------------------------------------------------------------------
+BLOCK 320/384
+Lines: 1090-1093 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1090:     //    BallScaleConfig sel = mgr.CurrentConfig;
+1091:     //    if (sel == null) return "chưa có bi nào được chọn";
+1092:     //    if (!sel.enableForceField) return $"bi đang chọn '{sel.displayName}' không phải Hút/Đẩy";
+1093:     //    if (!mgr.IsUserSelection) return $"bi '{sel.displayName}' chưa được người chơi chọn (hệ thống vừa reset)";
+
+--------------------------------------------------------------------------------
+BLOCK 321/384
+Lines: 1095-1096 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1095:     //    if (stick == null) stick = FindFirstObjectByType<CueStickController>();
+1096:     //    if (stick != null)
+
+--------------------------------------------------------------------------------
+BLOCK 322/384
+Lines: 1098-1098 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1098:     //        if (stick.hitPeriod) return "đang trong cú đánh (hitPeriod)";
+
+--------------------------------------------------------------------------------
+BLOCK 323/384
+Lines: 1100-1102 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1100:     //        if (stick.shotState == CueStickController.ShotState.Shooting ||
+1101:     //            stick.shotState == CueStickController.ShotState.BallsMoving)
+1102:     //            return $"trạng thái cú đánh = {stick.shotState}";
+
+--------------------------------------------------------------------------------
+BLOCK 324/384
+Lines: 1105-1105 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+1105:     //    return null;
+
+--------------------------------------------------------------------------------
+BLOCK 325/384
+Lines: 1108-1111 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+1108:     //// ================================
+1109:     //// 🧪 DEBUG
+1110:     //// ================================
+1111:     //private void LogDiagnostics(Vector3 c, float r, float zoneRadius, float baseY, bool unavailable)
+
+--------------------------------------------------------------------------------
+BLOCK 326/384
+Lines: 1113-1114 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1113:     //    if (!debugDiagnostics || Time.unscaledTime < nextDiagTime) return;
+1114:     //    nextDiagTime = Time.unscaledTime + diagnosticInterval;
+
+--------------------------------------------------------------------------------
+BLOCK 327/384
+Lines: 1116-1119 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1116:     //    bool cueActive = cueBody != null && cueBody.gameObject.activeInHierarchy;
+1117:     //    string vy = cueBody != null ? cueBody.linearVelocity.y.ToString("F2") : "?";
+1118:     //    string scale = cueBody != null ? cueBody.transform.lossyScale.x.ToString("F3") : "?";
+1119:     //    string layer = cueBody != null ? LayerMask.LayerToName(cueBody.gameObject.layer) : "?";
+
+--------------------------------------------------------------------------------
+BLOCK 328/384
+Lines: 1121-1126 (6 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+1121:     //    Debug.Log(
+1122:     //        $"[FF-DIAG] còn={Mathf.Max(0f, endTime - Time.time):F2}s | tạmDừng={isPaused} ({pausedTotal:F2}s) | biKhôngKhảDụng={unavailable} | " +
+1123:     //        $"cueActive={cueActive} | colEnabled={(cueCol != null && cueCol.enabled)} | " +
+1124:     //        $"tâmVòng={c.ToString("F2")} | vyBi={vy} | r={r:F4} | zone={zoneRadius:F4} | scale={scale} | layer={layer} | " +
+1125:     //        $"baseY={baseY:F3} | bàn={(hasTableSurfaceY ? tableSurfaceY.ToString("F3") : "CHƯA CÓ")} | " +
+1126:     //        $"ring.enabled={(ring != null && ring.enabled)} | ring.visible={(ring != null && ring.isVisible)} | fill={(fillObj != null && fillObj.activeSelf)}");
+
+--------------------------------------------------------------------------------
+BLOCK 329/384
+Lines: 1129-1130 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+1129:     //// Mô tả trạng thái hiển thị (BallInventoryManager hiện lên màn hình để debug)
+1130:     //public string GetStatus()
+
+--------------------------------------------------------------------------------
+BLOCK 330/384
+Lines: 1132-1132 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1132:     //    if (dormant) return "Từ trường: component CŨ trên bi cái (đang chuyển sang hệ thống riêng)";
+
+--------------------------------------------------------------------------------
+BLOCK 331/384
+Lines: 1134-1134 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+1134:     //    if (IsActive)
+
+--------------------------------------------------------------------------------
+BLOCK 332/384
+Lines: 1136-1138 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+1136:     //        string tableY = hasTableSurfaceY ? tableSurfaceY.ToString("F3") : "?";
+1137:     //        bool seen = ring != null && ring.isVisible;
+1138:     //        return $"Từ trường: ĐANG CHẠY ({Mathf.Max(0f, endTime - Time.time):F1}s) | tạm dừng={isPaused} | mặt bàn y={tableY} | camera thấy vòng={seen}";
+
+--------------------------------------------------------------------------------
+BLOCK 333/384
+Lines: 1141-1142 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+1141:     //    string reason = GetPreviewBlockReason();
+1142:     //    return reason == null ? "Vòng xem trước: HIỆN" : "Vòng xem trước: ẨN — " + reason;
+
+--------------------------------------------------------------------------------
+BLOCK 334/384
+Lines: 1152-1152 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1152:     /// <summary>true nếu đây là hệ thống riêng (không phải component cũ trên bi cái)</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 335/384
+Lines: 1257-1257 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1257:         // Chỉ để debug log [FF-PULL]
+
+--------------------------------------------------------------------------------
+BLOCK 336/384
+Lines: 1277-1277 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1277:     // Bi cái HIỆN TẠI (lấy từ CueStickController.cueBall mỗi frame)
+
+--------------------------------------------------------------------------------
+BLOCK 337/384
+Lines: 1282-1282 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1282:     // Độ cao mặt bàn + vị trí cuối của bi cái khi còn trên bàn
+
+--------------------------------------------------------------------------------
+BLOCK 338/384
+Lines: 1305-1307 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1305:     // ================================
+1306:     // 🔧 VÒNG ĐỜI
+1307:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 339/384
+Lines: 1310-1310 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1310:         // Component KIỂU CŨ gắn trên bi cái -> chuyển sang hệ thống riêng (không phụ thuộc vòng đời bi cái)
+
+--------------------------------------------------------------------------------
+BLOCK 340/384
+Lines: 1378-1378 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1378:         // Hình dạng vòng có thể đã đổi (số đoạn, số sóng...) -> dựng lại
+
+--------------------------------------------------------------------------------
+BLOCK 341/384
+Lines: 1383-1386 (4 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1383:     // ================================
+1384:     // 🎱 BI CÁI HIỆN TẠI
+1385:     // ================================
+1386:     // Luôn lấy bi cái theo CueStickController.cueBall (game dùng mỗi frame nên luôn đúng, kể cả sau khi bi rơi lỗ / được tạo lại)
+
+--------------------------------------------------------------------------------
+BLOCK 342/384
+Lines: 1393-1393 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1393:         // Dự phòng: tự tìm bi cái đang bật (giới hạn 2 lần/giây để không tốn)
+
+--------------------------------------------------------------------------------
+BLOCK 343/384
+Lines: 1414-1414 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1414:     // Tâm + bán kính bi cái dùng cho vòng và lực. Có dự phòng nếu Collider đang tắt (bounds sẽ bằng 0)
+
+--------------------------------------------------------------------------------
+BLOCK 344/384
+Lines: 1447-1450 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1447:     // ================================
+1448:     // 📏 ĐỘ CAO MẶT BÀN + NEO VÒNG
+1449:     // ================================
+1450:     // Ghi nhớ độ cao mặt bàn khi bi nằm yên trên bàn -> vòng luôn vẽ ở độ cao này, không chìm theo bi cái khi rơi lỗ
+
+--------------------------------------------------------------------------------
+BLOCK 345/384
+Lines: 1453-1453 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1453:         // 1) Giá trị nhập tay (chắc chắn nhất)
+
+--------------------------------------------------------------------------------
+BLOCK 346/384
+Lines: 1465-1465 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1465:         // 2) Tự dò theo các bi mục tiêu đang nằm yên (luôn nằm trên mặt bàn) — tự sửa nếu từng ghi nhớ sai
+
+--------------------------------------------------------------------------------
+BLOCK 347/384
+Lines: 1468-1468 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1468:         // 3) Dự phòng: dùng bi cái khi nằm yên trên bàn
+
+--------------------------------------------------------------------------------
+BLOCK 348/384
+Lines: 1489-1489 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1489:         // Chỉ tinh chỉnh khi bi đang nằm gần mặt bàn (không cập nhật khi bi đang ở dưới lỗ)
+
+--------------------------------------------------------------------------------
+BLOCK 349/384
+Lines: 1498-1498 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1498:     // Dò mặt bàn = giá trị giữa (median) của đáy các bi mục tiêu đang nằm yên. Quét 4 lần/giây.
+
+--------------------------------------------------------------------------------
+BLOCK 350/384
+Lines: 1535-1535 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1535:     // Dự phòng: lấy độ cao mặt bàn từ 1 bi mục tiêu đang nằm yên trên bàn
+
+--------------------------------------------------------------------------------
+BLOCK 351/384
+Lines: 1566-1568 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1566:     // Vị trí + bán kính dùng để vẽ vòng.
+1567:     // Bi cái còn trên bàn -> theo bi. Bi cái rơi lỗ / bị tắt -> giữ vị trí cuối trên bàn.
+1568:     // unavailable = true khi đang dùng vị trí cũ (bi rơi lỗ / bị tắt)
+
+--------------------------------------------------------------------------------
+BLOCK 352/384
+Lines: 1610-1612 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1610:     // ================================
+1611:     // ⚡ KÍCH HOẠT (gọi từ CueBallController.ActivateAbility)
+1612:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 353/384
+Lines: 1666-1666 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1666:     // Gọi từ CueBallController.ApplyScaleConfig (đổi bi / reset sau cú đánh)
+
+--------------------------------------------------------------------------------
+BLOCK 354/384
+Lines: 1690-1690 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1690:     // Lập danh sách bi mục tiêu từ CueStickController.balls (bỏ bi trắng + bi bị loại trừ như bi 8)
+
+--------------------------------------------------------------------------------
+BLOCK 355/384
+Lines: 1738-1741 (4 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1738:     // ================================
+1739:     // 💥 VA CHẠM THẬT GIỮA BI TRẮNG VÀ BI MỤC TIÊU (chỉ cho chế độ Hút)
+1740:     // Gọi từ CueBallController.OnCollisionEnter
+1741:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 356/384
+Lines: 1754-1754 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1754:     // Bi mục tiêu bị bật ra khỏi bi trắng, đánh dấu đã xong (không bị hút lại)
+
+--------------------------------------------------------------------------------
+BLOCK 357/384
+Lines: 1768-1768 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1768:         // (a) Giữ đường đi bi trắng: trả vận tốc bi trắng về giá trị TRƯỚC va chạm (không bị lệch/cong bởi cú va)
+
+--------------------------------------------------------------------------------
+BLOCK 358/384
+Lines: 1779-1779 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1779:         // (b) Bật ra TƯƠNG ĐỐI so với bi trắng: giữ nguyên kết quả vật lý, chỉ bổ sung nếu bi chưa rời đủ nhanh
+
+--------------------------------------------------------------------------------
+BLOCK 359/384
+Lines: 1795-1798 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1795:     // ================================
+1796:     // 🧲 LỰC HÚT / ĐẨY (mỗi bước vật lý)
+1797:     // ================================
+1798:     // 🧪 Log tổng kết mỗi lần 1 bi mục tiêu rời vùng: ở trong vùng bao lâu, tốc độ tăng được bao nhiêu
+
+--------------------------------------------------------------------------------
+BLOCK 360/384
+Lines: 1835-1835 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1835:         // ---- Bi cái đang rơi lỗ / bị tắt / chờ respawn ----
+
+--------------------------------------------------------------------------------
+BLOCK 361/384
+Lines: 1857-1857 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1857:             // Không tạm dừng: đồng hồ vẫn chạy
+
+--------------------------------------------------------------------------------
+BLOCK 362/384
+Lines: 1885-1885 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1885:         // Ghi lại vận tốc bi cái TRƯỚC bước vật lý này (dùng để giữ đường đi bi cái sau va chạm)
+
+--------------------------------------------------------------------------------
+BLOCK 363/384
+Lines: 1888-1888 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1888:         // Đường kính vùng = multiplier × đường kính bi cái  =>  bán kính vùng = multiplier × bán kính bi cái
+
+--------------------------------------------------------------------------------
+BLOCK 364/384
+Lines: 1901-1901 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1901:             // Bi đã rơi lỗ / bị huỷ / bị tắt -> bỏ qua
+
+--------------------------------------------------------------------------------
+BLOCK 365/384
+Lines: 1904-1904 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1904:             // Chỉ tính trên mặt phẳng bàn (XZ)
+
+--------------------------------------------------------------------------------
+BLOCK 366/384
+Lines: 1921-1921 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1921:                 // Dự phòng: bi đã dính sát bi trắng mà chưa có sự kiện va chạm (VD: đã chạm từ lúc bật kỹ năng)
+
+--------------------------------------------------------------------------------
+BLOCK 367/384
+Lines: 1929-1929 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1929:             // Càng sát bi cái lực càng mạnh, ra mép vùng thì còn edgeForceFactor
+
+--------------------------------------------------------------------------------
+BLOCK 368/384
+Lines: 1933-1933 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1933:             // Gia tốc áp dụng = lực config × hệ số nhân, không thấp hơn mức cần để vượt 'stopThreshold'
+
+--------------------------------------------------------------------------------
+BLOCK 369/384
+Lines: 1967-1969 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1967:     // ================================
+1968:     // 🎨 HIỂN THỊ: vòng viền + đĩa tô + sóng chạy
+1969:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 370/384
+Lines: 1993-1993 (1 lines)
+Category: SCENE
+--------------------------------------------------------------------------------
+1993:     // Vòng còn nguyên (không bị huỷ bởi script/scene khác) hay không
+
+--------------------------------------------------------------------------------
+BLOCK 371/384
+Lines: 2004-2004 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2004:     // Nếu vòng bị mất -> tạo lại để lần sau vẫn hiển thị
+
+--------------------------------------------------------------------------------
+BLOCK 372/384
+Lines: 2048-2048 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2048:     // Đĩa tô: tam giác quạt bán kính 1 đơn vị, phóng theo bán kính vùng mỗi frame
+
+--------------------------------------------------------------------------------
+BLOCK 373/384
+Lines: 2144-2144 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2144:     // ---- Đang hoạt động (sau khi chạm màn hình): viền + đĩa tô + sóng chạy ----
+
+--------------------------------------------------------------------------------
+BLOCK 374/384
+Lines: 2147-2147 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2147:         // Tự phục hồi: vòng bị huỷ -> tạo lại; bị script khác tắt -> bật lại
+
+--------------------------------------------------------------------------------
+BLOCK 375/384
+Lines: 2170-2170 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2170:         // Mờ dần 0.2s cuối (không mờ khi đang tạm dừng)
+
+--------------------------------------------------------------------------------
+BLOCK 376/384
+Lines: 2175-2175 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2175:         // 1) Vòng viền ngoài (nhấp nháy giữa ringMinAlpha và 1)
+
+--------------------------------------------------------------------------------
+BLOCK 377/384
+Lines: 2183-2183 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2183:         // 2) Đĩa tô mờ phủ kín vùng
+
+--------------------------------------------------------------------------------
+BLOCK 378/384
+Lines: 2191-2191 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2191:         // 3) Sóng chạy: Hút = từ mép vào bi trắng, Đẩy = từ bi trắng ra mép
+
+--------------------------------------------------------------------------------
+BLOCK 379/384
+Lines: 2209-2209 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2209:                 // Mờ ở 2 đầu hành trình, đậm ở giữa
+
+--------------------------------------------------------------------------------
+BLOCK 380/384
+Lines: 2217-2217 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2217:         // Kiểm tra camera có thực sự nhìn thấy vòng không (chỉ 1 lần mỗi lần kích hoạt)
+
+--------------------------------------------------------------------------------
+BLOCK 381/384
+Lines: 2230-2231 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+2230:     // ---- Xem trước khi chọn bi Hút/Đẩy lúc đang ngắm (mờ, không có sóng) ----
+2231:     // Đọc trạng thái TRỰC TIẾP từ BallInventoryManager mỗi frame (không dùng sự kiện) nên không bao giờ bị lỡ.
+
+--------------------------------------------------------------------------------
+BLOCK 382/384
+Lines: 2279-2279 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2279:     // null = được phép hiện vòng xem trước; khác null = lý do đang bị ẩn
+
+--------------------------------------------------------------------------------
+BLOCK 383/384
+Lines: 2310-2312 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+2310:     // ================================
+2311:     // 🧪 DEBUG
+2312:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 384/384
+Lines: 2331-2331 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+2331:     // Mô tả trạng thái hiển thị (BallInventoryManager hiện lên màn hình để debug)
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/CueBall/BallForceFieldAbility.cs
+================================================================================

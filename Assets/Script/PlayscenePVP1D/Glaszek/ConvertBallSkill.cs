@@ -18,18 +18,15 @@ public class ConvertBallSkill : BaseSkills
     public int flashCount = 5;          // số lần nhấp nháy
     public float flashInterval = 0.12f; // tốc độ nhấp nháy
 
-    // ===== Toggle: chọn ngẫu nhiên 1 bi hợp lệ =====
     public override void Activate(GameObject player, GlaszekManager manager)
     {
-        PocketTowPs pocket = Object.FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket == null) return;
 
         int user = UserOf(manager, pocket);
 
-        BallNo[] allBalls = Object.FindObjectsByType<BallNo>(FindObjectsSortMode.None);
         List<BallNo> valid = new List<BallNo>();
-
-        foreach (BallNo ball in allBalls)
+        foreach (BallNo ball in BallRegistry.All)
         {
             if (IsCandidate(pocket, ball, user)) valid.Add(ball);
         }
@@ -46,10 +43,9 @@ public class ConvertBallSkill : BaseSkills
         manager.StartCoroutine(FlashAndConvert(targetBall, pocket, user));
     }
 
-    // ===== Target: người chơi tự chọn trong các bi đang phát sáng =====
     public override bool IsValidTarget(BallNo ball, GlaszekManager manager)
     {
-        PocketTowPs pocket = Object.FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket == null) return false;
 
         return IsCandidate(pocket, ball, UserOf(manager, pocket));
@@ -63,7 +59,7 @@ public class ConvertBallSkill : BaseSkills
             return;
         }
 
-        PocketTowPs pocket = Object.FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket == null) return;
 
         int user = UserOf(manager, pocket);
@@ -85,53 +81,21 @@ public class ConvertBallSkill : BaseSkills
 
     private IEnumerator FlashAndConvert(BallNo ball, PocketTowPs pocket, int user)
     {
-        //BallOwnership ownership = ball.GetComponent<BallOwnership>();
-        //if (ownership == null || ownership.targetRenderer == null)
-        //    yield break;
 
-        //// Người nhận bi và nhóm bi (đặc / sọc) mới
-        //int toPlayer = direction == ConvertDirection.MyBallToOpponent ? OpponentOf(user) : user;
 
-        //BallOwnership.BallGroup userGroup = GetPlayerGroup(pocket, user);
-        //BallOwnership.BallGroup toGroup;
 
-        //if (direction == ConvertDirection.OpponentBallToMe)
-        //    toGroup = userGroup;
         //else
-        //    toGroup = Opposite(userGroup != BallOwnership.BallGroup.None ? userGroup : ownership.currentGroup);
 
-        //Material newMat = GetMaterial(ownership, toGroup);
-        //if (newMat == null)
-        //{
-        //    Debug.LogWarning("CONVERT SKILL: Không xác định được material mới");
-        //    yield break;
-        //}
 
-        //Renderer rend = ownership.targetRenderer;
-        //Material originalMat = rend.material;
 
-        //// === NHẤP NHÁY: xen kẽ mat cũ <-> mat mới ===
-        //for (int i = 0; i < flashCount; i++)
-        //{
-        //    rend.material = newMat;
-        //    yield return new WaitForSeconds(flashInterval);
 
-        //    rend.material = originalMat;
-        //    yield return new WaitForSeconds(flashInterval);
-        //}
 
-        //// === DỪNG Ở MAT MỚI + CONVERT OWNERSHIP ===
-        //rend.material = newMat;
-        //ownership.currentGroup = toGroup;
-        //ownership.ConvertToPlayer(toPlayer);
 
-        //Debug.Log($"CONVERT SKILL: Bi {ball.ballNumber} đã convert sang Player {toPlayer} (nhóm {toGroup})");
 
         BallOwnership ownership = ball.GetComponent<BallOwnership>();
         if (ownership == null || ownership.targetRenderer == null)
             yield break;
 
-        // Người nhận bi và nhóm bi (đặc / sọc) mới
         int toPlayer = direction == ConvertDirection.MyBallToOpponent ? OpponentOf(user) : user;
 
         BallOwnership.BallGroup userGroup = GetPlayerGroup(pocket, user);
@@ -152,7 +116,6 @@ public class ConvertBallSkill : BaseSkills
         Renderer rend = ownership.targetRenderer;
         Material originalMat = rend.material;
 
-        // MỚI: đổi chủ + nhóm NGAY (bi lọt lỗ trong lúc nhấp nháy vẫn tính theo chủ mới)
         ownership.currentGroup = toGroup;
         ownership.ConvertToPlayer(toPlayer);
         Debug.Log($"CONVERT SKILL: Bi {ball.ballNumber} -> Player {toPlayer} (nhóm {toGroup}), đang nhấp nháy...");
@@ -160,7 +123,6 @@ public class ConvertBallSkill : BaseSkills
         // MỚI: cập nhật bi mục tiêu hiển thị
         pocket.UpdateNextTarget();
 
-        // === NHẤP NHÁY: xen kẽ mat cũ <-> mat mới ===
         for (int i = 0; i < flashCount; i++)
         {
             if (rend == null) break;
@@ -172,10 +134,8 @@ public class ConvertBallSkill : BaseSkills
             yield return new WaitForSeconds(flashInterval);
         }
 
-        // === DỪNG Ở MAT MỚI ===
         if (rend != null) rend.material = newMat;
 
-        // MỚI: nhấp nháy xong -> HUD chuyển bi sang hàng của người nhận
         pocket.NotifyBallOwnershipChanged();
 
         Debug.Log($"CONVERT SKILL: Bi {ball.ballNumber} đã xong hiệu ứng, HUD đã được báo vẽ lại");
@@ -195,12 +155,9 @@ public class ConvertBallSkill : BaseSkills
         return BallOwnership.BallGroup.None;
     }
 
-    // Nhóm bi (đặc / sọc) của người dùng skill: lấy từ 1 bi đang là của họ
     private BallOwnership.BallGroup GetPlayerGroup(PocketTowPs pocket, int user)
     {
-        BallNo[] allBalls = Object.FindObjectsByType<BallNo>(FindObjectsSortMode.None);
-
-        foreach (BallNo b in allBalls)
+        foreach (BallNo b in BallRegistry.All)
         {
             if (b.isCueBall) continue;
             if (!b.gameObject.activeInHierarchy) continue;
@@ -226,7 +183,6 @@ public class ConvertBallSkill : BaseSkills
         return player == 1 ? 2 : 1;
     }
 
-    // IsPlayersBall tính theo pocket.currentPlayer: tạm đặt thành người dùng skill rồi trả lại NGAY (đồng bộ, cùng frame)
     private static bool IsOwnBall(PocketTowPs pocket, BallNo ball, int user)
     {
         int saved = pocket.currentPlayer;

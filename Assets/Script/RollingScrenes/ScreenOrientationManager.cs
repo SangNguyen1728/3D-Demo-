@@ -8,7 +8,6 @@ public class ScreenOrientationManager : MonoBehaviour
 
     public static ScreenOrientationManager Instance { get; private set; }
 
-    /// <summary>Bắn ra khi kích thước/hướng/safe area đổi, hoặc scene mới được fit xong.</summary>
     public static event System.Action OnScreenChanged;
 
     [Header("Orientation")]
@@ -51,7 +50,6 @@ public class ScreenOrientationManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // API cho game mode: đổi kích thước bàn (gọi trong Start của mode)
     // ------------------------------------------------------------------
     public static void SetTableSize(Vector2 size)
     {
@@ -116,7 +114,6 @@ public class ScreenOrientationManager : MonoBehaviour
 
     private void Update()
     {
-        // Phát hiện thay đổi MỖI FRAME vì Screen.width/height có thể cập nhật trễ sau khi xoay
         if (Screen.width != lastWidth ||
             Screen.height != lastHeight ||
             Screen.orientation != lastOrientation ||
@@ -141,7 +138,6 @@ public class ScreenOrientationManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // 1) ORIENTATION
     // ------------------------------------------------------------------
     private void ApplyOrientationSettings()
     {
@@ -174,7 +170,6 @@ public class ScreenOrientationManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // 2) REFRESH
     // ------------------------------------------------------------------
     private void RefreshAll(string reason)
     {
@@ -183,7 +178,6 @@ public class ScreenOrientationManager : MonoBehaviour
         lastOrientation = Screen.orientation;
         lastSafeArea = Screen.safeArea;
 
-        // Object có thể bị hủy/tạo lại (vd: camera spawn muộn) -> tìm lại nếu mất
         if (cam == null) cam = Camera.main;
 
         if (debugLog)
@@ -200,7 +194,6 @@ public class ScreenOrientationManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // 3) SAFE AREA
     // ------------------------------------------------------------------
     private void ApplySafeArea()
     {
@@ -225,7 +218,6 @@ public class ScreenOrientationManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // 4) CAMERA FIT (chỉ khi scene có TableCenter)
     // ------------------------------------------------------------------
     private void FitCameraToTable()
     {

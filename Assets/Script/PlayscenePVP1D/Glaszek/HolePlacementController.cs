@@ -42,9 +42,7 @@ public class HolePlacementController : MonoBehaviour
         Instance = this;
     }
 
-    // =========================
     // 🎯 START PLACING
-    // =========================
     public void StartPlacing(GameObject hole, bool isEdge)
     {
         currentHole = hole;
@@ -55,7 +53,6 @@ public class HolePlacementController : MonoBehaviour
         // 🔥 FIX MATERIAL INSTANCE
         holeRenderer.material = new Material(holeRenderer.material);
 
-        //StartCoroutine(DelayEnablePlacing());
 
         if (delayRoutine != null) StopCoroutine(delayRoutine);
         delayRoutine = StartCoroutine(DelayEnablePlacing());
@@ -88,7 +85,6 @@ public class HolePlacementController : MonoBehaviour
         isPlacing = true;
     }
 
-    // =========================
     void Update()
     {
         if (!isPlacing || currentHole == null) return;
@@ -109,14 +105,12 @@ public class HolePlacementController : MonoBehaviour
 
             isPlacing = false;
 
-            // 🔥 KHÓA LỖ (QUAN TRỌNG)
             LockHole(currentHole);
 
             currentHole = null;
         }
     }
 
-    // =========================
     void FollowMouse()
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -133,7 +127,6 @@ public class HolePlacementController : MonoBehaviour
         }
     }
 
-    // =========================
     void UpdateColor()
     {
         if (holeRenderer == null) return;
@@ -142,16 +135,12 @@ public class HolePlacementController : MonoBehaviour
         holeRenderer.material.color = valid ? Color.green : Color.red;
     }
 
-    // =========================
     bool IsValidPosition()
     {
         if (currentHole == null) return false;
 
         Vector3 pos = currentHole.transform.position;
 
-        // =====================
-        // 🎯 CHECK EDGE / MIDDLE
-        // =====================
         bool isInEdgeZone =
             pos.x < tableMinX + edgeThickness ||
             pos.x > tableMaxX - edgeThickness ||
@@ -167,9 +156,6 @@ public class HolePlacementController : MonoBehaviour
             if (isInEdgeZone) return false;
         }
 
-        // =====================
-        // 🟤 CHECK LỖ BÀN (Layer)
-        // =====================
         Collider[] hits = Physics.OverlapSphere(pos, 0.6f, pocketLayer);
 
         if (hits.Length > 0)
@@ -178,12 +164,8 @@ public class HolePlacementController : MonoBehaviour
             return false;
         }
 
-        // =====================
         // 🎱 CHECK BALL
-        // =====================
-        BallNo[] balls = FindObjectsOfType<BallNo>();
-
-        foreach (var b in balls)
+        foreach (var b in BallRegistry.All)
         {
             if (!b.gameObject.activeInHierarchy) continue;
 
@@ -193,10 +175,8 @@ public class HolePlacementController : MonoBehaviour
                 return false;
         }
 
-        // =====================
         // 🕳 CHECK HOLE KHÁC
-        // =====================
-        HoleLogic[] holes = FindObjectsOfType<HoleLogic>();
+        IReadOnlyList<HoleLogic> holes = HoleLogicRegistry.All;
 
         foreach (var h in holes)
         {
@@ -212,9 +192,7 @@ public class HolePlacementController : MonoBehaviour
         return true;
     }
 
-    // =========================
     // 🔒 KHÓA LỖ SAU KHI ĐẶT
-    // =========================
     void LockHole(GameObject hole)
     {
         // ❌ tắt kéo
@@ -222,7 +200,6 @@ public class HolePlacementController : MonoBehaviour
         if (col != null)
             col.enabled = false;
 
-        // ✅ bật logic lại (ăn bi)
         HoleLogic logic = hole.GetComponent<HoleLogic>();
         if (logic != null)
         {

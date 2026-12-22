@@ -7,20 +7,14 @@ public class HoleLogic : MonoBehaviour
     private bool destroyOnBallEnter;
     private bool isActive = false;
 
-    // =========================
     // 🎯 BALL COUNT SYSTEM
-    // =========================
     private int ballsRequired = 1;
     private int currentBalls = 0;
 
-    // =========================
     // 🎯 TURN SYSTEM
-    // =========================
     private int remainTurns = 1;
 
-    // =========================
     // 🎯 HP SYSTEM
-    // =========================
     private bool useHP = false;
     private float currentHP = 0;
     private float maxHP = 0;
@@ -48,6 +42,22 @@ public class HoleLogic : MonoBehaviour
     {
         colliders = GetComponentsInChildren<Collider>();
         holeRenderer = GetComponentInChildren<Renderer>();
+        HoleLogicRegistry.Register(this);
+    }
+
+    void OnEnable()
+    {
+        HoleLogicRegistry.OnHoleActivated(this);
+    }
+
+    void OnDisable()
+    {
+        HoleLogicRegistry.OnHoleDeactivated(this);
+    }
+
+    void OnDestroy()
+    {
+        HoleLogicRegistry.Unregister(this);
     }
 
     public void Init(
@@ -112,11 +122,8 @@ public class HoleLogic : MonoBehaviour
 
         Debug.Log("🎯 Ball vào hole: " + ball.ballNumber);
 
-        // =========================
         // 🔥 SKILL CALLBACKS
-        // =========================
 
-        // Gọi callback skill (Chuột 1.0, Chuột Tơ 1.1, Thỏ Già 2.2)
         onBallEntered?.Invoke();
 
         // Chuột Già 1.2: móc lên 1 lần, giữ nguyên HP
@@ -135,9 +142,7 @@ public class HoleLogic : MonoBehaviour
             return;
         }
 
-        // =========================
         // 🔥 HP MODE
-        // =========================
         if (useHP)
         {
             float damage = 500f;
@@ -156,9 +161,7 @@ public class HoleLogic : MonoBehaviour
             return;
         }
 
-        // =========================
         // 🎯 BALL COUNT MODE
-        // =========================
         currentBalls++;
 
         Debug.Log($"BALL COUNT: {currentBalls}/{ballsRequired}");
@@ -169,9 +172,7 @@ public class HoleLogic : MonoBehaviour
         }
     }
 
-    // =========================
     // 🎨 COLOR LOGIC
-    // =========================
     void UpdateColor()
     {
         if (!useHP || holeRenderer == null) return;
@@ -200,9 +201,7 @@ public class HoleLogic : MonoBehaviour
             col.enabled = true;
     }
 
-    // =========================
     // 🎯 TURN COUNT
-    // =========================
     public void ReduceTurn()
     {
         remainTurns--;

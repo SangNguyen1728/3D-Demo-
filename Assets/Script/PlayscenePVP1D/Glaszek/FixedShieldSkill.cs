@@ -17,9 +17,7 @@ public class FixedShieldSkill : MonoBehaviour
 
         Debug.Log("🛡 KÍCH HOẠT SHIELD");
 
-        BallNo[] balls = FindObjectsOfType<BallNo>();
-
-        foreach (var b in balls)
+        foreach (var b in BallRegistry.All)
         {
             if (IsOpponentBall(b))
             {
@@ -39,9 +37,7 @@ public class FixedShieldSkill : MonoBehaviour
     {
         if (!isActive) return;
 
-        BallNo[] balls = FindObjectsOfType<BallNo>();
-
-        foreach (var b in balls)
+        foreach (var b in BallRegistry.All)
         {
             if (IsOpponentBall(b))
             {
@@ -63,9 +59,7 @@ public class FixedShieldSkill : MonoBehaviour
 
     bool CheckAllExpired()
     {
-        BallNo[] balls = FindObjectsOfType<BallNo>();
-
-        foreach (var b in balls)
+        foreach (var b in BallRegistry.All)
         {
             if (IsOpponentBall(b))
             {

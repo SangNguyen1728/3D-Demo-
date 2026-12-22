@@ -1,0 +1,27 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/HomeScript/HomeScreen/UI Layer/SkillSlotRowUI.cs
+Total blocks: 2
+Total commented lines: 3
+Generated: 2026-12-22T02:03:27.956Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/2
+Lines: 40-40 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+40:         //if (slotData.variants.Count == 1)
+
+--------------------------------------------------------------------------------
+BLOCK 2/2
+Lines: 42-43 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+42:         //    Debug.Log($"[SkillSlotRowUI] Slot {slotIndex} chỉ có 1 skill -> tự động chọn: {slotData.variants[0].skillName}");
+  43:         //    onVariantSelected?.Invoke(slotIndex, slotData.variants[0]);
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/HomeScript/HomeScreen/UI Layer/SkillSlotRowUI.cs
+================================================================================

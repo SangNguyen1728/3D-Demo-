@@ -24,11 +24,25 @@ public class BeelzitaBallBehavior : MonoBehaviour
     void Awake()
     {
         bh = GetComponent<BallHealth>();
+        BeelzitaBallBehaviorRegistry.Register(this);
     }
 
-    // ================================
+    void OnEnable()
+    {
+        BeelzitaBallBehaviorRegistry.OnBehaviorActivated(this);
+    }
+
+    void OnDisable()
+    {
+        BeelzitaBallBehaviorRegistry.OnBehaviorDeactivated(this);
+    }
+
+    void OnDestroy()
+    {
+        BeelzitaBallBehaviorRegistry.Unregister(this);
+    }
+
     // INIT
-    // ================================
     public void Init(
         BeelzitaBallType type,
         BeelzitaManager manager,
@@ -43,9 +57,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
         Debug.Log($"[BeelzitaBallBehavior] Init type={type} owner={ownerPlayer} turns={turns}");
     }
 
-    // ================================
     // GỌI TỪ PocketDetector
-    // ================================
     public void OnEnteredPocket()
     {
         switch (ballType)
@@ -68,9 +80,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
         }
     }
 
-    // ================================
     // GỌI TỪ GlaszekManager.NotifyBallStopped
-    // ================================
     public void OnTurnEnd()
     {
         if (ballType != BeelzitaBallType.RabbitSkill20) return;
@@ -82,15 +92,12 @@ public class BeelzitaBallBehavior : MonoBehaviour
             ConvertToEnemyBall();
     }
 
-    // ================================
-    // KIỂM TRA BLOCK DAMAGE (Thỏ Tơ 2.1)
-    // ================================
     public bool ShouldBlockDamage(GameObject attacker)
     {
         if (ballType != BeelzitaBallType.RabbitSkill21) return false;
         if (skillOwnerPlayer == -1) return false;
 
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket == null) return false;
 
         int savedPlayer = pocket.currentPlayer;
@@ -101,11 +108,8 @@ public class BeelzitaBallBehavior : MonoBehaviour
         return isOwnerBall;
     }
 
-    // ================================
     // PRIVATE HANDLERS
-    // ================================
 
-    // Chuột Già 1.2: rớt lỗ → trừ 300HP + móc lên
     private void HandleMouseSkill12Pocket()
     {
         if (bh == null) return;
@@ -113,7 +117,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
         float currentHP = bh.GetCurrentHealth();
 
         // Thưởng stamina — ghi nhận vào cú đánh hiện tại, không cộng ngay
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             bool isOwn = (skillOwnerPlayer == pocket.currentPlayer);
@@ -135,14 +139,13 @@ public class BeelzitaBallBehavior : MonoBehaviour
             bm.RespawnBall(gameObject, newHP, bm.GetRespawnPosition());
     }
 
-    // Thỏ Tơ 2.1: rớt lỗ → trừ 300HP + móc lên
     private void HandleRabbitSkill21Pocket()
     {
         if (bh == null) return;
 
         float currentHP = bh.GetCurrentHealth();
 
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             bool isOwn = (skillOwnerPlayer == pocket.currentPlayer);
@@ -164,7 +167,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
 
         float currentHP = bh.GetCurrentHealth();
 
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             bool isOwn = (skillOwnerPlayer == pocket.currentPlayer);
@@ -182,7 +185,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
     {
         if (bh == null) return;
 
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             pocket.RegisterPottedBallForStamina(false, bh.maxHealth, bh.GetCurrentHealth());
@@ -198,7 +201,7 @@ public class BeelzitaBallBehavior : MonoBehaviour
             GetComponent<BallOwnership>() ??
             gameObject.AddComponent<BallOwnership>();
 
-        PocketTowPs pocket = FindFirstObjectByType<PocketTowPs>();
+        PocketTowPs pocket = GameServices.PocketTowPs;
         if (pocket != null)
         {
             int enemy = skillOwnerPlayer == 1 ? 2 : 1;

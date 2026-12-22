@@ -5,51 +5,19 @@ using UnityEngine.UI;
 using TMPro;
 public class LoadingScreenController : MonoBehaviour
 {
-    //public Slider progressBar;   // kéo Slider vào đây (Inspector)
-    //public TMP_Text progressText;    // optional, có thể để trống
 
     //private void Start()
-    //{
-    //    StartCoroutine(LoadTargetScene());
-    //}
 
     //private IEnumerator LoadTargetScene()
-    //{
-    //    if (SceneLoader.Instance == null)
-    //    {
-    //        Debug.LogError("[LoadingScreen] Không tìm thấy SceneLoader.Instance! " +
-    //            "Chắc chắn SceneLoader đã được tạo từ HomeScene trước đó.");
-    //        yield break;
-    //    }
 
-    //    string target = SceneLoader.Instance.GetSceneToLoad();
     //    if (string.IsNullOrEmpty(target))
-    //    {
-    //        Debug.LogError("[LoadingScreen] Chưa có scene nào được set để load!");
-    //        yield break;
-    //    }
 
-    //    Debug.Log($"[LoadingScreen] Đang load: {target}");
 
-    //    AsyncOperation operation = SceneManager.LoadSceneAsync(target);
-    //    operation.allowSceneActivation = false;
 
     //    while (!operation.isDone)
-    //    {
-    //        float progress = Mathf.Clamp01(operation.progress / 0.9f);
 
-    //        if (progressBar != null) progressBar.value = progress;
-    //        if (progressText != null) progressText.text = (progress * 100f).ToString("F0") + "%";
 
-    //        if (operation.progress >= 0.9f)
-    //        {
-    //            yield return new WaitForSeconds(0.2f); // delay nhẹ cho mượt, có thể bỏ
-    //            operation.allowSceneActivation = true;
-    //        }
 
-    //        yield return null;
-    //    }
-    //}
 
     [Header("UI References")]
     public Slider progressBar;
@@ -107,18 +75,14 @@ public class LoadingScreenController : MonoBehaviour
         {
             elapsedTime += Time.deltaTime;
 
-            // % thật từ Unity (0 -> 0.9 trong lúc load, 0.9 -> 1 khi cho phép activate)
             realProgress = Mathf.Clamp01(operation.progress / 0.9f);
 
-            // % giả lập theo thời gian tối thiểu, đảm bảo không bao giờ chạy nhanh hơn minLoadingDuration
             float timeBasedProgress = Mathf.Clamp01(elapsedTime / minLoadingDuration);
 
-            // % mục tiêu = giá trị NHỎ HƠN giữa (thời gian giả lập) và (thật) -> không vượt quá tiến trình thật,
             // nhưng cũng không chạy nhanh hơn thời gian tối thiểu mong muốn
             float targetProgress = Mathf.Min(timeBasedProgress, Mathf.Max(realProgress, timeBasedProgress >= 1f ? realProgress : 0f));
 
             // Cách đơn giản và ổn định hơn: mục tiêu luôn là timeBasedProgress,
-            // trừ khi việc load thật sự chưa xong thì không vượt quá realProgress khi realProgress < 1
             targetProgress = (elapsedTime >= minLoadingDuration) ? realProgress : Mathf.Min(timeBasedProgress, 0.99f);
 
             // Thanh hiển thị đuổi mượt theo targetProgress
@@ -136,12 +100,10 @@ public class LoadingScreenController : MonoBehaviour
                 progressText.color = c;
             }
 
-            // Điều kiện hoàn tất: đã đủ thời gian tối thiểu, load thật đã xong (>=0.9), và hiển thị đã chạy tới gần 100%
             if (elapsedTime >= minLoadingDuration && operation.progress >= 0.9f && displayedProgress >= 0.99f && !readyToActivate)
             {
                 readyToActivate = true;
 
-                // Đảm bảo hiển thị đúng 100% trước khi chuyển scene
                 displayedProgress = 1f;
                 if (progressBar != null) progressBar.value = 1f;
                 if (progressText != null)

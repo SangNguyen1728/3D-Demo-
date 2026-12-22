@@ -26,7 +26,6 @@ public class DemoTargetingSkill : BaseSkills
 
     public override void OnTurnEnd(GlaszekManager manager) { }
 
-    // ===== XEM TRƯỚC TRỰC TIẾP =====
     public override void BeginPreview(GameObject player, GlaszekManager manager, SkillTargetData data)
     {
         ClearPreview(manager.playerNumber);
@@ -44,7 +43,6 @@ public class DemoTargetingSkill : BaseSkills
         marker.transform.position = data.ball.transform.position;
     }
 
-    // Duyệt: GIỮ chính vòng đang xem trước làm kết quả (không tạo cái mới)
     public override void CommitPreview(GameObject player, GlaszekManager manager, SkillTargetData data)
     {
         GameObject marker = GetPreview(manager.playerNumber);
@@ -69,7 +67,6 @@ public class DemoTargetingSkill : BaseSkills
         ClearPreview(manager.playerNumber);
     }
 
-    // ===== helpers =====
     private static GameObject GetPreview(int playerNumber)
     {
         GameObject go;

@@ -1,0 +1,138 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/CueBall/BallScaleConfig.cs
+Total blocks: 15
+Total commented lines: 36
+Generated: 2026-12-22T02:03:27.954Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/15
+Lines: 17-18 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+17:     //[Header("Chế độ")]
+  18:     //public BallScaleMode mode = BallScaleMode.None;
+
+--------------------------------------------------------------------------------
+BLOCK 2/15
+Lines: 20-22 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+20:     //[Header("Thông số")]
+  21:     //[Tooltip("Mức thay đổi scale so với gốc, vd 0.5 = ±50%")]
+  22:     //public float scaleChangeAmount = 0.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 3/15
+Lines: 24-25 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+24:     //[Tooltip("Tốc độ chuyển scale mượt (càng cao càng nhanh)")]
+  25:     //public float scaleLerpSpeed = 6f;
+
+--------------------------------------------------------------------------------
+BLOCK 4/15
+Lines: 27-28 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+27:     //[Tooltip("Ngưỡng vận tốc để coi là 'đang lăn'")]
+  28:     //public float rollingSpeedThreshold = 0.05f;
+
+--------------------------------------------------------------------------------
+BLOCK 5/15
+Lines: 30-33 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+30:     //// 🆕 XUYÊN BI
+  31:     //[Header("Xuyên Bi")]
+  32:     //[Tooltip("Bật để bi cái xuyên qua các bi khác trong 1 khoảng thời gian sau khi đánh")]
+  33:     //public bool enablePhaseThrough = false;
+
+--------------------------------------------------------------------------------
+BLOCK 6/15
+Lines: 35-36 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+35:     //[Tooltip("Thời gian xuyên bi tính bằng giây")]
+  36:     //public float phaseThroughDuration = 3f;
+
+--------------------------------------------------------------------------------
+BLOCK 7/15
+Lines: 38-41 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+38:     //// 🆕 HỒI VỊ
+  39:     //[Header("Hồi Vị Sau Cú Đánh")]
+  40:     //[Tooltip("Bật để bi cái tự quay về vị trí đánh trước đó sau khi cú đánh kết thúc")]
+  41:     //public bool enableReturnToShotPosition = false;
+
+--------------------------------------------------------------------------------
+BLOCK 8/15
+Lines: 43-44 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+43:     //[Tooltip("Khoảng cách an toàn tối thiểu — nếu có bi mục tiêu nằm gần hơn khoảng này thì HỦY hồi vị")]
+  44:     //public float minSafeDistanceFromOtherBalls = 0.15f;
+
+--------------------------------------------------------------------------------
+BLOCK 9/15
+Lines: 46-49 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+46:     //// 🆕 TỪ TRƯỜNG HÚT / ĐẨY
+  47:     //[Header("Từ Trường (Hút / Đẩy)")]
+  48:     //[Tooltip("Bật để bi cái tạo vùng hút/đẩy các bi mục tiêu khi người chơi chạm màn hình lúc bi đang lăn")]
+  49:     //public bool enableForceField = false;
+
+--------------------------------------------------------------------------------
+BLOCK 10/15
+Lines: 51-52 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+51:     //[Tooltip("Hút (Attract) hay Đẩy (Repel)")]
+  52:     //public ForceFieldMode forceFieldMode = ForceFieldMode.Attract;
+
+--------------------------------------------------------------------------------
+BLOCK 11/15
+Lines: 54-55 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+54:     //[Tooltip("Đường kính vùng ảnh hưởng = bội số của ĐƯỜNG KÍNH HIỆN TẠI của bi cái (2 = 200%)")]
+  55:     //public float forceFieldDiameterMultiplier = 2f;
+
+--------------------------------------------------------------------------------
+BLOCK 12/15
+Lines: 57-58 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+57:     //[Tooltip("Thời gian từ trường hoạt động (giây), tính từ lúc chạm màn hình")]
+  58:     //public float forceFieldDuration = 1f;
+
+--------------------------------------------------------------------------------
+BLOCK 13/15
+Lines: 60-61 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+60:     //[Tooltip("Gia tốc hút/đẩy (không phụ thuộc khối lượng bi). Thấy bi nhúc nhích ít thì tăng lên")]
+  61:     //public float forceFieldStrength = 20f;
+
+--------------------------------------------------------------------------------
+BLOCK 14/15
+Lines: 63-64 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+63:     //[Tooltip("Màu vòng hiển thị vùng từ trường (VD: xanh cho Hút, đỏ cho Đẩy)")]
+  64:     //public Color forceFieldColor = new Color(0.2f, 0.7f, 1f, 1f);
+
+--------------------------------------------------------------------------------
+BLOCK 15/15
+Lines: 95-95 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+95:     // 🆕 TỪ TRƯỜNG HÚT / ĐẨY
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/CueBall/BallScaleConfig.cs
+================================================================================

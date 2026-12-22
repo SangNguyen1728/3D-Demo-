@@ -54,7 +54,6 @@ public class CueBallController : MonoBehaviour
 
     //[Header("Từ Trường Hút / Đẩy")]
     //[Tooltip("Script từ trường — để trống sẽ tự lấy trên cùng object")]
-    //public BallForceFieldAbility forceField;
 
     private bool stopArmed = false;                        // đã 'nạp' bằng chạm màn hình (chỉ dùng khi Stop Requires Tap)
     private bool frozenByAbility = false;                  // bi cái đang bị khoá đứng yên
@@ -70,17 +69,14 @@ public class CueBallController : MonoBehaviour
     private Coroutine blinkRoutine;
 
     //void Awake()
-    //{
-    //    if (forceField == null) forceField = GetComponent<BallForceFieldAbility>();
-    //}
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         myCollider = GetComponent<Collider>();
 
-        pocketManager = Object.FindFirstObjectByType<PocketTowPs>();
-        stick = Object.FindFirstObjectByType<CueStickController>();
+        pocketManager = GameServices.PocketTowPs;
+        stick = GameServices.CueStickController;
 
         if (BallInventoryManager.Instance != null)
             BallInventoryManager.Instance.RegisterCueBall(this);
@@ -92,44 +88,19 @@ public class CueBallController : MonoBehaviour
         HandleBallScaleEffect();
     }
 
-    // ================================
-    // 📏 SCALE EFFECT KHI LĂN / DỪNG
-    // ================================
     private void HandleBallScaleEffect()
     {
-        //if (rb == null || visualTransform == null || scaleConfig == null) return;
 
-        //if (scaleConfig.mode == BallScaleMode.None) return;
 
-        //float speed = rb.linearVelocity.magnitude;
-        //bool isRolling = speed > scaleConfig.rollingSpeedThreshold;
 
-        //if (isRolling && !wasRolling)
-        //{
-        //    targetScaleMultiplier = scaleConfig.mode == BallScaleMode.AlwaysGrow
-        //        ? (1f + scaleConfig.scaleChangeAmount)
-        //        : (1f - scaleConfig.scaleChangeAmount);
 
-        //    Debug.Log($"[CueBallController] Bắt đầu lăn -> Mode: {scaleConfig.mode} x{targetScaleMultiplier}");
-        //}
-        //else if (!isRolling && wasRolling)
-        //{
-        //    targetScaleMultiplier = 1f;
 
-        //    Debug.Log("[CueBallController] Bi dừng -> Trả về scale gốc");
-        //}
 
-        //wasRolling = isRolling;
 
-        //currentScaleMultiplier = Mathf.Lerp(
         //    currentScaleMultiplier,
         //    targetScaleMultiplier,
-        //    Time.fixedDeltaTime * scaleConfig.scaleLerpSpeed
         //);
 
-        //visualTransform.localScale = Vector3.one * currentScaleMultiplier;
-        //visualTransform.rotation = Quaternion.identity;
-        //visualTransform.position = transform.position + Vector3.up * (ballRadius * (currentScaleMultiplier - 1f));
 
         if (rb == null || visualTransform == null || scaleConfig == null) return;
 
@@ -138,8 +109,6 @@ public class CueBallController : MonoBehaviour
         float speed = rb.linearVelocity.magnitude;
         bool isRolling = speed > scaleConfig.rollingSpeedThreshold;
 
-        // 🆕 Không còn tự phóng/thu khi bắt đầu lăn — chỉ đổi target khi ActivateAbility() chạy (chạm màn hình)
-        // Vừa dừng lại -> trả về scale gốc
         if (!isRolling && wasRolling)
         {
             targetScaleMultiplier = 1f;
@@ -163,37 +132,23 @@ public class CueBallController : MonoBehaviour
     // Gọi hàm này để đổi loại bi đang dùng (từ BallInventoryManager)
     public void ApplyScaleConfig(BallScaleConfig newConfig)
     {
-        //scaleConfig = newConfig;
 
-        //currentScaleMultiplier = 1f;
-        //targetScaleMultiplier = 1f;
-        //wasRolling = false;
 
-        //if (visualTransform != null)
-        //{
-        //    visualTransform.localScale = Vector3.one;
-        //    visualTransform.position = transform.position;
-        //    visualTransform.rotation = Quaternion.identity;
-        //}
 
-        //Debug.Log($"[CueBallController] Áp dụng config mới: {(newConfig != null ? newConfig.mode.ToString() : "null")}");
 
         EndPhaseThrough();   // 🆕 dọn hiệu ứng Xuyên Bi còn sót (nếu có) trước khi đổi bi
 
-        //if (forceField != null) forceField.Stop();
         if (BallForceFieldAbility.Instance != null) BallForceFieldAbility.Instance.Stop();
 
         ReleaseFreeze();
 
         scaleConfig = newConfig;
-        //if (newConfig != null && newConfig.enableForceField) EnsureForceField();
         if (newConfig != null && newConfig.enableForceField) BallForceFieldAbility.GetOrCreate();
 
         currentScaleMultiplier = 1f;
         targetScaleMultiplier = 1f;
         wasRolling = false;
 
-        // 🆕 Đổi bi -> xoá trạng thái kích hoạt cũ
         abilityFiredThisShot = false;
         returnArmed = false;
 
@@ -207,50 +162,22 @@ public class CueBallController : MonoBehaviour
         Debug.Log($"[CueBallController] Áp dụng config mới: {(newConfig != null ? newConfig.displayName : "null")}");
     }
 
-    // ================================
     // 👻 XUYÊN BI
-    // ================================
     //private void TryStartPhaseThrough()
-    //{
-    //    if (scaleConfig == null || !scaleConfig.enablePhaseThrough) return;
-    //    if (myCollider == null || stick == null) return;
 
-    //    StopAllCoroutines(); // tránh chồng 2 coroutine xuyên bi nếu lỡ đánh liên tiếp quá nhanh
-    //    StartCoroutine(PhaseThroughRoutine(scaleConfig.phaseThroughDuration));
-    //}
 
     //private IEnumerator PhaseThroughRoutine(float duration)
-    //{
-    //    ignoredCollidersThisShot.Clear();
 
     //    foreach (Rigidbody ballRb in stick.balls)
-    //    {
-    //        if (ballRb == null) continue;
 
-    //        Collider col = ballRb.GetComponent<Collider>();
-    //        if (col == null) continue;
 
-    //        Physics.IgnoreCollision(myCollider, col, true);
-    //        ignoredCollidersThisShot.Add(col);
-    //    }
 
-    //    Debug.Log($"[CueBallController] Bắt đầu XUYÊN BI trong {duration}s");
 
-    //    yield return new WaitForSeconds(duration);
 
     //    foreach (Collider col in ignoredCollidersThisShot)
-    //    {
-    //        if (col != null)
-    //            Physics.IgnoreCollision(myCollider, col, false);
-    //    }
 
-    //    ignoredCollidersThisShot.Clear();
 
-    //    Debug.Log("[CueBallController] Hết XUYÊN BI -> va chạm bình thường trở lại");
-    //}
 
-    // 👻 XUYÊN BI (bắt đầu khi người chơi chạm màn hình)
-    // ================================
     private void StartPhaseThrough()
     {
         if (myCollider == null || stick == null) return;
@@ -307,36 +234,17 @@ public class CueBallController : MonoBehaviour
         Debug.Log("[CueBallController] Hết XUYÊN BI -> va chạm bình thường trở lại");
     }
 
-    // ================================
     // 🔄 HỒI VỊ SAU CÚ ĐÁNH
-    // ================================
     // Gọi từ CueStickController ngay sau khi 1 cú đánh xử lý xong hoàn toàn
     public void TryReturnToShotPosition()
     {
-        //if (scaleConfig == null || !scaleConfig.enableReturnToShotPosition) return;
 
-        //Collider[] nearbyColliders = Physics.OverlapSphere(shotStartPosition, scaleConfig.minSafeDistanceFromOtherBalls);
 
         //foreach (Collider col in nearbyColliders)
-        //{
-        //    BallNo ball = col.GetComponent<BallNo>();
 
-        //    if (ball != null && !ball.isCueBall)
-        //    {
-        //        Debug.Log("[CueBallController] Có bi mục tiêu quá gần vị trí cũ -> HỦY hồi vị");
-        //        return;
-        //    }
-        //}
 
-        //if (rb != null)
-        //{
-        //    rb.linearVelocity = Vector3.zero;
-        //    rb.angularVelocity = Vector3.zero;
-        //}
 
-        //transform.position = shotStartPosition;
 
-        //Debug.Log("[CueBallController] Đã HỒI VỊ bi trắng về vị trí đánh trước đó");
 
         if (scaleConfig == null || !scaleConfig.enableReturnToShotPosition) return;
 
@@ -373,24 +281,10 @@ public class CueBallController : MonoBehaviour
         Debug.Log("[CueBallController] Đã HỒI VỊ bi trắng về vị trí đánh trước đó");
     }
 
-    // ✋ KÍCH HOẠT KỸ NĂNG (gọi khi người chơi chạm màn hình lúc bi đang lăn)
-    // ================================
-    //public bool HasActivatableAbility =>
-    //    scaleConfig != null &&
-    //    (scaleConfig.mode != BallScaleMode.None ||
-    //     scaleConfig.enablePhaseThrough ||
-    //     scaleConfig.enableReturnToShotPosition);
 
     //private void EnsureForceField()
-    //{
-    //    if (forceField != null) return;
 
-    //    forceField = GetComponent<BallForceFieldAbility>();
-    //    if (forceField != null) return;
 
-    //    Debug.LogWarning("[CueBallController] Bi cái CHƯA có BallForceFieldAbility -> TỰ THÊM component lúc chạy (nên gắn sẵn vào prefab bi cái)");
-    //    forceField = gameObject.AddComponent<BallForceFieldAbility>();
-    //}
 
     public bool HasActivatableAbility =>
        scaleConfig != null &&
@@ -424,17 +318,10 @@ public class CueBallController : MonoBehaviour
 
         abilityFiredThisShot = true;
 
-        // Phóng To / Thu Nhỏ: bắt đầu đổi scale từ thời điểm chạm
-        //if (scaleConfig.mode != BallScaleMode.None)
-        //{
-        //    targetScaleMultiplier = scaleConfig.mode == BallScaleMode.AlwaysGrow
-        //        ? (1f + scaleConfig.scaleChangeAmount)
-        //        : (1f - scaleConfig.scaleChangeAmount);
-        //}
 
         if (scaleConfig.enableForceField)
         {
-            if (stick == null) stick = Object.FindFirstObjectByType<CueStickController>();
+            if (stick == null) stick = GameServices.CueStickController;
 
             BallForceFieldAbility.GetOrCreate().Activate(scaleConfig, stick != null ? stick.balls : null);
             Debug.Log("[CueBallController] Đã gửi lệnh kích hoạt tới hệ thống từ trường riêng");
@@ -448,23 +335,14 @@ public class CueBallController : MonoBehaviour
         if (scaleConfig.enableReturnToShotPosition)
             returnArmed = true;
 
-        // 🆕 Từ trường Hút / Đẩy: bắt đầu đếm 1s từ thời điểm chạm
         //if (scaleConfig.enableForceField)
-        //{
-        //    if (forceField == null)
-        //        Debug.LogError("[CueBallController] Bi có từ trường nhưng THIẾU BallForceFieldAbility trên object bi cái!");
         //    else
-        //        forceField.Activate(scaleConfig, stick != null ? stick.balls : null);
-        //}
 
         if (scaleConfig.enableForceField)
         {
-            //EnsureForceField();
-            if (stick == null) stick = Object.FindFirstObjectByType<CueStickController>();
-           // forceField.Activate(scaleConfig, stick != null ? stick.balls : null);
+            if (stick == null) stick = GameServices.CueStickController;
         }
 
-        // 🆕 Bi Đứng Yên: chạm màn hình để 'nạp' (chỉ khi bật Stop Requires Tap)
         if (scaleConfig.enableStopOnHit && scaleConfig.stopRequiresTap)
         {
             stopArmed = true;
@@ -475,9 +353,7 @@ public class CueBallController : MonoBehaviour
         return true;
     }
 
-    // ================================
     // 🎯 ENGLISH INPUT
-    // ================================
     public void UpdateEnglish(float x, float y)
     {
         spinValues += new Vector2(x, y) * sensitivity;
@@ -502,9 +378,7 @@ public class CueBallController : MonoBehaviour
 
     public void ResetEnglish() => spinValues = Vector2.zero;
 
-    // ================================
     // 🔥 LƯU SPIN TRƯỚC CÚ ĐÁNH
-    // ================================
     public void StoreSpinForShot()
     {
         storedSpinAtHit = spinValues;
@@ -513,11 +387,9 @@ public class CueBallController : MonoBehaviour
         if (hasStoredSpin)
             Debug.Log($"[CueBallController] Lưu spin cho cú đánh này: {storedSpinAtHit}");
 
-        // 🆕 Lưu vị trí xuất phát cú đánh (dùng cho Hồi Vị)
         shotStartPosition = transform.position;
 
         // 🆕 Kích hoạt Xuyên Bi nếu config đang bật
-        //TryStartPhaseThrough();
 
         ReleaseFreeze();
 
@@ -573,7 +445,6 @@ public class CueBallController : MonoBehaviour
             if (r != null) r.enabled = on;
     }
 
-    // Phòng trường hợp object bị tắt giữa lúc đang nhấp nháy -> bi không bị kẹt trạng thái ẩn
     void OnDisable()
     {
         if (cueBallRenderers != null) SetRenderersEnabled(true);
@@ -602,7 +473,6 @@ public class CueBallController : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
         rb.constraints = RigidbodyConstraints.FreezeAll;
 
-        // Huỷ spin đã lưu để không còn lực cong / follow-draw
         hasStoredSpin = false;
         storedSpinAtHit = Vector2.zero;
 
@@ -639,18 +509,10 @@ public class CueBallController : MonoBehaviour
         storedSpinAtHit = Vector2.zero;
     }
 
-    // ================================
     // 💥 VA CHẠM
-    // ================================
     private void OnCollisionEnter(Collision collision)
     {
-        //if (stick != null) stick.NotifyFirstCollision(collision.gameObject);
 
-        //BallNo otherBall = collision.gameObject.GetComponent<BallNo>();
-        //if (otherBall != null && !otherBall.isCueBall && hasStoredSpin)
-        //{
-        //    ApplySpinEffectOnCollision(collision);
-        //}
 
         if (stick != null) stick.NotifyFirstCollision(collision.gameObject);
 
@@ -663,16 +525,13 @@ public class CueBallController : MonoBehaviour
             ApplySpinEffectOnCollision(collision);
         }
 
-        // 🆕 Bi Đứng Yên: va chạm bi mục tiêu -> khoá bi cái
         if (otherBall != null && !otherBall.isCueBall)
         {
             TryFreezeAfterHit(otherBall);
         }
     }
 
-    // ================================
     // 🌀 SPIN PHYSICS
-    // ================================
     private void ApplySpinPhysics()
     {
         if (rb == null || !hasStoredSpin) return;
@@ -695,9 +554,6 @@ public class CueBallController : MonoBehaviour
         storedSpinAtHit *= (1f - spinDecayRate * Time.fixedDeltaTime);
     }
 
-    // ================================
-    // 🎱 FOLLOW / DRAW SAU VA CHẠM
-    // ================================
     private void ApplySpinEffectOnCollision(Collision collision)
     {
         if (rb == null) return;
@@ -711,7 +567,6 @@ public class CueBallController : MonoBehaviour
 
         Vector3 spinForce = forwardDir * topSpin * spinToVelocityFactor;
 
-        //StartCoroutine(ApplyDelayedSpinForce(spinForce));
 
         Debug.Log($"[CueBallController] Áp dụng spin effect: topSpin={topSpin}, force={spinForce}");
     }

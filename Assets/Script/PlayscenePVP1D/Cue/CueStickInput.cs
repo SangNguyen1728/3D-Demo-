@@ -22,7 +22,6 @@ public class CueStickInput : MonoBehaviour
     {
         HandleEnglishLogic();
 
-        // Nếu đang dùng Joystick thì KHÔNG cho xoay gậy/cam
         if (englishJoystick != null && englishJoystick.InputDirection != Vector2.zero)
         {
             IsDragging = false;
@@ -56,7 +55,6 @@ public class CueStickInput : MonoBehaviour
         {
             controller.englishController.SetEnglishExplicit(englishJoystick.InputDirection);
         }
-        // Ưu tiên 2: Shift + Chuột
         else if (Input.GetKey(KeyCode.LeftShift))
         {
             controller.englishController.UpdateEnglish(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
@@ -65,12 +63,9 @@ public class CueStickInput : MonoBehaviour
 
     private void HandleRotationLogic()
     {
-        //if (Input.GetMouseButtonDown(0)) IsDragging = true;
-        //if (Input.GetMouseButtonUp(0)) IsDragging = false;
 
         if (Input.GetMouseButtonDown(0))
         {
-            // 🆕 Nếu đang được phép đặt bi và chạm vào bi -> nhường cho CueStickController kéo bi
             draggingBall = controller.moveCueBallAllow && controller.IsPointerOnCueBall(Input.mousePosition);
             IsDragging = !draggingBall;
         }

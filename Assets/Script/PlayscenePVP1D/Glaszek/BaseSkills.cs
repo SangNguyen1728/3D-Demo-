@@ -11,7 +11,6 @@ public enum SkillTargetingType
     Target    // chọn mục tiêu (bi)
 }
 
-/// <summary>Dữ liệu người chơi đã chọn ở bước chọn vùng / chọn mục tiêu.</summary>
 public struct SkillTargetData
 {
     public Vector3 position;   // Area: tâm vùng. Target: vị trí bi được chọn
@@ -44,7 +43,6 @@ public abstract class BaseSkills : ScriptableObject
         Passive
     }
 
-    // ===== PHÂN LOẠI PHÉP =====
     [Header("Phân loại phép")]
     [Tooltip("Toggle = áp dụng ngay khi dùng. Target = người chơi chọn bi mục tiêu rồi Duyệt.")]
     public SkillTargetingType targetingType = SkillTargetingType.Toggle;
@@ -66,37 +64,25 @@ public abstract class BaseSkills : ScriptableObject
     [Tooltip("Thời gian (giây) từ lúc giành tới lúc dùng XONG cho riêng skill này (gồm cả chọn bi / thao tác thêm). 0 = dùng chung Ready Duration của SkillSelectionManager.")]
     public float useDurationOverride = 0f;
 
-    /// <summary>true nếu skill thuộc loại Target. Mọi giá trị khác (kể cả số 1 cũ của Area) coi là Toggle.</summary>
     public bool IsTargetSkill => targetingType == SkillTargetingType.Target;
 
     public abstract void Activate(GameObject player, GlaszekManager manager);
     public abstract void OnTurnEnd(GlaszekManager manager);
 
-    /// <summary>
-    /// Skill có dùng được ở thời điểm này không. Thanh giành sẽ làm tối skill trả về false.
-    /// Mặc định: Toggle luôn dùng được, Target cần có ít nhất 1 bi hợp lệ.
-    /// </summary>
     public virtual bool CanUse(GameObject player, GlaszekManager manager)
     {
         if (!IsTargetSkill) return true;
 
-        BallNo[] all = Object.FindObjectsByType<BallNo>(FindObjectsSortMode.None);
-        for (int i = 0; i < all.Length; i++)
+        foreach (BallNo b in BallRegistry.All)
         {
-            BallNo b = all[i];
             if (b == null || b.isCueBall || !b.gameObject.activeInHierarchy) continue;
             if (IsValidTarget(b, manager)) return true;
         }
         return false;
     }
 
-    /// <summary>
-    /// Bi này có được chọn làm mục tiêu không (chỉ cho Target).
-    /// LƯU Ý khi viết skill: xét theo manager.playerNumber (người dùng skill), KHÔNG theo pocket.currentPlayer.
-    /// </summary>
     public virtual bool IsValidTarget(BallNo ball, GlaszekManager manager) { return true; }
 
-    /// <summary>Dùng phép với bi đã chọn. Mặc định gọi Activate như cũ.</summary>
     public virtual void ActivateWithTarget(GameObject player, GlaszekManager manager, SkillTargetData data)
     {
         if (IsTargetSkill)
@@ -104,32 +90,22 @@ public abstract class BaseSkills : ScriptableObject
         Activate(player, manager);
     }
 
-    // ===== XEM TRƯỚC TRỰC TIẾP (chỉ được gọi khi livePreview = true) =====
 
-    /// <summary>Vào chế độ chọn: tạo bản xem trước tại bi ban đầu.</summary>
     public virtual void BeginPreview(GameObject player, GlaszekManager manager, SkillTargetData data) { }
 
-    /// <summary>Bi được chọn vừa đổi.</summary>
     public virtual void UpdatePreview(GlaszekManager manager, SkillTargetData data) { }
 
-    /// <summary>
-    /// Duyệt = chốt. Mặc định: dọn bản xem trước rồi chạy skill như bình thường.
-    /// Skill muốn GIỮ chính đối tượng đang xem trước làm kết quả thì ghi đè hàm này.
-    /// </summary>
     public virtual void CommitPreview(GameObject player, GlaszekManager manager, SkillTargetData data)
     {
         CancelPreview(manager);
         ActivateWithTarget(player, manager, data);
     }
 
-    /// <summary>Hủy / hết giờ / đổi lượt: thu hồi bản xem trước.</summary>
     public virtual void CancelPreview(GlaszekManager manager) { }
 
     public virtual bool HasSetupStep => false;
 
-    /// <summary>Bước thao tác còn đang chạy không? (false = đã xong hoặc đã bị hủy)</summary>
     public virtual bool IsSetupRunning(GlaszekManager manager) { return false; }
 
-    /// <summary>Hết giờ giữa chừng: hủy bước thao tác dở dang và thu hồi mọi thứ đã tạo.</summary>
     public virtual void CancelSetup(GlaszekManager manager) { }
 }

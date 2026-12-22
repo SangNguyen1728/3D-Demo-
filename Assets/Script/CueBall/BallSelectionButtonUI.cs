@@ -24,23 +24,10 @@ public class BallSelectionButtonUI : MonoBehaviour
 
     void Start()
     {
-        //button = GetComponent<Button>();
 
-        //if (config == null)
-        //{
-        //    Debug.LogError($"[BallSelectionButtonUI] Object '{gameObject.name}' CHƯA gán Config! Kiểm tra lại Inspector.");
-        //}
 
-        //button.onClick.AddListener(() =>
-        //{
-        //    BallInventoryManager.Instance.SelectBall(config);
-        //});
 
-        //BallInventoryManager.Instance.OnBallSelected += HandleSelectionChanged;
-        //BallInventoryManager.Instance.OnCooldownChanged += HandleCooldownChanged;
 
-        //HandleSelectionChanged(BallInventoryManager.Instance.CurrentConfig);
-        //HandleCooldownChanged();
 
         button = GetComponent<Button>();
 
@@ -102,7 +89,6 @@ public class BallSelectionButtonUI : MonoBehaviour
         if (button != null)
             button.interactable = !onCooldown;
 
-        // 🆕 Tắt hẳn (không chỉ để rỗng) khi hết cooldown
         if (cooldownText != null)
         {
             cooldownText.gameObject.SetActive(onCooldown);

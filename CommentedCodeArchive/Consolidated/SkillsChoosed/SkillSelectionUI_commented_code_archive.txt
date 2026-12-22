@@ -1,0 +1,1261 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/SkillsChoosed/SkillSelectionUI.cs
+Total blocks: 156
+Total commented lines: 313
+Generated: 2026-12-22T02:03:27.964Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/156
+Lines: 9-10 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+9:     //[System.Serializable]
+  10:     //public class SlotUI
+
+--------------------------------------------------------------------------------
+BLOCK 2/156
+Lines: 12-16 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+12:     //    public Button button;
+  13:     //    public Image icon;          // tùy chọn
+  14:     //    public TMP_Text nameText;   // tùy chọn
+  15:     //    public TMP_Text costText;   // tùy chọn
+  16:     //    [System.NonSerialized] public CanvasGroup group;
+
+--------------------------------------------------------------------------------
+BLOCK 3/156
+Lines: 19-20 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+19:     //[Header("Manager (để trống sẽ tự tìm)")]
+  20:     //public SkillSelectionManager manager;
+
+--------------------------------------------------------------------------------
+BLOCK 4/156
+Lines: 22-24 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+22:     //[Header("Thanh giành skill (panel DUY NHẤT)")]
+  23:     //public CanvasGroup rootGroup;
+  24:     //public TMP_Text countdownText;
+
+--------------------------------------------------------------------------------
+BLOCK 5/156
+Lines: 26-28 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+26:     //[Header("Slots: đúng thứ tự Skill1, Skill2, Skill3")]
+  27:     //public SlotUI[] player1Slots = new SlotUI[3];
+  28:     //public SlotUI[] player2Slots = new SlotUI[3];
+
+--------------------------------------------------------------------------------
+BLOCK 6/156
+Lines: 30-34 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+30:     //[Header("Chip READY (hiện sau khi người trong lượt giành được skill)")]
+  31:     //public GameObject readyChip;
+  32:     //public Button readyButton;
+  33:     //public TMP_Text readyLabel;
+  34:     //public Image readyIcon;
+
+--------------------------------------------------------------------------------
+BLOCK 7/156
+Lines: 36-38 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+36:     //[Header("Thông báo")]
+  37:     //public TMP_Text messageText;
+  38:     //public float messageDuration = 1.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 8/156
+Lines: 40-42 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+40:     //[Header("Look")]
+  41:     //public float litAlpha = 1f;
+  42:     //public float dimAlpha = 0.3f;
+
+--------------------------------------------------------------------------------
+BLOCK 9/156
+Lines: 44-44 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+44:     //private SkillSelectionManager.State lastState = SkillSelectionManager.State.Idle;
+
+--------------------------------------------------------------------------------
+BLOCK 10/156
+Lines: 46-46 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+46:     //private void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 11/156
+Lines: 48-49 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+48:     //    if (manager == null) manager = FindFirstObjectByType<SkillSelectionManager>();
+  49:     //    if (manager == null) Debug.LogError("[SkillUI] Không tìm thấy SkillSelectionManager!");
+
+--------------------------------------------------------------------------------
+BLOCK 12/156
+Lines: 51-52 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+51:     //    InitSlots(player1Slots, 1);
+  52:     //    InitSlots(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 13/156
+Lines: 54-55 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+54:     //    if (readyButton != null)
+  55:     //        readyButton.onClick.AddListener(() =>
+
+--------------------------------------------------------------------------------
+BLOCK 14/156
+Lines: 57-58 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+57:     //            if (manager != null) manager.RequestUse(manager.ReadyPlayer);
+  58:     //        });
+
+--------------------------------------------------------------------------------
+BLOCK 15/156
+Lines: 60-62 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+60:     //    if (readyChip != null) readyChip.SetActive(false);
+  61:     //    SetPanelVisible(false);
+  62:     //    if (messageText != null) messageText.text = "";
+
+--------------------------------------------------------------------------------
+BLOCK 16/156
+Lines: 65-65 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+65:     //private void InitSlots(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 17/156
+Lines: 67-67 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+67:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 18/156
+Lines: 69-70 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+69:     //        SlotUI slot = slots[i];
+  70:     //        if (slot == null || slot.button == null)
+
+--------------------------------------------------------------------------------
+BLOCK 19/156
+Lines: 72-73 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+72:     //            Debug.LogWarning($"[SkillUI] P{player} slot{i + 1} chưa gán Button!");
+  73:     //            continue;
+
+--------------------------------------------------------------------------------
+BLOCK 20/156
+Lines: 76-77 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+76:     //        slot.group = slot.button.GetComponent<CanvasGroup>();
+  77:     //        if (slot.group == null) slot.group = slot.button.gameObject.AddComponent<CanvasGroup>();
+
+--------------------------------------------------------------------------------
+BLOCK 21/156
+Lines: 79-81 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+79:     //        int p = player;
+  80:     //        int s = i + 1;
+  81:     //        slot.button.onClick.AddListener(() =>
+
+--------------------------------------------------------------------------------
+BLOCK 22/156
+Lines: 83-84 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+83:     //            if (manager != null) manager.RequestSkill(p, s);
+  84:     //        });
+
+--------------------------------------------------------------------------------
+BLOCK 23/156
+Lines: 88-88 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+88:     //private void LateUpdate()
+
+--------------------------------------------------------------------------------
+BLOCK 24/156
+Lines: 90-90 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+90:     //    if (manager == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 25/156
+Lines: 92-93 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+92:     //    SkillSelectionManager.State st = manager.CurrentState;
+  93:     //    bool selecting = st == SkillSelectionManager.State.Selecting;
+
+--------------------------------------------------------------------------------
+BLOCK 26/156
+Lines: 95-95 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+95:     //    SetPanelVisible(selecting);
+
+--------------------------------------------------------------------------------
+BLOCK 27/156
+Lines: 97-97 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+97:     //    if (st != lastState)
+
+--------------------------------------------------------------------------------
+BLOCK 28/156
+Lines: 99-99 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+99:     //        if (st == SkillSelectionManager.State.Selecting) RefreshSkillInfo();
+
+--------------------------------------------------------------------------------
+BLOCK 29/156
+Lines: 101-102 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+101:     //        if (readyChip != null) readyChip.SetActive(st == SkillSelectionManager.State.Ready);
+ 102:     //        if (st == SkillSelectionManager.State.Ready) RefreshReadyChip();
+
+--------------------------------------------------------------------------------
+BLOCK 30/156
+Lines: 104-104 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+104:     //        lastState = st;
+
+--------------------------------------------------------------------------------
+BLOCK 31/156
+Lines: 107-107 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+107:     //    if (selecting)
+
+--------------------------------------------------------------------------------
+BLOCK 32/156
+Lines: 109-110 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+109:     //        RefreshSlots(player1Slots, 1);
+ 110:     //        RefreshSlots(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 33/156
+Lines: 112-113 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+112:     //        if (countdownText != null)
+ 113:     //            countdownText.text = $"P{manager.TurnPlayer}\n{Mathf.CeilToInt(manager.TimeLeft)}";
+
+--------------------------------------------------------------------------------
+BLOCK 34/156
+Lines: 116-116 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+116:     //    if (messageText != null)
+
+--------------------------------------------------------------------------------
+BLOCK 35/156
+Lines: 118-119 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+118:     //        bool show = Time.unscaledTime - manager.LastMessageTime < messageDuration;
+ 119:     //        messageText.text = show ? manager.LastMessage : "";
+
+--------------------------------------------------------------------------------
+BLOCK 36/156
+Lines: 123-123 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+123:     //private void SetPanelVisible(bool visible)
+
+--------------------------------------------------------------------------------
+BLOCK 37/156
+Lines: 125-128 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+125:     //    if (rootGroup == null) return;
+ 126:     //    rootGroup.alpha = visible ? 1f : 0f;
+ 127:     //    rootGroup.blocksRaycasts = visible;
+ 128:     //    rootGroup.interactable = visible;
+
+--------------------------------------------------------------------------------
+BLOCK 38/156
+Lines: 131-131 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+131:     //private void RefreshReadyChip()
+
+--------------------------------------------------------------------------------
+BLOCK 39/156
+Lines: 133-133 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+133:     //    BaseSkills skill = manager.GetSkill(manager.ReadyPlayer, manager.ReadySlot);
+
+--------------------------------------------------------------------------------
+BLOCK 40/156
+Lines: 135-136 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+135:     //    if (readyLabel != null)
+ 136:     //        readyLabel.text = skill != null ? $"P{manager.ReadyPlayer}  {skill.skillName}\nTAP TO USE" : "";
+
+--------------------------------------------------------------------------------
+BLOCK 41/156
+Lines: 138-138 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+138:     //    if (readyIcon != null)
+
+--------------------------------------------------------------------------------
+BLOCK 42/156
+Lines: 140-142 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+140:     //        Sprite sp = skill != null ? (skill.icon != null ? skill.icon : skill.skillIcon) : null;
+ 141:     //        readyIcon.sprite = sp;
+ 142:     //        readyIcon.enabled = sp != null;
+
+--------------------------------------------------------------------------------
+BLOCK 43/156
+Lines: 146-146 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+146:     //private void RefreshSkillInfo()
+
+--------------------------------------------------------------------------------
+BLOCK 44/156
+Lines: 148-149 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+148:     //    FillInfo(player1Slots, 1);
+ 149:     //    FillInfo(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 45/156
+Lines: 152-152 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+152:     //private void FillInfo(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 46/156
+Lines: 154-154 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+154:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 47/156
+Lines: 156-157 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+156:     //        SlotUI slot = slots[i];
+ 157:     //        if (slot == null || slot.button == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 48/156
+Lines: 159-161 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+159:     //        BaseSkills skill = manager.GetSkill(player, i + 1);
+ 160:     //        slot.button.gameObject.SetActive(skill != null);
+ 161:     //        if (skill == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 49/156
+Lines: 163-165 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+163:     //        if (slot.nameText != null) slot.nameText.text = skill.skillName;
+ 164:     //        if (slot.costText != null) slot.costText.text = skill.staminaCost.ToString();
+ 165:     //        if (slot.icon != null)
+
+--------------------------------------------------------------------------------
+BLOCK 50/156
+Lines: 167-169 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+167:     //            Sprite sp = skill.icon != null ? skill.icon : skill.skillIcon;
+ 168:     //            slot.icon.sprite = sp;
+ 169:     //            slot.icon.enabled = sp != null;
+
+--------------------------------------------------------------------------------
+BLOCK 51/156
+Lines: 174-174 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+174:     //private void RefreshSlots(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 52/156
+Lines: 176-176 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+176:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 53/156
+Lines: 178-179 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+178:     //        SlotUI slot = slots[i];
+ 179:     //        if (slot == null || slot.button == null || !slot.button.gameObject.activeSelf) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 54/156
+Lines: 181-183 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+181:     //        bool lit = manager.IsSlotLit(player, i + 1);
+ 182:     //        slot.button.interactable = lit;
+ 183:     //        if (slot.group != null) slot.group.alpha = lit ? litAlpha : dimAlpha;
+
+--------------------------------------------------------------------------------
+BLOCK 55/156
+Lines: 187-187 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+187:     //public enum LockedDisplayMode { Off, Flash, UntilShot }
+
+--------------------------------------------------------------------------------
+BLOCK 56/156
+Lines: 189-190 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+189:     //[System.Serializable]
+ 190:     //public class SlotUI
+
+--------------------------------------------------------------------------------
+BLOCK 57/156
+Lines: 192-199 (8 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+192:     //    public Button button;
+ 193:     //    public Image icon;          // tùy chọn
+ 194:     //    public TMP_Text nameText;   // tùy chọn
+ 195:     //    public TMP_Text costText;   // tùy chọn
+ 196:     //    [Tooltip("Tùy chọn: lớp phủ tối + icon khóa, bật khi skill bị khóa")]
+ 197:     //    public GameObject lockOverlay;
+ 198:     //    [Tooltip("Tùy chọn: viền/hiệu ứng đỏ, chỉ bật cho skill đã giành nhưng hết hạn")]
+ 199:     //    public GameObject expiredHighlight;
+
+--------------------------------------------------------------------------------
+BLOCK 58/156
+Lines: 201-203 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+201:     //    [System.NonSerialized] public CanvasGroup group;
+ 202:     //    [System.NonSerialized] public Graphic graphic;
+ 203:     //    [System.NonSerialized] public Color baseColor = Color.white;
+
+--------------------------------------------------------------------------------
+BLOCK 59/156
+Lines: 206-207 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+206:     //[Header("Manager (để trống sẽ tự tìm)")]
+ 207:     //public SkillSelectionManager manager;
+
+--------------------------------------------------------------------------------
+BLOCK 60/156
+Lines: 209-211 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+209:     //[Header("Thanh giành skill (panel DUY NHẤT)")]
+ 210:     //public CanvasGroup rootGroup;
+ 211:     //public TMP_Text countdownText;
+
+--------------------------------------------------------------------------------
+BLOCK 61/156
+Lines: 213-215 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+213:     //[Header("Slots: đúng thứ tự Skill1, Skill2, Skill3")]
+ 214:     //public SlotUI[] player1Slots = new SlotUI[3];
+ 215:     //public SlotUI[] player2Slots = new SlotUI[3];
+
+--------------------------------------------------------------------------------
+BLOCK 62/156
+Lines: 217-221 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+217:     //[Header("Chip READY (hiện sau khi người trong lượt giành được skill)")]
+ 218:     //public GameObject readyChip;
+ 219:     //public Button readyButton;
+ 220:     //public TMP_Text readyLabel;
+ 221:     //public Image readyIcon;
+
+--------------------------------------------------------------------------------
+BLOCK 63/156
+Lines: 223-225 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+223:     //[Header("Thông báo")]
+ 224:     //public TMP_Text messageText;
+ 225:     //public float messageDuration = 1.5f;
+
+--------------------------------------------------------------------------------
+BLOCK 64/156
+Lines: 227-229 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+227:     //[Header("Look: bình thường")]
+ 228:     //public float litAlpha = 1f;
+ 229:     //public float dimAlpha = 0.3f;
+
+--------------------------------------------------------------------------------
+BLOCK 65/156
+Lines: 231-238 (8 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+231:     //[Header("Look: skill bị khóa (cooldown)")]
+ 232:     //[Tooltip("Off = không hiện. Flash = hiện vài giây rồi ẩn. UntilShot = giữ tới khi bắt đầu cú đánh hoặc cửa sổ kế tiếp mở.")]
+ 233:     //public LockedDisplayMode lockedDisplay = LockedDisplayMode.Flash;
+ 234:     //public float lockedFlashSeconds = 2.5f;
+ 235:     //public float lockedAlpha = 0.45f;
+ 236:     //public Color lockedTint = new Color(0.45f, 0.45f, 0.45f, 1f);
+ 237:     //public Color expiredTint = new Color(0.9f, 0.25f, 0.25f, 1f);
+ 238:     //public float pulseSpeed = 6f;
+
+--------------------------------------------------------------------------------
+BLOCK 66/156
+Lines: 240-240 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+240:     //private SkillSelectionManager.State lastState = SkillSelectionManager.State.Idle;
+
+--------------------------------------------------------------------------------
+BLOCK 67/156
+Lines: 242-242 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+242:     //private void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 68/156
+Lines: 244-245 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+244:     //    if (manager == null) manager = FindFirstObjectByType<SkillSelectionManager>();
+ 245:     //    if (manager == null) Debug.LogError("[SkillUI] Không tìm thấy SkillSelectionManager!");
+
+--------------------------------------------------------------------------------
+BLOCK 69/156
+Lines: 247-248 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+247:     //    InitSlots(player1Slots, 1);
+ 248:     //    InitSlots(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 70/156
+Lines: 250-251 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+250:     //    if (readyButton != null)
+ 251:     //        readyButton.onClick.AddListener(() =>
+
+--------------------------------------------------------------------------------
+BLOCK 71/156
+Lines: 253-254 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+253:     //            if (manager != null) manager.RequestUse(manager.ReadyPlayer);
+ 254:     //        });
+
+--------------------------------------------------------------------------------
+BLOCK 72/156
+Lines: 256-258 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+256:     //    if (readyChip != null) readyChip.SetActive(false);
+ 257:     //    SetPanelVisible(false, false);
+ 258:     //    if (messageText != null) messageText.text = "";
+
+--------------------------------------------------------------------------------
+BLOCK 73/156
+Lines: 261-261 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+261:     //private void InitSlots(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 74/156
+Lines: 263-263 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+263:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 75/156
+Lines: 265-266 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+265:     //        SlotUI slot = slots[i];
+ 266:     //        if (slot == null || slot.button == null)
+
+--------------------------------------------------------------------------------
+BLOCK 76/156
+Lines: 268-269 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+268:     //            Debug.LogWarning($"[SkillUI] P{player} slot{i + 1} chưa gán Button!");
+ 269:     //            continue;
+
+--------------------------------------------------------------------------------
+BLOCK 77/156
+Lines: 272-273 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+272:     //        slot.group = slot.button.GetComponent<CanvasGroup>();
+ 273:     //        if (slot.group == null) slot.group = slot.button.gameObject.AddComponent<CanvasGroup>();
+
+--------------------------------------------------------------------------------
+BLOCK 78/156
+Lines: 275-276 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+275:     //        slot.graphic = slot.button.targetGraphic;
+ 276:     //        if (slot.graphic != null) slot.baseColor = slot.graphic.color;
+
+--------------------------------------------------------------------------------
+BLOCK 79/156
+Lines: 278-279 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+278:     //        if (slot.lockOverlay != null) slot.lockOverlay.SetActive(false);
+ 279:     //        if (slot.expiredHighlight != null) slot.expiredHighlight.SetActive(false);
+
+--------------------------------------------------------------------------------
+BLOCK 80/156
+Lines: 281-283 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+281:     //        int p = player;
+ 282:     //        int s = i + 1;
+ 283:     //        slot.button.onClick.AddListener(() =>
+
+--------------------------------------------------------------------------------
+BLOCK 81/156
+Lines: 285-286 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+285:     //            if (manager != null) manager.RequestSkill(p, s);
+ 286:     //        });
+
+--------------------------------------------------------------------------------
+BLOCK 82/156
+Lines: 290-290 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+290:     //private void LateUpdate()
+
+--------------------------------------------------------------------------------
+BLOCK 83/156
+Lines: 292-292 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+292:     //    if (manager == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 84/156
+Lines: 294-296 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+294:     //    SkillSelectionManager.State st = manager.CurrentState;
+ 295:     //    bool selecting = st == SkillSelectionManager.State.Selecting;
+ 296:     //    bool showLocked = !selecting && st != SkillSelectionManager.State.Ready && ShouldShowLocked();
+
+--------------------------------------------------------------------------------
+BLOCK 85/156
+Lines: 298-299 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+298:     //    // Thanh chỉ nhận chạm khi đang Selecting. Ở trạng thái khóa thì chỉ để xem (không chặn input)
+ 299:     //    SetPanelVisible(selecting || showLocked, selecting);
+
+--------------------------------------------------------------------------------
+BLOCK 86/156
+Lines: 301-301 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+301:     //    if (st != lastState)
+
+--------------------------------------------------------------------------------
+BLOCK 87/156
+Lines: 303-303 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+303:     //        if (selecting) RefreshSkillInfo();
+
+--------------------------------------------------------------------------------
+BLOCK 88/156
+Lines: 305-306 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+305:     //        if (readyChip != null) readyChip.SetActive(st == SkillSelectionManager.State.Ready);
+ 306:     //        if (st == SkillSelectionManager.State.Ready) RefreshReadyChip();
+
+--------------------------------------------------------------------------------
+BLOCK 89/156
+Lines: 308-308 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+308:     //        lastState = st;
+
+--------------------------------------------------------------------------------
+BLOCK 90/156
+Lines: 311-311 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+311:     //    if (selecting)
+
+--------------------------------------------------------------------------------
+BLOCK 91/156
+Lines: 313-314 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+313:     //        RefreshSlots(player1Slots, 1);
+ 314:     //        RefreshSlots(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 92/156
+Lines: 316-317 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+316:     //        if (countdownText != null)
+ 317:     //            countdownText.text = $"P{manager.TurnPlayer}\n{Mathf.CeilToInt(manager.TimeLeft)}";
+
+--------------------------------------------------------------------------------
+BLOCK 93/156
+Lines: 319-319 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+319:     //    else if (showLocked)
+
+--------------------------------------------------------------------------------
+BLOCK 94/156
+Lines: 321-322 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+321:     //        RefreshSlotsLocked(player1Slots, 1);
+ 322:     //        RefreshSlotsLocked(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 95/156
+Lines: 324-324 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+324:     //        if (countdownText != null) countdownText.text = "LOCKED";
+
+--------------------------------------------------------------------------------
+BLOCK 96/156
+Lines: 327-327 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+327:     //    if (messageText != null)
+
+--------------------------------------------------------------------------------
+BLOCK 97/156
+Lines: 329-330 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+329:     //        bool show = Time.unscaledTime - manager.LastMessageTime < messageDuration;
+ 330:     //        messageText.text = show ? manager.LastMessage : "";
+
+--------------------------------------------------------------------------------
+BLOCK 98/156
+Lines: 334-334 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+334:     //private bool ShouldShowLocked()
+
+--------------------------------------------------------------------------------
+BLOCK 99/156
+Lines: 336-338 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+336:     //    if (lockedDisplay == LockedDisplayMode.Off || !manager.LockFeedbackActive) return false;
+ 337:     //    if (lockedDisplay == LockedDisplayMode.UntilShot) return true;
+ 338:     //    return Time.unscaledTime - manager.LockFeedbackTime < lockedFlashSeconds;
+
+--------------------------------------------------------------------------------
+BLOCK 100/156
+Lines: 341-341 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+341:     //private void SetPanelVisible(bool visible, bool interactive)
+
+--------------------------------------------------------------------------------
+BLOCK 101/156
+Lines: 343-346 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+343:     //    if (rootGroup == null) return;
+ 344:     //    rootGroup.alpha = visible ? 1f : 0f;
+ 345:     //    rootGroup.blocksRaycasts = visible && interactive;
+ 346:     //    rootGroup.interactable = visible && interactive;
+
+--------------------------------------------------------------------------------
+BLOCK 102/156
+Lines: 349-349 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+349:     //private void RefreshReadyChip()
+
+--------------------------------------------------------------------------------
+BLOCK 103/156
+Lines: 351-351 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+351:     //    BaseSkills skill = manager.GetSkill(manager.ReadyPlayer, manager.ReadySlot);
+
+--------------------------------------------------------------------------------
+BLOCK 104/156
+Lines: 353-354 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+353:     //    if (readyLabel != null)
+ 354:     //        readyLabel.text = skill != null ? $"P{manager.ReadyPlayer}  {skill.skillName}\nTAP TO USE" : "";
+
+--------------------------------------------------------------------------------
+BLOCK 105/156
+Lines: 356-356 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+356:     //    if (readyIcon != null)
+
+--------------------------------------------------------------------------------
+BLOCK 106/156
+Lines: 358-360 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+358:     //        Sprite sp = skill != null ? (skill.icon != null ? skill.icon : skill.skillIcon) : null;
+ 359:     //        readyIcon.sprite = sp;
+ 360:     //        readyIcon.enabled = sp != null;
+
+--------------------------------------------------------------------------------
+BLOCK 107/156
+Lines: 364-364 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+364:     //private void RefreshSkillInfo()
+
+--------------------------------------------------------------------------------
+BLOCK 108/156
+Lines: 366-367 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+366:     //    FillInfo(player1Slots, 1);
+ 367:     //    FillInfo(player2Slots, 2);
+
+--------------------------------------------------------------------------------
+BLOCK 109/156
+Lines: 370-370 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+370:     //private void FillInfo(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 110/156
+Lines: 372-372 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+372:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 111/156
+Lines: 374-375 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+374:     //        SlotUI slot = slots[i];
+ 375:     //        if (slot == null || slot.button == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 112/156
+Lines: 377-379 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+377:     //        BaseSkills skill = manager.GetSkill(player, i + 1);
+ 378:     //        slot.button.gameObject.SetActive(skill != null);
+ 379:     //        if (skill == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 113/156
+Lines: 381-383 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+381:     //        if (slot.nameText != null) slot.nameText.text = skill.skillName;
+ 382:     //        if (slot.costText != null) slot.costText.text = skill.staminaCost.ToString();
+ 383:     //        if (slot.icon != null)
+
+--------------------------------------------------------------------------------
+BLOCK 114/156
+Lines: 385-387 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+385:     //            Sprite sp = skill.icon != null ? skill.icon : skill.skillIcon;
+ 386:     //            slot.icon.sprite = sp;
+ 387:     //            slot.icon.enabled = sp != null;
+
+--------------------------------------------------------------------------------
+BLOCK 115/156
+Lines: 392-393 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+392:     //// ===== Selecting: sáng / tối theo stamina =====
+ 393:     //private void RefreshSlots(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 116/156
+Lines: 395-395 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+395:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 117/156
+Lines: 397-398 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+397:     //        SlotUI slot = slots[i];
+ 398:     //        if (slot == null || slot.button == null || !slot.button.gameObject.activeSelf) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 118/156
+Lines: 400-402 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+400:     //        bool lit = manager.IsSlotLit(player, i + 1);
+ 401:     //        slot.button.interactable = lit;
+ 402:     //        if (slot.group != null) slot.group.alpha = lit ? litAlpha : dimAlpha;
+
+--------------------------------------------------------------------------------
+BLOCK 119/156
+Lines: 404-407 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+404:     //        // Xóa mọi dấu vết của trạng thái khóa
+ 405:     //        if (slot.graphic != null) slot.graphic.color = slot.baseColor;
+ 406:     //        if (slot.lockOverlay != null) slot.lockOverlay.SetActive(false);
+ 407:     //        if (slot.expiredHighlight != null) slot.expiredHighlight.SetActive(false);
+
+--------------------------------------------------------------------------------
+BLOCK 120/156
+Lines: 411-412 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+411:     //// ===== Locked: cooldown highlight =====
+ 412:     //private void RefreshSlotsLocked(SlotUI[] slots, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 121/156
+Lines: 414-414 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+414:     //    for (int i = 0; i < slots.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 122/156
+Lines: 416-417 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+416:     //        SlotUI slot = slots[i];
+ 417:     //        if (slot == null || slot.button == null || !slot.button.gameObject.activeSelf) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 123/156
+Lines: 419-420 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+419:     //        bool expired = manager.LockedPlayer == player && manager.LockedSlot == i + 1;
+ 420:     //        slot.button.interactable = false;
+
+--------------------------------------------------------------------------------
+BLOCK 124/156
+Lines: 422-422 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+422:     //        if (expired)
+
+--------------------------------------------------------------------------------
+BLOCK 125/156
+Lines: 424-428 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+424:     //            float pulse = 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * pulseSpeed);
+ 425:     //            if (slot.group != null) slot.group.alpha = pulse;
+ 426:     //            if (slot.graphic != null) slot.graphic.color = expiredTint;
+ 427:     //            if (slot.costText != null)
+ 428:     //                slot.costText.text = manager.LockedPenalty > 0f ? $"LOCKED -{manager.LockedPenalty:0.#}" : "LOCKED";
+
+--------------------------------------------------------------------------------
+BLOCK 126/156
+Lines: 430-430 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+430:     //        else
+
+--------------------------------------------------------------------------------
+BLOCK 127/156
+Lines: 432-433 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+432:     //            if (slot.group != null) slot.group.alpha = lockedAlpha;
+ 433:     //            if (slot.graphic != null) slot.graphic.color = lockedTint;
+
+--------------------------------------------------------------------------------
+BLOCK 128/156
+Lines: 436-437 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+436:     //        if (slot.lockOverlay != null) slot.lockOverlay.SetActive(true);
+ 437:     //        if (slot.expiredHighlight != null) slot.expiredHighlight.SetActive(expired);
+
+--------------------------------------------------------------------------------
+BLOCK 129/156
+Lines: 545-545 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+545:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 130/156
+Lines: 607-608 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+607:             // An toàn: tắt mọi lệnh On Click đặt sẵn trong Inspector (vd SkillController.UI_ActivateSkillN)
+ 608:             // để skill CHỈ chạy qua manager (đúng gate, đúng stamina, đúng phạt).
+
+--------------------------------------------------------------------------------
+BLOCK 131/156
+Lines: 615-615 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+615:             // Chỉ nút của người đang giữ skill mới hiện, nên luôn gửi USE cho người đang READY
+
+--------------------------------------------------------------------------------
+BLOCK 132/156
+Lines: 625-625 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+625:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 133/156
+Lines: 632-633 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+632:         //bool showLocked = !selecting && st != SkillSelectionManager.State.Ready && ShouldShowLocked();
+ 633:         //bool showLocked = !selecting && st != SkillSelectionManager.State.Ready && st != SkillSelectionManager.State.Targeting && ShouldShowLocked();
+
+--------------------------------------------------------------------------------
+BLOCK 134/156
+Lines: 641-641 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+641:         // Thanh chỉ nhận chạm khi đang Selecting. Ở trạng thái khóa thì chỉ để xem (không chặn input)
+
+--------------------------------------------------------------------------------
+BLOCK 135/156
+Lines: 694-696 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+694:     // ================================================================
+ 695:     // NÚT SKILL HUD: ẩn mặc định, chỉ hiện nút của skill vừa giành (state READY)
+ 696:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 136/156
+Lines: 706-706 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+706:     // forPlayer: 0 = bộ nút dùng chung (hiện cho bất kỳ ai đang READY), 1/2 = chỉ cho người đó
+
+--------------------------------------------------------------------------------
+BLOCK 137/156
+Lines: 723-723 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+723:             // Tên + icon theo skill THẬT của người đang giữ (bộ nút dùng chung nên phải đổi theo người)
+
+--------------------------------------------------------------------------------
+BLOCK 138/156
+Lines: 727-728 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+727:                 //if (ub.label != null && ub.label.text != skill.skillName)
+ 728:                 //    ub.label.text = skill.skillName;
+
+--------------------------------------------------------------------------------
+BLOCK 139/156
+Lines: 749-750 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+749:                 //float total = manager.readyDuration;
+ 750:                 //ub.cooldownFill.fillAmount = total > 0f ? Mathf.Clamp01(manager.ReadyTimeLeft / total) : 1f;
+
+--------------------------------------------------------------------------------
+BLOCK 140/156
+Lines: 760-763 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+760:         //if (ub.group == null) return;
+ 761:         //ub.group.alpha = visible ? 1f : 0f;
+ 762:         //ub.group.blocksRaycasts = visible;
+ 763:         //ub.group.interactable = visible;
+
+--------------------------------------------------------------------------------
+BLOCK 141/156
+Lines: 765-765 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+765:         //if (ub.group == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 142/156
+Lines: 767-767 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+767:         //if (ub.shown != visible)
+
+--------------------------------------------------------------------------------
+BLOCK 143/156
+Lines: 769-770 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+769:         //    ub.shown = visible;
+ 770:         //    Debug.Log($"[SkillUI] Nút HUD '{ub.button.name}' {(visible ? "HIỆN" : "ẨN")} | skillState={(manager != null ? manager.CurrentState.ToString() : "?")}");
+
+--------------------------------------------------------------------------------
+BLOCK 144/156
+Lines: 773-775 (3 lines)
+Category: GROUP
+--------------------------------------------------------------------------------
+773:         //ub.group.alpha = visible ? 1f : 0f;
+ 774:         //ub.group.blocksRaycasts = visible;
+ 775:         //ub.group.interactable = visible;
+
+--------------------------------------------------------------------------------
+BLOCK 145/156
+Lines: 817-819 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+817:     // ================================================================
+ 818:     // THANH GIÀNH SKILL
+ 819:     // ================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 146/156
+Lines: 848-848 (1 lines)
+Category: STAMINA
+--------------------------------------------------------------------------------
+848:     // ===== Selecting: sáng / tối theo stamina =====
+
+--------------------------------------------------------------------------------
+BLOCK 147/156
+Lines: 866-866 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+866:     // ===== Locked: cooldown highlight (chỉ khi lockedDisplay != Off) =====
+
+--------------------------------------------------------------------------------
+BLOCK 148/156
+Lines: 898-898 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+898:         //if (shotControls == null) { shotControlGroups = new CanvasGroup[0]; return; }
+
+--------------------------------------------------------------------------------
+BLOCK 149/156
+Lines: 900-901 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+900:         //shotControlGroups = new CanvasGroup[shotControls.Length];
+ 901:         //for (int i = 0; i < shotControls.Length; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 150/156
+Lines: 903-904 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+903:         //    GameObject go = shotControls[i];
+ 904:         //    if (go == null)
+
+--------------------------------------------------------------------------------
+BLOCK 151/156
+Lines: 906-907 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+906:         //        Debug.LogWarning($"[SkillUI] shotControls[{i}] đang trống");
+ 907:         //        continue;
+
+--------------------------------------------------------------------------------
+BLOCK 152/156
+Lines: 910-912 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+910:         //    CanvasGroup cg = go.GetComponent<CanvasGroup>();
+ 911:         //    if (cg == null) cg = go.AddComponent<CanvasGroup>();
+ 912:         //    shotControlGroups[i] = cg;
+
+--------------------------------------------------------------------------------
+BLOCK 153/156
+Lines: 964-966 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+964:         // Giai đoạn skill: từ cửa sổ giành tới lúc skill kết thúc (dùng xong / không dùng / hết giờ)
+ 965:         //bool skillPhase = manager != null && manager.IsSkillPhaseActive;
+ 966:         //bool skillPhase = manager != null && manager.HideStickAndJoystick;
+
+--------------------------------------------------------------------------------
+BLOCK 154/156
+Lines: 988-988 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+988:             // Joystick (hideInReady): ẩn trong CẢ giai đoạn skill, không chỉ lúc READY
+
+--------------------------------------------------------------------------------
+BLOCK 155/156
+Lines: 996-996 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+996:             // Ngừng nhận chạm ngay khi bắt đầu ẩn, không đợi mờ hẳn
+
+--------------------------------------------------------------------------------
+BLOCK 156/156
+Lines: 1007-1007 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+1007:         //bool show = skill != null;
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/SkillsChoosed/SkillSelectionUI.cs
+================================================================================

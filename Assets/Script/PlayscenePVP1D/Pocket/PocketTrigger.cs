@@ -47,33 +47,9 @@ public class PocketTrigger : MonoBehaviour
     }
 
     //void Start()
-    //{
-    //    // Tìm Skill Manager
-    //    GameObject managerObject = GameObject.FindWithTag("SkillTest");
-    //    if (managerObject != null)
-    //    {
-    //        skillManager = managerObject.GetComponent<SkillSlowMotion>();
-    //    }
 
-    //    if (skillManager == null)
-    //    {
-    //        Debug.LogError("Pocket: KHÔNG tìm thấy SkillSlowMotion script trên đối tượng có tag 'GameController'!");
-    //    }
-    //}
 
     //void OnTriggerEnter(Collider other)
-    //{
-    //    // Giả định viên bi có tag là "Ball"
     //    if (other.CompareTag("Ball"))
-    //    {
-    //        if (skillManager != null)
-    //        {
-    //            // Gọi hàm để đếm bi
-    //            //skillManager.BallSunk();
-    //        }
 
-    //        // Hủy viên bi sau khi lọt lỗ
-    //        Destroy(other.gameObject);
-    //    }
-    //}
 }

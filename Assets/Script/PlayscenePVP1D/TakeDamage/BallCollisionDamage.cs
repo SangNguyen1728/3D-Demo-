@@ -18,13 +18,10 @@ public class BallCollisionDamage : MonoBehaviour
 
     void Start()
     {
-        //health = GetComponent<BallHealth>();
-        //ballNo = GetComponent<BallNo>();
 
-        //pocketManager = FindFirstObjectByType<PocketTowPs>();
         health = GetComponent<BallHealth>();
         ballNo = GetComponent<BallNo>();
-        pocketManager = FindFirstObjectByType<PocketTowPs>();
+        pocketManager = GameServices.PocketTowPs;
 
         // 🔥 Cảnh báo nếu thiếu component
         if (ballNo == null)
@@ -52,9 +49,6 @@ public class BallCollisionDamage : MonoBehaviour
 
         BallNo otherBall = collision.gameObject.GetComponent<BallNo>();
 
-        // ========================
-        // 🎱 VA CHẠM BI - BI
-        // ========================
         if (otherBall != null)
         {
             // ⚪ BI TRẮNG ĐẬP
@@ -73,9 +67,7 @@ public class BallCollisionDamage : MonoBehaviour
             }
         }
 
-        // ========================
         // 🟫 VA CHẠM BĂNG
-        // ========================
         if (collision.gameObject.CompareTag("Table"))
         {
             if (!ballNo.isCueBall)
@@ -90,9 +82,7 @@ public class BallCollisionDamage : MonoBehaviour
 
     private bool IsAllOtherBallsCleared()
     {
-        BallNo[] allBalls = FindObjectsOfType<BallNo>();
-
-        foreach (BallNo b in allBalls)
+        foreach (BallNo b in BallRegistry.All)
         {
             // bỏ qua bi trắng và bi 9
             if (b.isCueBall || b.ballNumber == 9) continue;

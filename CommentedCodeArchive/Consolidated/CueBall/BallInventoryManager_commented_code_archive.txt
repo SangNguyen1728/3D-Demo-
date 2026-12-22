@@ -1,0 +1,1808 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/CueBall/BallInventoryManager.cs
+Total blocks: 228
+Total commented lines: 428
+Generated: 2026-12-22T02:03:27.954Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/228
+Lines: 9-9 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+9:     //public static BallInventoryManager Instance { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 2/228
+Lines: 11-13 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+11:     //[Header("Refs")]
+  12:     //public CueBallController cueBallController;
+  13:     //public CueStickController cueStickController;
+
+--------------------------------------------------------------------------------
+BLOCK 3/228
+Lines: 15-16 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+15:     //[Header("Configs")]
+  16:     //public BallScaleConfig normalConfig;
+
+--------------------------------------------------------------------------------
+BLOCK 4/228
+Lines: 18-20 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+18:     //[Header("Cooldown")]
+  19:     //[Tooltip("Số cú đánh CỦA CHÍNH NGƯỜI DÙNG mà 1 bi đặc biệt bị khoá sau khi được dùng (mỗi người chơi đếm riêng)")]
+  20:     //public int cooldownTurns = 2;
+
+--------------------------------------------------------------------------------
+BLOCK 5/228
+Lines: 22-24 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+22:     //[Header("Khoá chọn bi ở những cú đầu")]
+  23:     //[Tooltip("Số cú đánh đầu trận KHÔNG cho chọn bi đặc biệt (1 = chỉ cú phá bi). Đếm chung cả trận")]
+  24:     //public int lockedFirstShots = 1;
+
+--------------------------------------------------------------------------------
+BLOCK 6/228
+Lines: 26-30 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+26:     //[Header("Dynamic Panel — tự tạo nút theo loadout từ HomeScene")]
+  27:     //[Tooltip("Kéo BallSelectionPanel vào đây")]
+  28:     //public Transform buttonsContainer;
+  29:     //[Tooltip("Kéo prefab BallSelectionButtonPrefab (asset trong Project) vào đây")]
+  30:     //public GameObject ballButtonPrefab;
+
+--------------------------------------------------------------------------------
+BLOCK 7/228
+Lines: 32-34 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+32:     //[Header("Kích hoạt kỹ năng bằng chạm màn hình")]
+  33:     //[Tooltip("Bật: chạm màn hình khi bi trắng đang lăn sẽ kích hoạt kỹ năng của bi đã chọn")]
+  34:     //public bool tapToActivate = true;
+
+--------------------------------------------------------------------------------
+BLOCK 8/228
+Lines: 36-37 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+36:     //[Tooltip("Bật: chạm trúng nút / thanh trượt / joystick (UI tương tác được) thì KHÔNG tính là chạm kích hoạt")]
+  37:     //public bool ignoreTapOverInteractiveUI = true;
+
+--------------------------------------------------------------------------------
+BLOCK 9/228
+Lines: 39-40 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+39:     //[Tooltip("UI tương tác được nhưng phủ từ tỉ lệ này của màn hình trở lên (VD: nền/dim/khung của cửa sổ skill) sẽ KHÔNG tính là 'chạm UI', vẫn kích hoạt kỹ năng")]
+  40:     //[Range(0.05f, 1f)] public float largeUiBackgroundFraction = 0.35f;
+
+--------------------------------------------------------------------------------
+BLOCK 10/228
+Lines: 42-44 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+42:     //[Header("Debug")]
+  43:     //[Tooltip("Hiện kết quả mỗi lần chạm (vì sao kỹ năng được / không được kích hoạt) ngay trên màn hình trong 4 giây. Tắt khi phát hành")]
+  44:     //public bool showTapDebugOnScreen = true;
+
+--------------------------------------------------------------------------------
+BLOCK 11/228
+Lines: 46-47 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+46:     //[Tooltip("Hiện trạng thái bi đang chọn, lượt người chơi, cooldown từng người và vòng hiển thị ở góc dưới bên trái màn hình. Tắt khi phát hành")]
+  47:     //public bool showRingStatusOnScreen = true;
+
+--------------------------------------------------------------------------------
+BLOCK 12/228
+Lines: 49-50 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+49:     //private string lastTapMessage = "";
+  50:     //private float lastTapMessageTime = -100f;
+
+--------------------------------------------------------------------------------
+BLOCK 13/228
+Lines: 52-52 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+52:     //public BallScaleConfig CurrentConfig { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 14/228
+Lines: 54-55 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+54:     //// true = bi hiện tại do NGƯỜI CHƠI chủ động chọn; false = hệ thống tự reset (bi thường / đầu trận)
+  55:     //public bool IsUserSelection { get; private set; }
+
+--------------------------------------------------------------------------------
+BLOCK 15/228
+Lines: 57-61 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+57:     //// ================================
+  58:     //// 🔒 KHOÁ CHỌN BI Ở CÚ ĐẦU (đếm chung cả trận)
+  59:     //// ================================
+  60:     //public int ShotsCompleted { get; private set; }
+  61:     //public bool IsSelectionLocked => ShotsCompleted < lockedFirstShots;
+
+--------------------------------------------------------------------------------
+BLOCK 16/228
+Lines: 63-68 (6 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+63:     //// ================================
+  64:     //// 👥 TRẠNG THÁI THEO TỪNG NGƯỜI CHƠI
+  65:     //// ================================
+  66:     //// Cooldown còn lại của từng bi, TÁCH RIÊNG theo người chơi: [người chơi][config] = số lượt còn khoá
+  67:     //private readonly Dictionary<int, Dictionary<BallScaleConfig, int>> cooldownsByPlayer =
+  68:     //    new Dictionary<int, Dictionary<BallScaleConfig, int>>();
+
+--------------------------------------------------------------------------------
+BLOCK 17/228
+Lines: 70-71 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+70:     //// Người chơi đang tới lượt — đọc TRỰC TIẾP từ PocketTowPs.currentPlayer nên luôn đúng, không phải đồng bộ tay
+  71:     //public int ActivePlayer
+
+--------------------------------------------------------------------------------
+BLOCK 18/228
+Lines: 75-77 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+75:     //        if (cueStickController != null && cueStickController.pocketManager != null)
+  76:     //            return cueStickController.pocketManager.currentPlayer;
+  77:     //        return 1;
+
+--------------------------------------------------------------------------------
+BLOCK 19/228
+Lines: 81-84 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+81:     //// Người đã THỰC SỰ đánh cú hiện tại — ghi nhớ lúc cú đánh bắt đầu (vì cuối cú currentPlayer có thể đã đổi sang người kế)
+  82:     //private int shotOwner;
+  83:     //private bool hasShotOwner;
+  84:     //private CueStickController.ShotState lastShotState = CueStickController.ShotState.Idle;
+
+--------------------------------------------------------------------------------
+BLOCK 20/228
+Lines: 86-87 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+86:     //private int lastActivePlayer;
+  87:     //private bool activePlayerInitialized;
+
+--------------------------------------------------------------------------------
+BLOCK 21/228
+Lines: 89-90 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+89:     //private List<RaycastResult> uiRaycastResults = new List<RaycastResult>();
+  90:     //private readonly Vector3[] uiCorners = new Vector3[4];
+
+--------------------------------------------------------------------------------
+BLOCK 22/228
+Lines: 92-93 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+92:     //// UI đăng ký để tự cập nhật highlight khi đổi bi đang chọn
+  93:     //public event Action<BallScaleConfig> OnBallSelected;
+
+--------------------------------------------------------------------------------
+BLOCK 23/228
+Lines: 95-96 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+95:     //// UI đăng ký để tự cập nhật trạng thái khoá/mở do cooldown
+  96:     //public event Action OnCooldownChanged;
+
+--------------------------------------------------------------------------------
+BLOCK 24/228
+Lines: 98-99 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+98:     //// Chỉ bắn khi NGƯỜI CHƠI chủ động chọn bi thành công (không bắn khi hệ thống tự reset)
+  99:     //public event Action OnUserSelectedBall;
+
+--------------------------------------------------------------------------------
+BLOCK 25/228
+Lines: 101-102 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+101:     //// Bắn khi kỹ năng vừa được kích hoạt bằng chạm màn hình (dùng cho gợi ý TAP sau này)
+ 102:     //public event Action OnAbilityActivated;
+
+--------------------------------------------------------------------------------
+BLOCK 26/228
+Lines: 104-105 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+104:     //// Bắn khi trạng thái khoá chọn bi ở cú đầu thay đổi (true = đang khoá)
+ 105:     //public event Action<bool> OnSelectionLockChanged;
+
+--------------------------------------------------------------------------------
+BLOCK 27/228
+Lines: 107-108 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+107:     //// Bắn khi lượt chuyển sang người chơi khác (tham số = người chơi mới)
+ 108:     //public event Action<int> OnActivePlayerChanged;
+
+--------------------------------------------------------------------------------
+BLOCK 28/228
+Lines: 110-110 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+110:     //void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 29/228
+Lines: 112-112 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+112:     //    if (Instance != null && Instance != this)
+
+--------------------------------------------------------------------------------
+BLOCK 30/228
+Lines: 114-115 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+114:     //        Destroy(gameObject);
+ 115:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 31/228
+Lines: 117-117 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+117:     //    Instance = this;
+
+--------------------------------------------------------------------------------
+BLOCK 32/228
+Lines: 120-120 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+120:     //void Start()
+
+--------------------------------------------------------------------------------
+BLOCK 33/228
+Lines: 122-123 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+122:     //    // Hệ thống từ trường RIÊNG (không gắn trên bi cái) -> vòng không mất khi bi cái rơi lỗ / bị tạo lại
+ 123:     //    BallForceFieldAbility.GetOrCreate();
+
+--------------------------------------------------------------------------------
+BLOCK 34/228
+Lines: 125-125 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+125:     //    if (ballButtonPrefab == null || buttonsContainer == null)
+
+--------------------------------------------------------------------------------
+BLOCK 35/228
+Lines: 127-127 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+127:     //        Debug.LogError("[BallInventoryManager] THIẾU Ball Button Prefab hoặc Buttons Container trong Inspector!");
+
+--------------------------------------------------------------------------------
+BLOCK 36/228
+Lines: 129-129 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+129:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 37/228
+Lines: 131-138 (8 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+131:     //        // Lấy loadout 3 bi từ HomeScene, nếu chưa có thì chỉ dùng bi Bình Thường
+ 132:     //        // (hiện tại 2 người chơi DÙNG CHUNG loadout này; chỉ cooldown là tách riêng)
+ 133:     //        List<BallScaleConfig> loadout =
+ 134:     //            SceneLoader.Instance != null &&
+ 135:     //            SceneLoader.Instance.SelectedBallLoadout != null &&
+ 136:     //            SceneLoader.Instance.SelectedBallLoadout.Count > 0
+ 137:     //                ? SceneLoader.Instance.SelectedBallLoadout
+ 138:     //                : new List<BallScaleConfig> { normalConfig };
+
+--------------------------------------------------------------------------------
+BLOCK 38/228
+Lines: 140-140 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+140:     //        foreach (BallScaleConfig config in loadout)
+
+--------------------------------------------------------------------------------
+BLOCK 39/228
+Lines: 142-142 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+142:     //            if (config == null) continue;
+
+--------------------------------------------------------------------------------
+BLOCK 40/228
+Lines: 144-145 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+144:     //            GameObject btnObj = Instantiate(ballButtonPrefab, buttonsContainer);
+ 145:     //            BallSelectionButtonUI btnUI = btnObj.GetComponent<BallSelectionButtonUI>();
+
+--------------------------------------------------------------------------------
+BLOCK 41/228
+Lines: 147-147 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+147:     //            if (btnUI == null)
+
+--------------------------------------------------------------------------------
+BLOCK 42/228
+Lines: 149-151 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+149:     //                Debug.LogError("[BallInventoryManager] Prefab nút KHÔNG có component BallSelectionButtonUI!");
+ 150:     //                Destroy(btnObj);
+ 151:     //                continue;
+
+--------------------------------------------------------------------------------
+BLOCK 43/228
+Lines: 154-154 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+154:     //            btnUI.config = config;
+
+--------------------------------------------------------------------------------
+BLOCK 44/228
+Lines: 158-159 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+158:     //    if (cueStickController != null)
+ 159:     //        lastShotState = cueStickController.shotState;
+
+--------------------------------------------------------------------------------
+BLOCK 45/228
+Lines: 161-162 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+161:     //    // Bi khởi đầu trận luôn là Bình Thường
+ 162:     //    SelectBall(normalConfig, forced: true);
+
+--------------------------------------------------------------------------------
+BLOCK 46/228
+Lines: 165-168 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+165:     //// ================================
+ 166:     //// 👥 COOLDOWN THEO NGƯỜI CHƠI
+ 167:     //// ================================
+ 168:     //private Dictionary<BallScaleConfig, int> GetCooldowns(int player)
+
+--------------------------------------------------------------------------------
+BLOCK 47/228
+Lines: 170-170 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+170:     //    if (!cooldownsByPlayer.TryGetValue(player, out Dictionary<BallScaleConfig, int> dict))
+
+--------------------------------------------------------------------------------
+BLOCK 48/228
+Lines: 172-173 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+172:     //        dict = new Dictionary<BallScaleConfig, int>();
+ 173:     //        cooldownsByPlayer[player] = dict;
+
+--------------------------------------------------------------------------------
+BLOCK 49/228
+Lines: 175-175 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+175:     //    return dict;
+
+--------------------------------------------------------------------------------
+BLOCK 50/228
+Lines: 178-179 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+178:     //// Hỏi cho NGƯỜI ĐANG TỚI LƯỢT (UI dùng bản này)
+ 179:     //public bool IsOnCooldown(BallScaleConfig config)
+
+--------------------------------------------------------------------------------
+BLOCK 51/228
+Lines: 181-181 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+181:     //    return IsOnCooldown(config, ActivePlayer);
+
+--------------------------------------------------------------------------------
+BLOCK 52/228
+Lines: 184-184 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+184:     //public bool IsOnCooldown(BallScaleConfig config, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 53/228
+Lines: 186-188 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+186:     //    if (config == null) return false;
+ 187:     //    Dictionary<BallScaleConfig, int> cd = GetCooldowns(player);
+ 188:     //    return cd.TryGetValue(config, out int value) && value > 0;
+
+--------------------------------------------------------------------------------
+BLOCK 54/228
+Lines: 191-191 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+191:     //public int GetCooldownRemaining(BallScaleConfig config)
+
+--------------------------------------------------------------------------------
+BLOCK 55/228
+Lines: 193-193 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+193:     //    return GetCooldownRemaining(config, ActivePlayer);
+
+--------------------------------------------------------------------------------
+BLOCK 56/228
+Lines: 196-196 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+196:     //public int GetCooldownRemaining(BallScaleConfig config, int player)
+
+--------------------------------------------------------------------------------
+BLOCK 57/228
+Lines: 198-199 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+198:     //    if (config == null) return 0;
+ 199:     //    return GetCooldowns(player).TryGetValue(config, out int value) ? value : 0;
+
+--------------------------------------------------------------------------------
+BLOCK 58/228
+Lines: 202-202 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+202:     //public bool CanSelect()
+
+--------------------------------------------------------------------------------
+BLOCK 59/228
+Lines: 204-206 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+204:     //    if (IsSelectionLocked) return false;
+ 205:     //    if (cueStickController == null) return true;
+ 206:     //    return !cueStickController.isMoving && !cueStickController.hitPeriod;
+
+--------------------------------------------------------------------------------
+BLOCK 60/228
+Lines: 209-209 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+209:     //public bool SelectBall(BallScaleConfig config)
+
+--------------------------------------------------------------------------------
+BLOCK 61/228
+Lines: 211-211 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+211:     //    return SelectBall(config, forced: false);
+
+--------------------------------------------------------------------------------
+BLOCK 62/228
+Lines: 214-214 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+214:     //private bool SelectBall(BallScaleConfig config, bool forced)
+
+--------------------------------------------------------------------------------
+BLOCK 63/228
+Lines: 216-216 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+216:     //    if (config == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 64/228
+Lines: 218-218 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+218:     //    if (!forced)
+
+--------------------------------------------------------------------------------
+BLOCK 65/228
+Lines: 220-220 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+220:     //        if (IsSelectionLocked)
+
+--------------------------------------------------------------------------------
+BLOCK 66/228
+Lines: 222-223 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+222:     //            Debug.Log($"[BallInventoryManager] Không thể chọn bi: đang khoá (đã đánh {ShotsCompleted}/{lockedFirstShots} cú đầu)");
+ 223:     //            return false;
+
+--------------------------------------------------------------------------------
+BLOCK 67/228
+Lines: 226-226 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+226:     //        if (!CanSelect())
+
+--------------------------------------------------------------------------------
+BLOCK 68/228
+Lines: 228-229 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+228:     //            Debug.Log("[BallInventoryManager] Không thể đổi bi lúc này (đang trong cú đánh)");
+ 229:     //            return false;
+
+--------------------------------------------------------------------------------
+BLOCK 69/228
+Lines: 232-232 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+232:     //        if (IsOnCooldown(config))
+
+--------------------------------------------------------------------------------
+BLOCK 70/228
+Lines: 234-235 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+234:     //            Debug.Log($"[BallInventoryManager] [P{ActivePlayer}] Bi {config.displayName} đang hồi, còn {GetCooldownRemaining(config)} lượt");
+ 235:     //            return false;
+
+--------------------------------------------------------------------------------
+BLOCK 71/228
+Lines: 239-240 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+239:     //    CurrentConfig = config;
+ 240:     //    IsUserSelection = !forced;
+
+--------------------------------------------------------------------------------
+BLOCK 72/228
+Lines: 242-246 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+242:     //    ResolveRefs();
+ 243:     //    if (cueBallController != null)
+ 244:     //        cueBallController.ApplyScaleConfig(config);
+ 245:     //    else
+ 246:     //        Debug.LogError("[BallInventoryManager] Không tìm thấy bi cái (CueBallController) để áp dụng bi đã chọn!");
+
+--------------------------------------------------------------------------------
+BLOCK 73/228
+Lines: 248-248 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+248:     //    OnBallSelected?.Invoke(config);
+
+--------------------------------------------------------------------------------
+BLOCK 74/228
+Lines: 250-250 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+250:     //    Debug.Log($"[BallInventoryManager] [P{ActivePlayer}] Đã chọn bi: {config.displayName}");
+
+--------------------------------------------------------------------------------
+BLOCK 75/228
+Lines: 252-253 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+252:     //    if (!forced)
+ 253:     //        OnUserSelectedBall?.Invoke();
+
+--------------------------------------------------------------------------------
+BLOCK 76/228
+Lines: 255-255 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+255:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 77/228
+Lines: 258-259 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+258:     //// Gọi từ CueStickController ngay sau khi 1 cú đánh xử lý xong hoàn toàn
+ 259:     //public void ResetToNormalForNextShot()
+
+--------------------------------------------------------------------------------
+BLOCK 78/228
+Lines: 261-263 (3 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+261:     //    // 0. Xác định NGƯỜI VỪA ĐÁNH (ghi nhớ từ lúc bắt đầu cú, không phụ thuộc currentPlayer đã đổi hay chưa)
+ 262:     //    int owner = hasShotOwner ? shotOwner : ActivePlayer;
+ 263:     //    hasShotOwner = false;
+
+--------------------------------------------------------------------------------
+BLOCK 79/228
+Lines: 265-266 (2 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+265:     //    bool wasLocked = IsSelectionLocked;
+ 266:     //    ShotsCompleted++;
+
+--------------------------------------------------------------------------------
+BLOCK 80/228
+Lines: 268-268 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+268:     //    Debug.Log($"[BallInventoryManager] Cú đánh thứ {ShotsCompleted} xong | người đánh = P{owner} | người kế tiếp = P{ActivePlayer} | khoá chọn bi: {wasLocked} -> {IsSelectionLocked}");
+
+--------------------------------------------------------------------------------
+BLOCK 81/228
+Lines: 270-270 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+270:     //    Dictionary<BallScaleConfig, int> cooldowns = GetCooldowns(owner);
+
+--------------------------------------------------------------------------------
+BLOCK 82/228
+Lines: 272-274 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+272:     //    // 1. Giảm cooldown của các bi đang bị khoá CỦA NGƯỜI VỪA ĐÁNH đi 1 lượt
+ 273:     //    List<BallScaleConfig> keys = new List<BallScaleConfig>(cooldowns.Keys);
+ 274:     //    foreach (BallScaleConfig key in keys)
+
+--------------------------------------------------------------------------------
+BLOCK 83/228
+Lines: 276-276 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+276:     //        cooldowns[key] = Mathf.Max(0, cooldowns[key] - 1);
+
+--------------------------------------------------------------------------------
+BLOCK 84/228
+Lines: 278-279 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+278:     //        if (cooldowns[key] <= 0)
+ 279:     //            cooldowns.Remove(key);
+
+--------------------------------------------------------------------------------
+BLOCK 85/228
+Lines: 282-283 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+282:     //    // 2. Cú đánh vừa rồi dùng bi đặc biệt (dù có chạm kích hoạt hay không) -> khoá cooldown cho NGƯỜI ĐÓ
+ 283:     //    if (CurrentConfig != null && CurrentConfig != normalConfig)
+
+--------------------------------------------------------------------------------
+BLOCK 86/228
+Lines: 285-285 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+285:     //        cooldowns[CurrentConfig] = cooldownTurns;
+
+--------------------------------------------------------------------------------
+BLOCK 87/228
+Lines: 287-287 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+287:     //        Debug.Log($"[BallInventoryManager] [P{owner}] Bi {CurrentConfig.displayName} vào cooldown {cooldownTurns} lượt");
+
+--------------------------------------------------------------------------------
+BLOCK 88/228
+Lines: 290-290 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+290:     //    Debug.Log($"[BallInventoryManager] Cooldown sau cú đánh | P1: {DescribeCooldowns(1)} | P2: {DescribeCooldowns(2)}");
+
+--------------------------------------------------------------------------------
+BLOCK 89/228
+Lines: 292-293 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+292:     //    // 3. Reset lựa chọn về bi bình thường cho lượt kế tiếp
+ 293:     //    SelectBall(normalConfig, forced: true);
+
+--------------------------------------------------------------------------------
+BLOCK 90/228
+Lines: 295-296 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+295:     //    // 4. Báo cho UI cập nhật khung cooldown (UI hỏi cooldown của người đang tới lượt)
+ 296:     //    OnCooldownChanged?.Invoke();
+
+--------------------------------------------------------------------------------
+BLOCK 91/228
+Lines: 298-300 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+298:     //    // 5. Báo UI nếu trạng thái khoá chọn bi vừa đổi (cú đầu xong -> mở khoá)
+ 299:     //    if (wasLocked != IsSelectionLocked)
+ 300:     //        OnSelectionLockChanged?.Invoke(IsSelectionLocked);
+
+--------------------------------------------------------------------------------
+BLOCK 92/228
+Lines: 303-306 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+303:     //// ================================
+ 304:     //// 👁 THEO DÕI: AI ĐANG ĐÁNH + ĐỔI LƯỢT
+ 305:     //// ================================
+ 306:     //private void TrackShotAndPlayer()
+
+--------------------------------------------------------------------------------
+BLOCK 93/228
+Lines: 308-308 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+308:     //    if (cueStickController == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 94/228
+Lines: 310-310 (1 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+310:     //    CueStickController.ShotState state = cueStickController.shotState;
+
+--------------------------------------------------------------------------------
+BLOCK 95/228
+Lines: 312-313 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+312:     //    // 1) Cú đánh vừa bắt đầu (Idle -> Shooting) -> ghi nhớ người đang đánh
+ 313:     //    if (lastShotState == CueStickController.ShotState.Idle && state != CueStickController.ShotState.Idle)
+
+--------------------------------------------------------------------------------
+BLOCK 96/228
+Lines: 315-317 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+315:     //        shotOwner = ActivePlayer;
+ 316:     //        hasShotOwner = true;
+ 317:     //        Debug.Log($"[BallInventoryManager] Cú đánh bắt đầu | người đánh = P{shotOwner} | bi đang chọn = '{(CurrentConfig != null ? CurrentConfig.displayName : "?")}'");
+
+--------------------------------------------------------------------------------
+BLOCK 97/228
+Lines: 319-319 (1 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+319:     //    lastShotState = state;
+
+--------------------------------------------------------------------------------
+BLOCK 98/228
+Lines: 321-322 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+321:     //    // 2) Phát hiện đổi lượt
+ 322:     //    int now = ActivePlayer;
+
+--------------------------------------------------------------------------------
+BLOCK 99/228
+Lines: 324-324 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+324:     //    if (!activePlayerInitialized)
+
+--------------------------------------------------------------------------------
+BLOCK 100/228
+Lines: 326-328 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+326:     //        activePlayerInitialized = true;
+ 327:     //        lastActivePlayer = now;
+ 328:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 101/228
+Lines: 331-331 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+331:     //    if (now == lastActivePlayer) return;
+
+--------------------------------------------------------------------------------
+BLOCK 102/228
+Lines: 333-335 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+333:     //    int old = lastActivePlayer;
+ 334:     //    lastActivePlayer = now;
+ 335:     //    Debug.Log($"[BallInventoryManager] Đổi lượt: P{old} -> P{now} | cooldown của P{now}: {DescribeCooldowns(now)}");
+
+--------------------------------------------------------------------------------
+BLOCK 103/228
+Lines: 337-338 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+337:     //    // Đổi lượt mà CHƯA đánh (VD: hết giờ) -> bi đã chọn của người trước không được mang sang người sau (không tính cooldown)
+ 338:     //    if (state == CueStickController.ShotState.Idle && CurrentConfig != normalConfig)
+
+--------------------------------------------------------------------------------
+BLOCK 104/228
+Lines: 340-341 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+340:     //        Debug.Log($"[BallInventoryManager] Đổi lượt khi chưa đánh -> huỷ bi đã chọn '{CurrentConfig.displayName}' của P{old}, về Bình Thường (không tính cooldown)");
+ 341:     //        SelectBall(normalConfig, forced: true);
+
+--------------------------------------------------------------------------------
+BLOCK 105/228
+Lines: 344-345 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+344:     //    OnActivePlayerChanged?.Invoke(now);
+ 345:     //    OnCooldownChanged?.Invoke();
+
+--------------------------------------------------------------------------------
+BLOCK 106/228
+Lines: 348-351 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+348:     //// ================================
+ 349:     //// ✋ CHẠM MÀN HÌNH ĐỂ KÍCH HOẠT KỸ NĂNG
+ 350:     //// ================================
+ 351:     //void Update()
+
+--------------------------------------------------------------------------------
+BLOCK 107/228
+Lines: 353-353 (1 lines)
+Category: SHOT
+--------------------------------------------------------------------------------
+353:     //    TrackShotAndPlayer();
+
+--------------------------------------------------------------------------------
+BLOCK 108/228
+Lines: 355-355 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+355:     //    if (!tapToActivate) return;
+
+--------------------------------------------------------------------------------
+BLOCK 109/228
+Lines: 357-357 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+357:     //    if (!TryGetTapPosition(out Vector2 tapPos)) return;
+
+--------------------------------------------------------------------------------
+BLOCK 110/228
+Lines: 359-359 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+359:     //    HandleTap(tapPos);
+
+--------------------------------------------------------------------------------
+BLOCK 111/228
+Lines: 362-362 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+362:     //private bool TryGetTapPosition(out Vector2 position)
+
+--------------------------------------------------------------------------------
+BLOCK 112/228
+Lines: 364-364 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+364:     //    position = Vector2.zero;
+
+--------------------------------------------------------------------------------
+BLOCK 113/228
+Lines: 366-367 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+366:     //    // Cảm ứng: lấy ngón vừa chạm xuống
+ 367:     //    if (Input.touchCount > 0)
+
+--------------------------------------------------------------------------------
+BLOCK 114/228
+Lines: 369-369 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+369:     //        for (int i = 0; i < Input.touchCount; i++)
+
+--------------------------------------------------------------------------------
+BLOCK 115/228
+Lines: 371-372 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+371:     //            Touch t = Input.GetTouch(i);
+ 372:     //            if (t.phase == TouchPhase.Began)
+
+--------------------------------------------------------------------------------
+BLOCK 116/228
+Lines: 374-375 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+374:     //                position = t.position;
+ 375:     //                return true;
+
+--------------------------------------------------------------------------------
+BLOCK 117/228
+Lines: 378-378 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+378:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 118/228
+Lines: 381-382 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+381:     //    // Chuột (Editor / PC)
+ 382:     //    if (Input.GetMouseButtonDown(0))
+
+--------------------------------------------------------------------------------
+BLOCK 119/228
+Lines: 384-385 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+384:     //        position = Input.mousePosition;
+ 385:     //        return true;
+
+--------------------------------------------------------------------------------
+BLOCK 120/228
+Lines: 388-388 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+388:     //    return false;
+
+--------------------------------------------------------------------------------
+BLOCK 121/228
+Lines: 391-391 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+391:     //private void HandleTap(Vector2 tapPos)
+
+--------------------------------------------------------------------------------
+BLOCK 122/228
+Lines: 393-393 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+393:     //    ResolveRefs();
+
+--------------------------------------------------------------------------------
+BLOCK 123/228
+Lines: 395-395 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+395:     //    if (cueStickController == null || cueBallController == null)
+
+--------------------------------------------------------------------------------
+BLOCK 124/228
+Lines: 397-398 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+397:     //        ReportTap("THIẾU cueStickController hoặc cueBallController (bi cái bị tạo lại? kéo lại reference trong Inspector của BallInventoryManager)");
+ 398:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 125/228
+Lines: 401-403 (3 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+401:     //    string ballName = CurrentConfig != null ? CurrentConfig.displayName : "?";
+ 402:     //    bool specialSelected = CurrentConfig != null && CurrentConfig != normalConfig;
+ 403:     //    CueStickController.ShotState state = cueStickController.shotState;
+
+--------------------------------------------------------------------------------
+BLOCK 126/228
+Lines: 405-406 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+405:     //    // 1) Chỉ nhận chạm khi các bi đang lăn sau cú đánh
+ 406:     //    if (state != CueStickController.ShotState.BallsMoving)
+
+--------------------------------------------------------------------------------
+BLOCK 127/228
+Lines: 408-413 (6 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+408:     //        // Idle + bi thường = đang ngắm bình thường nên không log để tránh spam
+ 409:     //        if (state != CueStickController.ShotState.Idle)
+ 410:     //            ReportTap($"BỎ QUA: trạng thái cú đánh = {state} (cần BallsMoving) | bi đang chọn = '{ballName}'");
+ 411:     //        else if (specialSelected)
+ 412:     //            Debug.Log($"[BallInventoryManager] [TAP-Idle] Đang ngắm, bi đang chọn = '{ballName}' — chạm sau khi bắn, lúc bi đang lăn, mới kích hoạt");
+ 413:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 128/228
+Lines: 416-417 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+416:     //    // 2) Bỏ qua chạm trúng UI tương tác được
+ 417:     //    if (ignoreTapOverInteractiveUI && IsPointerOverInteractiveUI(tapPos, out string blocker))
+
+--------------------------------------------------------------------------------
+BLOCK 129/228
+Lines: 419-420 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+419:     //        ReportTap($"BỎ QUA: đang chạm vào UI tương tác '{blocker}' | bi đang chọn = '{ballName}'");
+ 420:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 130/228
+Lines: 423-424 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+423:     //    // 3) Kích hoạt kỹ năng
+ 424:     //    if (cueBallController.ActivateAbility(out string reason))
+
+--------------------------------------------------------------------------------
+BLOCK 131/228
+Lines: 426-427 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+426:     //        ReportTap($"Chạm màn hình -> đã kích hoạt kỹ năng '{ballName}'");
+ 427:     //        OnAbilityActivated?.Invoke();
+
+--------------------------------------------------------------------------------
+BLOCK 132/228
+Lines: 429-429 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+429:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 133/228
+Lines: 431-431 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+431:     //        ReportTap($"Chạm màn hình nhưng chưa kích hoạt ('{ballName}'): {reason}");
+
+--------------------------------------------------------------------------------
+BLOCK 134/228
+Lines: 435-437 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+435:     //// Chỉ coi là "chạm UI" khi object trên cùng là thứ tương tác được (nút, slider, joystick...)
+ 436:     //// — nền UI trong suốt, và UI nền phủ gần hết màn hình, không chặn chạm
+ 437:     //private bool IsPointerOverInteractiveUI(Vector2 screenPos, out string blockerName)
+
+--------------------------------------------------------------------------------
+BLOCK 135/228
+Lines: 439-439 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+439:     //    blockerName = "";
+
+--------------------------------------------------------------------------------
+BLOCK 136/228
+Lines: 441-441 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+441:     //    if (EventSystem.current == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 137/228
+Lines: 443-443 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+443:     //    PointerEventData data = new PointerEventData(EventSystem.current) { position = screenPos };
+
+--------------------------------------------------------------------------------
+BLOCK 138/228
+Lines: 445-446 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+445:     //    uiRaycastResults.Clear();
+ 446:     //    EventSystem.current.RaycastAll(data, uiRaycastResults);
+
+--------------------------------------------------------------------------------
+BLOCK 139/228
+Lines: 448-448 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+448:     //    if (uiRaycastResults.Count == 0) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 140/228
+Lines: 450-450 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+450:     //    GameObject top = uiRaycastResults[0].gameObject;
+
+--------------------------------------------------------------------------------
+BLOCK 141/228
+Lines: 452-454 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+452:     //    GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(top);
+ 453:     //    if (handler == null) handler = ExecuteEvents.GetEventHandler<IPointerDownHandler>(top);
+ 454:     //    if (handler == null) handler = ExecuteEvents.GetEventHandler<IDragHandler>(top);
+
+--------------------------------------------------------------------------------
+BLOCK 142/228
+Lines: 456-457 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+456:     //    // Không có thứ gì tương tác được ở trên cùng -> không chặn
+ 457:     //    if (handler == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 143/228
+Lines: 459-460 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+459:     //    // UI nền phủ rộng (dim / khung cửa sổ skill...) không tính là chạm UI
+ 460:     //    if (IsLargeBackground(handler, out float fraction))
+
+--------------------------------------------------------------------------------
+BLOCK 144/228
+Lines: 462-463 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+462:     //        ReportTap($"UI '{handler.name}' phủ {fraction:P0} màn hình -> coi là nền, KHÔNG chặn chạm");
+ 463:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 145/228
+Lines: 466-467 (2 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+466:     //    blockerName = handler.name;
+ 467:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 146/228
+Lines: 470-470 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+470:     //private bool IsLargeBackground(GameObject go, out float fraction)
+
+--------------------------------------------------------------------------------
+BLOCK 147/228
+Lines: 472-472 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+472:     //    fraction = 0f;
+
+--------------------------------------------------------------------------------
+BLOCK 148/228
+Lines: 474-475 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+474:     //    RectTransform rt = go.GetComponent<RectTransform>();
+ 475:     //    if (rt == null) return false;
+
+--------------------------------------------------------------------------------
+BLOCK 149/228
+Lines: 477-480 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+477:     //    Canvas canvas = go.GetComponentInParent<Canvas>();
+ 478:     //    Camera cam = null;
+ 479:     //    if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+ 480:     //        cam = canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+
+--------------------------------------------------------------------------------
+BLOCK 150/228
+Lines: 482-482 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+482:     //    rt.GetWorldCorners(uiCorners);
+
+--------------------------------------------------------------------------------
+BLOCK 151/228
+Lines: 484-485 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+484:     //    Vector2 min = RectTransformUtility.WorldToScreenPoint(cam, uiCorners[0]);
+ 485:     //    Vector2 max = RectTransformUtility.WorldToScreenPoint(cam, uiCorners[2]);
+
+--------------------------------------------------------------------------------
+BLOCK 152/228
+Lines: 487-488 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+487:     //    float area = Mathf.Abs(max.x - min.x) * Mathf.Abs(max.y - min.y);
+ 488:     //    fraction = area / Mathf.Max(1f, (float)Screen.width * Screen.height);
+
+--------------------------------------------------------------------------------
+BLOCK 153/228
+Lines: 490-490 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+490:     //    return fraction >= largeUiBackgroundFraction;
+
+--------------------------------------------------------------------------------
+BLOCK 154/228
+Lines: 493-497 (5 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+493:     //// ================================
+ 494:     //// 🔗 BI CÁI CÓ THỂ BỊ HUỶ & TẠO LẠI (VD: sau khi rơi lỗ)
+ 495:     //// ================================
+ 496:     //// Tự tìm lại reference khi bị mất (object cũ đã bị Destroy)
+ 497:     //private bool ResolveRefs()
+
+--------------------------------------------------------------------------------
+BLOCK 155/228
+Lines: 499-499 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+499:     //    if (cueBallController == null)
+
+--------------------------------------------------------------------------------
+BLOCK 156/228
+Lines: 501-501 (1 lines)
+Category: LOOKUP
+--------------------------------------------------------------------------------
+501:     //        cueBallController = FindFirstObjectByType<CueBallController>();
+
+--------------------------------------------------------------------------------
+BLOCK 157/228
+Lines: 503-504 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+503:     //        if (cueBallController != null)
+ 504:     //            Debug.Log($"[BallInventoryManager] Reference bi cái bị mất -> ĐÃ TÌM LẠI bi cái mới: '{cueBallController.name}'");
+
+--------------------------------------------------------------------------------
+BLOCK 158/228
+Lines: 507-508 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+507:     //    if (cueStickController == null)
+ 508:     //        cueStickController = FindFirstObjectByType<CueStickController>();
+
+--------------------------------------------------------------------------------
+BLOCK 159/228
+Lines: 510-510 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+510:     //    return cueBallController != null && cueStickController != null;
+
+--------------------------------------------------------------------------------
+BLOCK 160/228
+Lines: 513-514 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+513:     //// Gọi từ CueBallController.Start(): bi cái mới sinh ra tự đăng ký và nhận lại bi đang chọn
+ 514:     //public void RegisterCueBall(CueBallController cueBall)
+
+--------------------------------------------------------------------------------
+BLOCK 161/228
+Lines: 516-516 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+516:     //    if (cueBall == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 162/228
+Lines: 518-518 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+518:     //    cueBallController = cueBall;
+
+--------------------------------------------------------------------------------
+BLOCK 163/228
+Lines: 520-521 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+520:     //    if (CurrentConfig != null)
+ 521:     //        cueBall.ApplyScaleConfig(CurrentConfig);
+
+--------------------------------------------------------------------------------
+BLOCK 164/228
+Lines: 523-523 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+523:     //    Debug.Log($"[BallInventoryManager] Bi cái '{cueBall.name}' đã đăng ký | áp lại bi đang chọn: {(CurrentConfig != null ? CurrentConfig.displayName : "(chưa có)")}");
+
+--------------------------------------------------------------------------------
+BLOCK 165/228
+Lines: 526-529 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+526:     //// ================================
+ 527:     //// 🐞 DEBUG: ghi log + hiện kết quả chạm trên màn hình
+ 528:     //// ================================
+ 529:     //private void ReportTap(string message)
+
+--------------------------------------------------------------------------------
+BLOCK 166/228
+Lines: 531-533 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+531:     //    lastTapMessage = message;
+ 532:     //    lastTapMessageTime = Time.unscaledTime;
+ 533:     //    Debug.Log("[BallInventoryManager][TAP] " + message);
+
+--------------------------------------------------------------------------------
+BLOCK 167/228
+Lines: 536-536 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+536:     //private string DescribeCooldowns(int player)
+
+--------------------------------------------------------------------------------
+BLOCK 168/228
+Lines: 538-539 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+538:     //    Dictionary<BallScaleConfig, int> cd = GetCooldowns(player);
+ 539:     //    if (cd.Count == 0) return "không có";
+
+--------------------------------------------------------------------------------
+BLOCK 169/228
+Lines: 541-542 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+541:     //    StringBuilder sb = new StringBuilder();
+ 542:     //    foreach (KeyValuePair<BallScaleConfig, int> kv in cd)
+
+--------------------------------------------------------------------------------
+BLOCK 170/228
+Lines: 544-545 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+544:     //        if (sb.Length > 0) sb.Append(", ");
+ 545:     //        sb.Append(kv.Key != null ? kv.Key.displayName : "?").Append('=').Append(kv.Value);
+
+--------------------------------------------------------------------------------
+BLOCK 171/228
+Lines: 547-547 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+547:     //    return sb.ToString();
+
+--------------------------------------------------------------------------------
+BLOCK 172/228
+Lines: 550-550 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+550:     //void OnGUI()
+
+--------------------------------------------------------------------------------
+BLOCK 173/228
+Lines: 552-554 (3 lines)
+Category: UI
+--------------------------------------------------------------------------------
+552:     //    // Co giãn theo độ phân giải (thiết kế theo 1080p)
+ 553:     //    float scale = Screen.height / 1080f;
+ 554:     //    GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+
+--------------------------------------------------------------------------------
+BLOCK 174/228
+Lines: 556-557 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+556:     //    // 1) Kết quả lần chạm gần nhất (góc trên trái, 4 giây)
+ 557:     //    if (showTapDebugOnScreen && !string.IsNullOrEmpty(lastTapMessage) && Time.unscaledTime - lastTapMessageTime <= 4f)
+
+--------------------------------------------------------------------------------
+BLOCK 175/228
+Lines: 559-561 (3 lines)
+Category: UI
+--------------------------------------------------------------------------------
+559:     //        GUIStyle tapStyle = new GUIStyle(GUI.skin.label) { fontSize = 30, wordWrap = true, fontStyle = FontStyle.Bold };
+ 560:     //        tapStyle.normal.textColor = Color.yellow;
+ 561:     //        GUI.Label(new Rect(24, 24, 1100, 240), "[TAP] " + lastTapMessage, tapStyle);
+
+--------------------------------------------------------------------------------
+BLOCK 176/228
+Lines: 564-565 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+564:     //    // 2) Trạng thái bi đang chọn + vòng hiển thị (góc dưới trái, luôn hiện)
+ 565:     //    if (showRingStatusOnScreen)
+
+--------------------------------------------------------------------------------
+BLOCK 177/228
+Lines: 567-569 (3 lines)
+Category: UI
+--------------------------------------------------------------------------------
+567:     //        GUIStyle statusStyle = new GUIStyle(GUI.skin.label) { fontSize = 26, wordWrap = true, fontStyle = FontStyle.Bold };
+ 568:     //        statusStyle.normal.textColor = Color.cyan;
+ 569:     //        GUI.Label(new Rect(24, 1080 - 230, 1500, 210), BuildRingStatus(), statusStyle);
+
+--------------------------------------------------------------------------------
+BLOCK 178/228
+Lines: 573-573 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+573:     //private string BuildRingStatus()
+
+--------------------------------------------------------------------------------
+BLOCK 179/228
+Lines: 575-575 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+575:     //    string selected = CurrentConfig != null ? CurrentConfig.displayName : "?";
+
+--------------------------------------------------------------------------------
+BLOCK 180/228
+Lines: 577-579 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+577:     //    string cue;
+ 578:     //    if (cueBallController == null) cue = "MẤT (reference null)";
+ 579:     //    else cue = cueBallController.gameObject.activeInHierarchy ? "BẬT" : "TẮT";
+
+--------------------------------------------------------------------------------
+BLOCK 181/228
+Lines: 581-582 (2 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+581:     //    BallForceFieldAbility ab = BallForceFieldAbility.Instance;
+ 582:     //    string ability = ab != null ? ab.GetStatus() : "CHƯA có hệ thống từ trường (BallForceFieldSystem)";
+
+--------------------------------------------------------------------------------
+BLOCK 182/228
+Lines: 584-586 (3 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+584:     //    return $"Lượt: P{ActivePlayer} | Khoá chọn bi: {IsSelectionLocked} (cú {ShotsCompleted}/{lockedFirstShots})\n" +
+ 585:     //           $"Cooldown P1: {DescribeCooldowns(1)} | P2: {DescribeCooldowns(2)}\n" +
+ 586:     //           $"Bi đang chọn: {selected} (người chơi chọn = {IsUserSelection}) | Bi cái: {cue} | {ability}";
+
+--------------------------------------------------------------------------------
+BLOCK 183/228
+Lines: 634-634 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+634:     // true = bi hiện tại do NGƯỜI CHƠI chủ động chọn; false = hệ thống tự reset (bi thường / đầu trận)
+
+--------------------------------------------------------------------------------
+BLOCK 184/228
+Lines: 637-639 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+637:     // ================================
+ 638:     // 🔒 KHOÁ CHỌN BI Ở CÚ ĐẦU (đếm chung cả trận)
+ 639:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 185/228
+Lines: 643-647 (5 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+643:     // ================================
+ 644:     // 👥 TRẠNG THÁI THEO TỪNG NGƯỜI CHƠI
+ 645:     // ================================
+ 646:     // Cooldown còn lại của từng bi, TÁCH RIÊNG theo người chơi: [người chơi][config] = số lượt còn khoá
+ 647:     // TODO(PvP): khi cần gửi qua mạng, đổi key BallScaleConfig -> ID ổn định (VD: config.mode)
+
+--------------------------------------------------------------------------------
+BLOCK 186/228
+Lines: 651-651 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+651:     // Người đang tới lượt — đọc TRỰC TIẾP từ PocketTowPs.currentPlayer nên luôn đúng, không phải đồng bộ tay
+
+--------------------------------------------------------------------------------
+BLOCK 187/228
+Lines: 662-662 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+662:     // Người đã THỰC SỰ đánh cú hiện tại — ghi nhớ lúc cú đánh bắt đầu (vì cuối cú currentPlayer có thể đã đổi sang người kế)
+
+--------------------------------------------------------------------------------
+BLOCK 188/228
+Lines: 676-676 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+676:     // UI đăng ký để tự cập nhật trạng thái khoá/mở do cooldown
+
+--------------------------------------------------------------------------------
+BLOCK 189/228
+Lines: 679-679 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+679:     // Chỉ bắn khi NGƯỜI CHƠI chủ động chọn bi thành công (không bắn khi hệ thống tự reset)
+
+--------------------------------------------------------------------------------
+BLOCK 190/228
+Lines: 682-682 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+682:     // Bắn khi kỹ năng vừa được kích hoạt bằng chạm màn hình (dùng cho gợi ý TAP sau này)
+
+--------------------------------------------------------------------------------
+BLOCK 191/228
+Lines: 685-685 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+685:     // Bắn khi trạng thái khoá chọn bi ở cú đầu thay đổi (true = đang khoá)
+
+--------------------------------------------------------------------------------
+BLOCK 192/228
+Lines: 688-688 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+688:     // Bắn khi lượt chuyển sang người chơi khác (tham số = người chơi mới)
+
+--------------------------------------------------------------------------------
+BLOCK 193/228
+Lines: 703-703 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+703:         // Hệ thống từ trường RIÊNG (không gắn trên bi cái) -> vòng không mất khi bi cái rơi lỗ / bị tạo lại
+
+--------------------------------------------------------------------------------
+BLOCK 194/228
+Lines: 712-713 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+712:             // Dựng nút theo loadout của người đang tới lượt
+ 713:             // (hiện tại 2 người chơi DÙNG CHUNG loadout; chỉ cooldown là tách riêng)
+
+--------------------------------------------------------------------------------
+BLOCK 195/228
+Lines: 724-730 (7 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+724:     // ================================
+ 725:     // 🔌 ĐIỂM NỐI 1: LOADOUT THEO NGƯỜI CHƠI
+ 726:     // ================================
+ 727:     // Trả về bộ bi mà người chơi `player` được dùng.
+ 728:     // HIỆN TẠI: mọi người chơi dùng chung loadout từ HomeScene (nếu chưa có thì chỉ bi Bình Thường).
+ 729:     // TODO(PvE): player của AI -> lấy từ cấu hình AI.
+ 730:     // TODO(PvP): mỗi người 1 loadout (SceneLoader lưu theo người chơi).
+
+--------------------------------------------------------------------------------
+BLOCK 196/228
+Lines: 740-741 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+740:     // Dựng bộ nút chọn bi từ 1 loadout (nội dung vòng lặp giữ nguyên như bản cũ, chỉ tách thành hàm).
+ 741:     // TODO(PvE/PvP): muốn dựng lại khi đổi lượt -> HUỶ các nút cũ trong buttonsContainer trước khi gọi lại hàm này.
+
+--------------------------------------------------------------------------------
+BLOCK 197/228
+Lines: 767-773 (7 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+767:     // ================================
+ 768:     // 🔌 ĐIỂM NỐI 2: AI ĐIỀU KHIỂN GHẾ NÀY?
+ 769:     // ================================
+ 770:     // true = ghế `player` do NGƯỜI trên THIẾT BỊ NÀY điều khiển (được phép chạm kích hoạt kỹ năng, bấm nút chọn bi...).
+ 771:     // HIỆN TẠI: 2 người cùng chơi trên 1 máy nên luôn true.
+ 772:     // TODO(PvE): trả false khi `player` là AI.
+ 773:     // TODO(PvP): trả false khi `player` là đối thủ ở máy khác.
+
+--------------------------------------------------------------------------------
+BLOCK 198/228
+Lines: 779-781 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+779:     // ================================
+ 780:     // 👥 COOLDOWN THEO NGƯỜI CHƠI
+ 781:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 199/228
+Lines: 792-792 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+792:     // Hỏi cho NGƯỜI ĐANG TỚI LƯỢT (UI dùng bản này)
+
+--------------------------------------------------------------------------------
+BLOCK 200/228
+Lines: 823-824 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+823:     // Đường chọn bi của NGƯỜI CHƠI TRÊN MÁY (nút UI gọi vào đây).
+ 824:     // TODO(PvE/PvP): AI / lệnh từ mạng sẽ cần đường riêng (không bắn OnUserSelectedBall, không đóng panel của người chơi).
+
+--------------------------------------------------------------------------------
+BLOCK 201/228
+Lines: 874-874 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+874:     // Gọi từ CueStickController ngay sau khi 1 cú đánh xử lý xong hoàn toàn
+
+--------------------------------------------------------------------------------
+BLOCK 202/228
+Lines: 877-877 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+877:         // 0. Xác định NGƯỜI VỪA ĐÁNH (ghi nhớ từ lúc bắt đầu cú, không phụ thuộc currentPlayer đã đổi hay chưa)
+
+--------------------------------------------------------------------------------
+BLOCK 203/228
+Lines: 888-888 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+888:         // 1. Giảm cooldown của các bi đang bị khoá CỦA NGƯỜI VỪA ĐÁNH đi 1 lượt
+
+--------------------------------------------------------------------------------
+BLOCK 204/228
+Lines: 898-898 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+898:         // 2. Cú đánh vừa rồi dùng bi đặc biệt (dù có chạm kích hoạt hay không) -> khoá cooldown cho NGƯỜI ĐÓ
+
+--------------------------------------------------------------------------------
+BLOCK 205/228
+Lines: 908-908 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+908:         // 3. Reset lựa chọn về bi bình thường cho lượt kế tiếp
+
+--------------------------------------------------------------------------------
+BLOCK 206/228
+Lines: 911-911 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+911:         // 4. Báo cho UI cập nhật khung cooldown (UI hỏi cooldown của người đang tới lượt)
+
+--------------------------------------------------------------------------------
+BLOCK 207/228
+Lines: 914-914 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+914:         // 5. Báo UI nếu trạng thái khoá chọn bi vừa đổi (cú đầu xong -> mở khoá)
+
+--------------------------------------------------------------------------------
+BLOCK 208/228
+Lines: 919-921 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+919:     // ================================
+ 920:     // 👁 THEO DÕI: AI ĐANG ĐÁNH + ĐỔI LƯỢT
+ 921:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 209/228
+Lines: 928-928 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+928:         // 1) Cú đánh vừa bắt đầu (Idle -> Shooting) -> ghi nhớ người đang đánh
+
+--------------------------------------------------------------------------------
+BLOCK 210/228
+Lines: 937-937 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+937:         // 2) Phát hiện đổi lượt
+
+--------------------------------------------------------------------------------
+BLOCK 211/228
+Lines: 953-953 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+953:         // Đổi lượt mà CHƯA đánh (VD: hết giờ) -> bi đã chọn của người trước không được mang sang người sau (không tính cooldown)
+
+--------------------------------------------------------------------------------
+BLOCK 212/228
+Lines: 964-966 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+964:     // ================================
+ 965:     // ✋ CHẠM MÀN HÌNH ĐỂ KÍCH HOẠT KỸ NĂNG
+ 966:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 213/228
+Lines: 982-982 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+982:         // Cảm ứng: lấy ngón vừa chạm xuống
+
+--------------------------------------------------------------------------------
+BLOCK 214/228
+Lines: 997-997 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+997:         // Chuột (Editor / PC)
+
+--------------------------------------------------------------------------------
+BLOCK 215/228
+Lines: 1021-1021 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1021:         // 1) Chỉ nhận chạm khi các bi đang lăn sau cú đánh
+
+--------------------------------------------------------------------------------
+BLOCK 216/228
+Lines: 1024-1024 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1024:             // Idle + bi thường = đang ngắm bình thường nên không log để tránh spam
+
+--------------------------------------------------------------------------------
+BLOCK 217/228
+Lines: 1032-1032 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1032:         // 1b) Điểm nối: chỉ nhận chạm khi ghế đang đánh do THIẾT BỊ NÀY điều khiển (hiện luôn true -> không đổi hành vi)
+
+--------------------------------------------------------------------------------
+BLOCK 218/228
+Lines: 1040-1040 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+1040:         // 2) Bỏ qua chạm trúng UI tương tác được
+
+--------------------------------------------------------------------------------
+BLOCK 219/228
+Lines: 1047-1047 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1047:         // 3) Kích hoạt kỹ năng
+
+--------------------------------------------------------------------------------
+BLOCK 220/228
+Lines: 1059-1060 (2 lines)
+Category: UI
+--------------------------------------------------------------------------------
+1059:     // Chỉ coi là "chạm UI" khi object trên cùng là thứ tương tác được (nút, slider, joystick...)
+1060:     // — nền UI trong suốt, và UI nền phủ gần hết màn hình, không chặn chạm
+
+--------------------------------------------------------------------------------
+BLOCK 221/228
+Lines: 1080-1080 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1080:         // Không có thứ gì tương tác được ở trên cùng -> không chặn
+
+--------------------------------------------------------------------------------
+BLOCK 222/228
+Lines: 1083-1083 (1 lines)
+Category: UI
+--------------------------------------------------------------------------------
+1083:         // UI nền phủ rộng (dim / khung cửa sổ skill...) không tính là chạm UI
+
+--------------------------------------------------------------------------------
+BLOCK 223/228
+Lines: 1117-1120 (4 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1117:     // ================================
+1118:     // 🔗 BI CÁI CÓ THỂ BỊ HUỶ & TẠO LẠI (VD: sau khi rơi lỗ)
+1119:     // ================================
+1120:     // Tự tìm lại reference khi bị mất (object cũ đã bị Destroy)
+
+--------------------------------------------------------------------------------
+BLOCK 224/228
+Lines: 1137-1137 (1 lines)
+Category: BALL
+--------------------------------------------------------------------------------
+1137:     // Gọi từ CueBallController.Start(): bi cái mới sinh ra tự đăng ký và nhận lại bi đang chọn
+
+--------------------------------------------------------------------------------
+BLOCK 225/228
+Lines: 1150-1152 (3 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1150:     // ================================
+1151:     // 🐞 DEBUG: ghi log + hiện kết quả chạm trên màn hình
+1152:     // ================================
+
+--------------------------------------------------------------------------------
+BLOCK 226/228
+Lines: 1176-1176 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1176:         // Co giãn theo độ phân giải (thiết kế theo 1080p)
+
+--------------------------------------------------------------------------------
+BLOCK 227/228
+Lines: 1180-1180 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1180:         // 1) Kết quả lần chạm gần nhất (góc trên trái, 4 giây)
+
+--------------------------------------------------------------------------------
+BLOCK 228/228
+Lines: 1188-1188 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+1188:         // 2) Trạng thái bi đang chọn + vòng hiển thị (góc dưới trái, luôn hiện)
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/CueBall/BallInventoryManager.cs
+================================================================================

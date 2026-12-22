@@ -113,33 +113,18 @@ public class BallHealthHUD : MonoBehaviour
     [Tooltip("Dịch thêm (Y âm = thấp xuống)")]
     public Vector2 clearedNudge = new Vector2(0f, -2f);
 
-    // ================= LIFECYCLE =================
     void Awake()
     {
-        if (pocket == null) pocket = FindFirstObjectByType<PocketTowPs>();
+        if (pocket == null) pocket = GameServices.PocketTowPs;
         ResolveContainer();
     }
 
     void OnEnable()
     {
-        //if (pocket == null)
-        //{
-        //    Debug.LogError($"{Tag} Không tìm thấy PocketTowPs!");
-        //    return;
-        //}
 
-        //if (pocket.gameMode != PocketTowPs.PoolGameMode.EightBall)
-        //{
-        //    Debug.Log($"{Tag} Không phải chế độ 8 bi -> HUD máu không chạy");
-        //    return;
-        //}
 
-        //if (!RegisterOwners()) return;
 
-        //pocket.OnGroupAssigned += Rebuild;
-        //subscribed = true;
 
-        //if (pocket.groupAssigned) Rebuild();
 
         if (pocket == null)
         {
@@ -164,11 +149,7 @@ public class BallHealthHUD : MonoBehaviour
 
     void OnDisable()
     {
-        //if (subscribed && pocket != null) pocket.OnGroupAssigned -= Rebuild;
-        //subscribed = false;
 
-        //if (byIndex.TryGetValue(playerIndex, out var a) && a == this) byIndex.Remove(playerIndex);
-        //if (container != null && byContainer.TryGetValue(container, out var b) && b == this) byContainer.Remove(container);
 
         if (subscribed && pocket != null)
         {
@@ -181,7 +162,6 @@ public class BallHealthHUD : MonoBehaviour
         if (container != null && byContainer.TryGetValue(container, out var b) && b == this) byContainer.Remove(container);
     }
 
-    // ================= SETUP CHECKS =================
     void ResolveContainer()
     {
         RectTransform self = transform as RectTransform;
@@ -214,40 +194,15 @@ public class BallHealthHUD : MonoBehaviour
         return true;
     }
 
-    // ================= PLACEMENT =================
     void ApplyPlacement(int forceCount = -1)
     {
-        //if (!autoPlace || container == null) return;
 
-        //int n = forceCount >= 0 ? forceCount : groupSlots.Count + (eightSlot != null ? 1 : 0);
-        //float w = n * slotWidth + Mathf.Max(0, n - 1) * spacing;
-        //float h = iconSize + gap + barHeight;
 
-        //container.localScale = Vector3.one;
-        //container.localRotation = Quaternion.identity;
-        //container.pivot = selfPoint;
-        //container.sizeDelta = new Vector2(w, h);
 
-        //if (alignTo != null)
-        //{
-        //    Canvas.ForceUpdateCanvases();
-        //    container.anchorMin = container.anchorMax = new Vector2(0.5f, 0.5f);
-        //    PlaceOnTarget();
-        //}
         //else
-        //{
-        //    container.anchorMin = container.anchorMax = targetPoint;
-        //    container.anchoredPosition = nudge;
-        //}
 
-        //LayoutElement le = container.GetComponent<LayoutElement>();
-        //if (le == null) le = container.gameObject.AddComponent<LayoutElement>();
-        //le.ignoreLayout = true;
 
-        //if (container.parent != transform)
-        //    Debug.LogWarning($"{Tag} Container '{container.name}' đang nằm dưới '{container.parent.name}', KHÔNG phải con trực tiếp của '{name}'.");
 
-        //Debug.Log($"{Tag} Đặt vị trí: size={w:0}x{h:0} | mốc='{(alignTo != null ? alignTo.name : "cha: " + container.parent.name)}'");
 
         if (!autoPlace || container == null) return;
 
@@ -293,14 +248,7 @@ public class BallHealthHUD : MonoBehaviour
 
     void PlaceOnTarget()
     {
-        //alignTo.GetWorldCorners(corners); // 0 = dưới-trái, 2 = trên-phải
-        //Vector3 world = new Vector3(
-        //    Mathf.Lerp(corners[0].x, corners[2].x, targetPoint.x),
-        //    Mathf.Lerp(corners[0].y, corners[2].y, targetPoint.y),
-        //    corners[0].z);
 
-        //container.position = world;
-        //container.anchoredPosition += nudge;
 
         bool single = UseClearedPlacement;
         RectTransform target = single ? clearedAnchor : alignTo;
@@ -319,9 +267,6 @@ public class BallHealthHUD : MonoBehaviour
 
     void LateUpdate()
     {
-        //if (!autoPlace || !liveFollow || alignTo == null || container == null) return;
-        //if (groupSlots.Count == 0 && eightSlot == null) return;
-        //PlaceOnTarget();
 
         if (!autoPlace || !liveFollow || container == null) return;
         if (CurrentTarget == null) return;
@@ -347,70 +292,24 @@ public class BallHealthHUD : MonoBehaviour
         Debug.Log($"{Tag} Đã áp dụng vị trí preview. Nhấn Ctrl+S để lưu scene.");
     }
 
-    // ================= BUILD =================
     [ContextMenu("Force Rebuild")]
     void Rebuild()
     {
-        //if (!isActiveAndEnabled) return;
 
-        //ClearSlots();
 
-        //string group = pocket.GetPlayerGroup(playerIndex);
         //if (string.IsNullOrEmpty(group))
-        //{
-        //    Debug.Log($"{Tag} Chưa có nhóm, chưa build");
-        //    return;
-        //}
 
-        //EnsureLayout();
 
-        //BallNo[] all = FindObjectsByType<BallNo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        //List<BallNo> list = new List<BallNo>();
 
         //foreach (BallNo b in all)
-        //{
-        //    if (b.isCueBall) continue;
-        //    int n = b.ballNumber;
-        //    bool inGroup = group == "SOLID" ? (n >= 1 && n <= 7) : (n >= 9 && n <= 15);
-        //    if (inGroup || n == 8) list.Add(b);
-        //}
 
-        //list.Sort((x, y) =>
-        //{
-        //    int kx = x.ballNumber == 8 ? 99 : x.ballNumber;
-        //    int ky = y.ballNumber == 8 ? 99 : y.ballNumber;
-        //    return kx.CompareTo(ky);
-        //});
 
         //foreach (BallNo b in list)
-        //{
-        //    BallHealth hp = b.GetComponent<BallHealth>();
-        //    if (hp == null)
-        //    {
-        //        Debug.LogWarning($"{Tag} Bi {b.ballNumber} không có BallHealth -> bỏ qua");
-        //        continue;
-        //    }
 
-        //    Slot s = CreateSlot(b, hp);
-        //    if (b.ballNumber == 8) eightSlot = s;
-        //    else groupSlots.Add(s);
-        //}
 
-        //string built = "";
-        //foreach (Slot sl in groupSlots) built += sl.ball.ballNumber + " ";
-        //if (eightSlot != null) built += "8";
-        //Debug.Log($"{Tag} Slot đã tạo: [{built.Trim()}]");
 
-        //if (groupSlots.Count < 7)
-        //    Debug.LogWarning($"{Tag} Chỉ tạo được {groupSlots.Count}/7 slot nhóm {group}. Có bi bị thiếu BallNo/BallHealth hoặc đã bị Destroy trước khi gán nhóm.");
-        //if (eightSlot == null)
-        //    Debug.LogWarning($"{Tag} KHÔNG có slot bi 8. Kiểm tra bi 8 có BallNo.ballNumber = 8 và có component BallHealth.");
 
-        //ApplyPlacement();
-        //LayoutRebuilder.ForceRebuildLayoutImmediate(container);
-        //RefreshStates();
 
-        //Debug.Log($"<color=cyan>{Tag} Build xong nhóm {group}: {groupSlots.Count} bi + bi 8 {(eightSlot != null ? "CÓ" : "KHÔNG CÓ")} | container='{container.name}'</color>");
 
         if (!isActiveAndEnabled) return;
 
@@ -425,14 +324,11 @@ public class BallHealthHUD : MonoBehaviour
 
         EnsureLayout();
 
-        BallNo[] all = FindObjectsByType<BallNo>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         List<BallNo> list = new List<BallNo>();
-
-        foreach (BallNo b in all)
+        foreach (BallNo b in BallRegistry.All)
         {
             if (b.isCueBall) continue;
 
-            // Bi của người chơi này (đã tính bi convert) + bi 8
             if (b.ballNumber == 8 || pocket.GetBallOwner(b) == playerIndex)
                 list.Add(b);
         }
@@ -471,7 +367,6 @@ public class BallHealthHUD : MonoBehaviour
         Debug.Log($"<color=cyan>{Tag} Build xong nhóm {group}: {groupSlots.Count} bi + bi 8 {(eightSlot != null ? "CÓ" : "KHÔNG CÓ")} | container='{container.name}'</color>");
     }
 
-    // Thứ tự: bi gốc theo số -> bi convert (cuối) -> bi 8 (cuối cùng)
     static int SortKey(BallNo b)
     {
         if (b.ballNumber == 8) return 99;
@@ -486,11 +381,6 @@ public class BallHealthHUD : MonoBehaviour
 
     void ClearSlots()
     {
-        //foreach (Slot s in groupSlots) if (s.root != null) Destroy(s.root);
-        //if (eightSlot != null && eightSlot.root != null) Destroy(eightSlot.root);
-        //groupSlots.Clear();
-        //eightSlot = null;
-        //isCleared = false;
 
         foreach (Slot s in groupSlots) RemoveSlot(s);
         if (eightSlot != null) RemoveSlot(eightSlot);
@@ -566,8 +456,6 @@ public class BallHealthHUD : MonoBehaviour
         GameObject iconGO = new GameObject("Icon", typeof(RectTransform));
         iconGO.transform.SetParent(root.transform, false);
         RectTransform ir = iconGO.GetComponent<RectTransform>();
-        //ir.anchorMin = ir.anchorMax = new Vector2(0.5f, 1f);
-        //ir.pivot = new Vector2(0.5f, 1f);
 
         float iy = numberBelowBar ? 0f : 1f;
         ir.anchorMin = ir.anchorMax = new Vector2(0.5f, iy);
@@ -599,9 +487,6 @@ public class BallHealthHUD : MonoBehaviour
         GameObject barGO = new GameObject("Bar", typeof(RectTransform), typeof(Image));
         barGO.transform.SetParent(root.transform, false);
         RectTransform br = barGO.GetComponent<RectTransform>();
-        //br.anchorMin = new Vector2(0f, 0f);
-        //br.anchorMax = new Vector2(1f, 0f);
-        //br.pivot = new Vector2(0.5f, 0f);
         float by = numberBelowBar ? 1f : 0f;
         br.anchorMin = new Vector2(0f, by);
         br.anchorMax = new Vector2(1f, by);
@@ -624,14 +509,6 @@ public class BallHealthHUD : MonoBehaviour
         fi.raycastTarget = false;
 
         //return new Slot
-        //{
-        //    ball = ball,
-        //    health = hp,
-        //    root = root,
-        //    group = cg,
-        //    fill = fr,
-        //    fillImage = fi,
-        //    shown = 1f
         //};
 
         bool aliveNow = ball.gameObject.activeInHierarchy;
@@ -650,7 +527,6 @@ public class BallHealthHUD : MonoBehaviour
         };
     }
 
-    // ================= UPDATE =================
     void Update()
     {
         if (groupSlots.Count == 0 && eightSlot == null) return;
@@ -676,7 +552,6 @@ public class BallHealthHUD : MonoBehaviour
             : 0f;
 
         s.shown = Mathf.Lerp(s.shown, p, k);
-        //s.fill.anchorMax = new Vector2(s.shown, 1f);
 
         if (mirrorFill)
         {
@@ -701,32 +576,13 @@ public class BallHealthHUD : MonoBehaviour
 
     void RefreshStates()
     {
-        //bool groupAlive = false;
         //foreach (Slot s in groupSlots)
-        //    if (IsAlive(s)) { groupAlive = true; break; }
 
-        //// đã hết bi nhóm (chỉ tính khi đã build được slot nhóm)
-        //bool cleared = groupSlots.Count > 0 && !groupAlive;
 
         //foreach (Slot s in groupSlots)
-        //{
-        //    bool alive = IsAlive(s);
-        //    bool visible = alwaysShowAllSlots || alive || !hideDeadSlots;
-        //    if (cleared && hideGroupWhenCleared) visible = false;   // hết bi -> ẩn hết, chỉ còn bi 8
-        //    ApplyState(s, alive, visible, alive ? 1f : deadAlpha);
-        //}
 
-        //if (eightSlot != null)
-        //{
-        //    bool alive = IsAlive(eightSlot);
 
-        //    // tick Show Locked Eight = luôn hiện (mờ tới khi mở khoá); bỏ tick = chỉ hiện khi đã hết bi nhóm
-        //    bool visible = showLockedEight || cleared;
-        //    if (!alive && hideDeadSlots) visible = false;
 
-        //    float alpha = !alive ? deadAlpha : (cleared ? 1f : lockedAlpha);
-        //    ApplyState(eightSlot, alive, visible, alpha);
-        //}
 
         bool groupAlive = false;
         foreach (Slot s in groupSlots)
@@ -751,7 +607,6 @@ public class BallHealthHUD : MonoBehaviour
             ApplyState(eightSlot, alive, visible, alpha);
         }
 
-        // trạng thái "hết bi nhóm" vừa đổi -> đặt lại vị trí container
         if (cleared != isCleared)
         {
             isCleared = cleared;
@@ -762,7 +617,6 @@ public class BallHealthHUD : MonoBehaviour
 
     static bool IsAlive(Slot s)
     {
-        //return s.ball != null && s.ball.gameObject.activeInHierarchy;
         if (s.ball == null || !s.ball.gameObject.activeInHierarchy) return false;
         return s.health == null || !s.health.IsDead;
     }

@@ -38,14 +38,13 @@ public class SkillPhaseHighlight : MonoBehaviour
     private bool phaseOn1, phaseOn2;
     private readonly Vector3[] corners = new Vector3[4];
 
-    // ================================================================
     private void Awake()
     {
-        if (manager == null) manager = FindFirstObjectByType<SkillSelectionManager>();
+        if (manager == null) manager = SkillSelectionManager.Instance;
         if (manager == null) Debug.LogError("[SkillPhase] Không tìm thấy SkillSelectionManager!");
 
         if (pocket == null && manager != null) pocket = manager.pocket;
-        if (pocket == null) pocket = FindFirstObjectByType<PocketTowPs>();
+        if (pocket == null) pocket = GameServices.PocketTowPs;
         if (pocket == null) Debug.LogError("[SkillPhase] Không tìm thấy PocketTowPs!");
 
         if (pocket != null)
@@ -88,7 +87,6 @@ public class SkillPhaseHighlight : MonoBehaviour
         s.interactable = false;
     }
 
-    // Cảnh báo nếu thanh đỏ nằm TRONG object của thanh highlight gốc (sẽ bị ẩn theo khi PocketTowPs bật/tắt nó)
     private static void CheckPlacement(Slider red, Slider normal, string label)
     {
         if (red == null || normal == null) return;
@@ -108,31 +106,20 @@ public class SkillPhaseHighlight : MonoBehaviour
         if (avatarHighlight2 != null) avatarHighlight2.SetActive(false);
     }
 
-    // ================================================================
     private void LateUpdate()
     {
         if (manager == null) return;
 
-        SkillSelectionManager.State st = manager.CurrentState;
-        //bool phase = st == SkillSelectionManager.State.Ready || st == SkillSelectionManager.State.Targeting;
-        //int owner = phase ? manager.ReadyPlayer : 0;
+        SkillSelectionState.State st = manager.CurrentState;
 
-        // Phần thời gian còn lại của giai đoạn dùng skill (1 -> 0)
-        //float frac = 1f;
         //if (phase)
-        //{
-        //    if (st == SkillSelectionManager.State.Ready)
-        //        frac = manager.readyDuration > 0f ? Mathf.Clamp01(manager.ReadyTimeLeft / manager.readyDuration) : 1f;
         //    else
-        //        frac = manager.targetingDuration > 0f ? Mathf.Clamp01(manager.TargetingTimeLeft / manager.targetingDuration) : 1f;
-        //}
 
-        bool phase = st == SkillSelectionManager.State.Ready
-                 || st == SkillSelectionManager.State.Targeting
-                 || st == SkillSelectionManager.State.Performing;
+        bool phase = st == SkillSelectionState.State.Ready
+                 || st == SkillSelectionState.State.Targeting
+                 || st == SkillSelectionState.State.Performing;
         int owner = phase ? manager.ReadyPlayer : 0;
 
-        // Phần thời gian còn lại của giai đoạn dùng skill (1 -> 0)
         float frac = 1f;
         if (phase)
         {
@@ -161,7 +148,6 @@ public class SkillPhaseHighlight : MonoBehaviour
         GameObject avatar = player == 1 ? avatarHighlight1 : avatarHighlight2;
         bool wasOn = player == 1 ? phaseOn1 : phaseOn2;
 
-        // Đang bật: cập nhật giá trị và bám lại vị trí mỗi frame (phòng HUD đổi kích thước / vị trí)
         RectTransform bar = null;
         if (on && red != null)
         {
@@ -201,7 +187,6 @@ public class SkillPhaseHighlight : MonoBehaviour
         return normal.transform as RectTransform;
     }
 
-    // Đưa thanh đỏ trùng tâm + kích thước (theo màn hình) với target, bất kể 2 bên khác cha / anchor / scale
     private void SnapTo(RectTransform rt, RectTransform target)
     {
         if (rt == null || target == null) return;
@@ -224,21 +209,16 @@ public class SkillPhaseHighlight : MonoBehaviour
         rt.sizeDelta = size;
     }
 
-    // Đồng hồ lượt đang đóng băng thì thanh xanh + số giữa HUD của người có lượt hiện đúng mức đồng hồ (đầy)
-    private void SyncNormalDisplay(SkillSelectionManager.State st)
+    private void SyncNormalDisplay(SkillSelectionState.State st)
     {
         if (!syncNormalSliderWhileFrozen || pocket == null || pocket.totalTimeInput <= 0f) return;
 
-        //bool frozen = st == SkillSelectionManager.State.Delay
-        //           || st == SkillSelectionManager.State.Selecting
-        //           || st == SkillSelectionManager.State.Ready
-        //           || st == SkillSelectionManager.State.Targeting;
 
-        bool frozen = st == SkillSelectionManager.State.Delay
-                   || st == SkillSelectionManager.State.Selecting
-                   || st == SkillSelectionManager.State.Ready
-                   || st == SkillSelectionManager.State.Targeting
-                   || st == SkillSelectionManager.State.Performing;
+        bool frozen = st == SkillSelectionState.State.Delay
+                   || st == SkillSelectionState.State.Selecting
+                   || st == SkillSelectionState.State.Ready
+                   || st == SkillSelectionState.State.Targeting
+                   || st == SkillSelectionState.State.Performing;
 
         if (!frozen) return;
 
@@ -250,7 +230,6 @@ public class SkillPhaseHighlight : MonoBehaviour
             pocket.totalTimetext.text = string.Format("{0:00}", Mathf.Clamp(Mathf.FloorToInt(pocket.timeRemaining), 0, 99));
     }
 
-    // ================================================================
     private static string FirstInactiveAncestor(Transform t)
     {
         while (t != null)

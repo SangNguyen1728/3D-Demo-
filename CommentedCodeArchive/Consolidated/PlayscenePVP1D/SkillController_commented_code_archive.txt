@@ -1,0 +1,176 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/PlayscenePVP1D/SkillController.cs
+Total blocks: 20
+Total commented lines: 44
+Generated: 2026-12-22T02:03:27.962Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/20
+Lines: 6-9 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+6:     //[Header("Text hiển thị tên skill — kéo Text (TMP) con của từng nút vào đây")]
+   7:     //public TMP_Text skill1Label;
+   8:     //public TMP_Text skill2Label;
+   9:     //public TMP_Text skill3Label;
+
+--------------------------------------------------------------------------------
+BLOCK 2/20
+Lines: 11-11 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+11:     //private CueStickController cueStick;
+
+--------------------------------------------------------------------------------
+BLOCK 3/20
+Lines: 13-13 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+13:     //void Start()
+
+--------------------------------------------------------------------------------
+BLOCK 4/20
+Lines: 15-16 (2 lines)
+Category: LOOKUP
+--------------------------------------------------------------------------------
+15:     //    cueStick = FindFirstObjectByType<CueStickController>();
+  16:     //    UpdateSkillLabels();
+
+--------------------------------------------------------------------------------
+BLOCK 5/20
+Lines: 19-19 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+19:     //private void UpdateSkillLabels()
+
+--------------------------------------------------------------------------------
+BLOCK 6/20
+Lines: 21-22 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+21:     //    PlayerSkillController controller = FindFirstObjectByType<PlayerSkillController>();
+  22:     //    if (controller == null || controller.loadout == null)
+
+--------------------------------------------------------------------------------
+BLOCK 7/20
+Lines: 24-25 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+24:     //        Debug.LogWarning("[SkillController] Không tìm thấy loadout để cập nhật tên skill!");
+  25:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 8/20
+Lines: 28-29 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+28:     //    if (skill1Label != null)
+  29:     //        skill1Label.text = controller.loadout.slot1 != null ? controller.loadout.slot1.skillName : "—";
+
+--------------------------------------------------------------------------------
+BLOCK 9/20
+Lines: 31-32 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+31:     //    if (skill2Label != null)
+  32:     //        skill2Label.text = controller.loadout.slot2 != null ? controller.loadout.slot2.skillName : "—";
+
+--------------------------------------------------------------------------------
+BLOCK 10/20
+Lines: 34-35 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+34:     //    if (skill3Label != null)
+  35:     //        skill3Label.text = controller.loadout.slot3 != null ? controller.loadout.slot3.skillName : "—";
+
+--------------------------------------------------------------------------------
+BLOCK 11/20
+Lines: 37-38 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+37:     //    Debug.Log($"[SkillController] Đã cập nhật tên nút: " +
+  38:     //        $"{controller.loadout.slot1?.skillName}, {controller.loadout.slot2?.skillName}, {controller.loadout.slot3?.skillName}");
+
+--------------------------------------------------------------------------------
+BLOCK 12/20
+Lines: 41-41 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+41:     //public void UI_ActivateSkill1()
+
+--------------------------------------------------------------------------------
+BLOCK 13/20
+Lines: 43-47 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+43:     //    Debug.Log("CLICK SKILL 1");
+  44:     //    if (CanUseSkill())
+  45:     //        GlaszekManager.Instance.UseSkill1();
+  46:     //    else
+  47:     //        Debug.LogWarning("Không thể dùng skill!");
+
+--------------------------------------------------------------------------------
+BLOCK 14/20
+Lines: 50-50 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+50:     //public void UI_ActivateSkill2()
+
+--------------------------------------------------------------------------------
+BLOCK 15/20
+Lines: 52-56 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+52:     //    Debug.Log("CLICK SKILL 2");
+  53:     //    if (CanUseSkill())
+  54:     //        GlaszekManager.Instance.UseSkill2();
+  55:     //    else
+  56:     //        Debug.LogWarning("Không thể dùng skill!");
+
+--------------------------------------------------------------------------------
+BLOCK 16/20
+Lines: 59-59 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+59:     //public void UI_ActivateSkill3()
+
+--------------------------------------------------------------------------------
+BLOCK 17/20
+Lines: 61-65 (5 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+61:     //    Debug.Log("CLICK SKILL 3");
+  62:     //    if (CanUseSkill())
+  63:     //        GlaszekManager.Instance.UseSkill3();
+  64:     //    else
+  65:     //        Debug.LogWarning("Không thể dùng skill!");
+
+--------------------------------------------------------------------------------
+BLOCK 18/20
+Lines: 68-68 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+68:     //private bool CanUseSkill()
+
+--------------------------------------------------------------------------------
+BLOCK 19/20
+Lines: 70-70 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+70:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 20/20
+Lines: 90-92 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+90:         // Tạm thời hiển thị tên skill của Player1 (chọn từ HomeScene).
+  91:         // Nếu muốn tên đổi theo lượt (Player1/Player2 dùng loadout khác nhau),
+  92:         // gọi lại hàm này mỗi khi currentPlayer đổi.
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/PlayscenePVP1D/SkillController.cs
+================================================================================

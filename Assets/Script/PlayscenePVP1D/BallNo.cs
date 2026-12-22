@@ -30,6 +30,23 @@ public class BallNo : MonoBehaviour
 
         isEightBall =
             ballNumber == 8;
+
+        BallRegistry.Register(this);
+    }
+
+    private void OnDestroy()
+    {
+        BallRegistry.Unregister(this);
+    }
+
+    private void OnEnable()
+    {
+        BallRegistry.OnBallActivated(this);
+    }
+
+    private void OnDisable()
+    {
+        BallRegistry.OnBallDeactivated(this);
     }
 
     public bool IsTargetBall(int target)

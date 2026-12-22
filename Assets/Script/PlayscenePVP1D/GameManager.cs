@@ -51,7 +51,6 @@ public class GameManager : MonoBehaviour
         if (cueStickController == null)
             cueStickController = GetComponent<CueStickController>();
 
-        // ===== DEFAULT (GIỮ NGUYÊN) =====
         pausePanel.SetActive(false);
         backGround.SetActive(false);
         backButton.SetActive(false);
@@ -85,7 +84,6 @@ public class GameManager : MonoBehaviour
 
         // nếu bạn có panel HUD thì bật ở đây
         // ví dụ:
-        // if(hudPanel) hudPanel.SetActive(true);
 
         // đảm bảo win panel đang tắt
         if (winPanel != null)
@@ -284,11 +282,6 @@ public class GameManager : MonoBehaviour
 
     public void OnUpperUIButtonClicked()
     {
-        //if (cueStickController == null || UpperUIAnimator == null)
-        //{
-        //    Debug.LogError("Thiếu Animator hoặc CueStickController trên GameManager!");
-        //    return;
-        //}
 
         if (!cueStickController.isOnTopCameraActive)
         {
@@ -370,20 +363,9 @@ public class GameManager : MonoBehaviour
 
     public void OnRestartButtonClicked()
     {
-        //Debug.Log("[GameManager] Restart trận đấu");
-        //Time.timeScale = 1f; // đảm bảo không bị kẹt pause khi load lại
-
-        //string currentScene = SceneManager.GetActiveScene().name;
-        //SceneLoader.Instance.LoadScene(currentScene);
 
 
-        //Debug.Log("[GameManager] Yêu cầu xác nhận Restart");
-        //if (restartConfirmPanel != null)
-        //{
-        //    restartConfirmPanel.SetActive(true);
-        //    if (restartConfirmPanelAnim != null)
-        //        restartConfirmPanelAnim.SetBool("IsGoBack", false); // hiện ra
-        //}
+
 
         Debug.Log("[GameManager] Yêu cầu xác nhận Restart");
         if (restartConfirmPanel != null)
@@ -392,19 +374,9 @@ public class GameManager : MonoBehaviour
 
     public void OnMainHomeButtonClicked()
     {
-        //Debug.Log("[GameManager] Quay về Home");
-        //Time.timeScale = 1f;
-
-        //SceneLoader.Instance.LoadScene("HomeScene");
 
 
-        //Debug.Log("[GameManager] Yêu cầu xác nhận về Home");
-        //if (homeConfirmPanel != null)
-        //{
-        //    homeConfirmPanel.SetActive(true);
-        //    if (homeConfirmPanelAnim != null)
-        //        homeConfirmPanelAnim.SetBool("IsGoBack", false); // hiện ra
-        //}
+
 
         Debug.Log("[GameManager] Yêu cầu xác nhận về Home");
         if (homeConfirmPanel != null)
@@ -422,10 +394,6 @@ public class GameManager : MonoBehaviour
 
     public void OnCancelRestart()
     {
-        //Debug.Log("[GameManager] Hủy Restart");
-        //if (restartConfirmPanelAnim != null)
-        //    restartConfirmPanelAnim.SetBool("IsGoBack", true); // chạy animation ẩn đi
-        //StartCoroutine(DeactivateAfterDelay(restartConfirmPanel, 0.35f));
 
         Debug.Log("[GameManager] Hủy Restart");
         if (restartConfirmPanel != null)
@@ -442,10 +410,6 @@ public class GameManager : MonoBehaviour
 
     public void OnCancelMainHome()
     {
-        //Debug.Log("[GameManager] Hủy về Home");
-        //if (homeConfirmPanelAnim != null)
-        //    homeConfirmPanelAnim.SetBool("IsGoBack", true); // chạy animation ẩn đi
-        //StartCoroutine(DeactivateAfterDelay(homeConfirmPanel, 0.35f));
 
         Debug.Log("[GameManager] Hủy về Home");
         if (homeConfirmPanel != null)

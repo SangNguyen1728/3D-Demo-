@@ -46,13 +46,13 @@ public class Aiming : MonoBehaviour
         dangerousCircles.Clear();
         ballObjects.Clear();
 
-        Rigidbody[] rigidbodies = FindObjectsOfType<Rigidbody>();
-
-        for(int i  = 0; i < rigidbodies.Length; i++)
+        foreach (BallNo ball in BallRegistry.Active)
         {
-            GameObject ball = rigidbodies[i].gameObject;
-            ballObjects.Add(ball);
-            Vector2 ballCenter2D = To2D(ball.transform.position);
+            if (ball == null || !ball.gameObject.activeInHierarchy) continue;
+
+            GameObject ballObj = ball.gameObject;
+            ballObjects.Add(ballObj);
+            Vector2 ballCenter2D = To2D(ballObj.transform.position);
             float radius = cueBallRadius * 2;
 
             Circle ballCircle = new Circle(ballCenter2D, radius);
@@ -143,11 +143,6 @@ public class Aiming : MonoBehaviour
                         Vector2 cueBallDirection = (aimDirection2D + cueBallPotentialDirection).magnitude > (aimDirection2D - cueBallPotentialDirection).magnitude ? cueBallPotentialDirection : -cueBallPotentialDirection;
                         cueBallDirection.Normalize();
 
-                        //Vector2 impactNormal = (new Vector2(closestBallCollider.bounds.center.x, closestBallCollider.bounds.center.z) - new Vector2(hitpoint.x, hitpoint.z)).normalized;
-                        //Vector2 targetBallDirection = impactNormal;
-                        //Vector2 incomingVector = aimDirection2D.normalized;
-                        //Vector2 cueBallDirections = incomingVector - Vector2.Dot(incomingVector, targetBallDirection) * targetBallDirection;
-                        //cueBallDirections.Normalize();
                         Vector2 targetBallDirection = - (new Vector2(hitpoint.x, hitpoint.z) - new Vector2(closestBallCollider.bounds.center.x, closestBallCollider.bounds.center.z)).normalized;
 
                         UpdateAimVisualizeComponent(hitpoint, closestBallCollider.bounds.center, cueBallDirection, targetBallDirection);

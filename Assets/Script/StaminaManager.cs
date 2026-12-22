@@ -23,7 +23,6 @@ public class StaminaManager : MonoBehaviour
 
     private void Start()
     {
-        //currentStamina = maxStamina;
         currentStamina = 0f;
         UpdateUI();
     }

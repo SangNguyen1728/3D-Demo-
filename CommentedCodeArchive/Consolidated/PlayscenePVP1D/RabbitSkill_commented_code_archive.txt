@@ -1,0 +1,186 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/PlayscenePVP1D/Beelzita/RabbitSkill.cs
+Total blocks: 21
+Total commented lines: 48
+Generated: 2026-12-22T02:03:27.961Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/21
+Lines: 7-7 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+7:     //public override void Activate(GameObject player, GlaszekManager manager)
+
+--------------------------------------------------------------------------------
+BLOCK 2/21
+Lines: 9-12 (4 lines)
+Category: LOOKUP
+--------------------------------------------------------------------------------
+9:     //    // Rabbit luôn đặt trong vùng tam giác rack, không phải edge
+  10:     //    bool isEdge = false;
+  11:     //    GameObject hole = manager.ActivateHole(isEdge, false);
+  12:     //    HoleLogic logic = hole.GetComponent<HoleLogic>();
+
+--------------------------------------------------------------------------------
+BLOCK 3/21
+Lines: 14-15 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+14:     //    // 2.0 — Thỏ: bi neutral, 3 lượt, chỉ trong tam giác
+  15:     //    if (skillID == 14)
+
+--------------------------------------------------------------------------------
+BLOCK 4/21
+Lines: 17-20 (4 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+17:     //        logic.Init(true, false, 0f, 1, 3);
+  18:     //        logic.ownerSkillID = skillID;
+  19:     //        logic.SetPlacementZone(PlacementZone.RackTriangle);
+  20:     //        Debug.Log("[Thỏ 2.0] Bi neutral, 3 lượt, tam giác rack");
+
+--------------------------------------------------------------------------------
+BLOCK 5/21
+Lines: 22-23 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+22:     //    // 2.1 — Thỏ Tơ: 1000HP, vào lỗ nổi lại -300HP, miễn địch
+  23:     //    else if (skillID == 15)
+
+--------------------------------------------------------------------------------
+BLOCK 6/21
+Lines: 25-30 (6 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+25:     //        logic.Init(false, true, 1000f, 1, 1);
+  26:     //        logic.ownerSkillID = skillID;
+  27:     //        logic.SetPlacementZone(PlacementZone.RackTriangle);
+  28:     //        logic.SetRespawnOnHit(true, 300f);
+  29:     //        logic.SetImmuneToEnemy(true);
+  30:     //        Debug.Log("[Thỏ Tơ 2.1] 1000HP, nổi lại -300HP, miễn địch");
+
+--------------------------------------------------------------------------------
+BLOCK 7/21
+Lines: 32-33 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+32:     //    // 2.2 — Thỏ Già: 1000HP, vào lỗ → địch đặt lại trong tam giác -300HP
+  33:     //    else if (skillID == 16)
+
+--------------------------------------------------------------------------------
+BLOCK 8/21
+Lines: 35-38 (4 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+35:     //        logic.Init(false, true, 1000f, 1, 1);
+  36:     //        logic.ownerSkillID = skillID;
+  37:     //        logic.SetPlacementZone(PlacementZone.RackTriangle);
+  38:     //        logic.onBallEntered = () =>
+
+--------------------------------------------------------------------------------
+BLOCK 9/21
+Lines: 40-42 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+40:     //            Debug.Log("[Thỏ Già 2.2] Địch đặt lại bi trong tam giác, -300HP");
+  41:     //            // TODO: trigger cho phép địch đặt lại bi
+  42:     //            // EnemyReplaceController.Instance.TriggerReplace(300f);
+
+--------------------------------------------------------------------------------
+BLOCK 10/21
+Lines: 46-46 (1 lines)
+Category: COROUTINE
+--------------------------------------------------------------------------------
+46:     //    manager.StartCoroutine(WaitPlacementDone());
+
+--------------------------------------------------------------------------------
+BLOCK 11/21
+Lines: 49-49 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+49:     //private IEnumerator WaitPlacementDone()
+
+--------------------------------------------------------------------------------
+BLOCK 12/21
+Lines: 51-51 (1 lines)
+Category: COROUTINE
+--------------------------------------------------------------------------------
+51:     //    yield return new WaitUntil(() => !HolePlacementController.Instance.IsPlacing);
+
+--------------------------------------------------------------------------------
+BLOCK 13/21
+Lines: 54-54 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+54:     //public override void OnTurnEnd(GlaszekManager manager)
+
+--------------------------------------------------------------------------------
+BLOCK 14/21
+Lines: 56-57 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+56:     //    HoleLogic logic = FindActiveHoleBySkillID(skillID);
+  57:     //    if (logic == null) return;
+
+--------------------------------------------------------------------------------
+BLOCK 15/21
+Lines: 59-59 (1 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+59:     //    logic.ReduceTurn();
+
+--------------------------------------------------------------------------------
+BLOCK 16/21
+Lines: 61-62 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+61:     //    if (logic.IsExpired() || logic.IsCompleted())
+  62:     //        manager.DisableHoleAfterDelay(logic.gameObject, 5f);
+
+--------------------------------------------------------------------------------
+BLOCK 17/21
+Lines: 65-65 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+65:     //private HoleLogic FindActiveHoleBySkillID(int id)
+
+--------------------------------------------------------------------------------
+BLOCK 18/21
+Lines: 67-70 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+67:     //    foreach (var h in Object.FindObjectsOfType<HoleLogic>())
+  68:     //        if (h.gameObject.activeSelf && h.ownerSkillID == id)
+  69:     //            return h;
+  70:     //    return null;
+
+--------------------------------------------------------------------------------
+BLOCK 19/21
+Lines: 90-90 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+90:         // 2.0 — Thỏ: bi neutral, tồn tại 3 lượt, sau đó thành bi địch
+
+--------------------------------------------------------------------------------
+BLOCK 20/21
+Lines: 103-105 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+103:         // 2.1 — Thỏ Tơ: bi địch 1000HP
+ 104:         //        rớt lỗ → trừ 300HP + móc lên + đặt tự do
+ 105:         //        miễn sát thương từ người dùng skill
+
+--------------------------------------------------------------------------------
+BLOCK 21/21
+Lines: 118-119 (2 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+118:         // 2.2 — Thỏ Già: bi địch 1000HP
+ 119:         //        rớt lỗ → móc lên giữ HP (chỉ hạ bằng đánh hết máu)
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/PlayscenePVP1D/Beelzita/RabbitSkill.cs
+================================================================================

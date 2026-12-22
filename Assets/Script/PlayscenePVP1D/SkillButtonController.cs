@@ -60,7 +60,6 @@ public class SkillButtonController : MonoBehaviour
 
     private void HandleSlowMotionClick()
     {
-        // 1. Kiểm tra trạng thái đã dùng vĩnh viễn (chỉ dùng 1 lần)
         if (skillManager.IsSkillUsedPermanently)
         {
             Debug.Log("<color=red>SKILL BUTTON (SlowMo): Đã sử dụng vĩnh viễn, không thể dùng lại.</color>");
@@ -95,9 +94,6 @@ public class SkillButtonController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Cập nhật trạng thái nút và highlight (Chỉ dùng cho Slow Motion).
-    /// </summary>
     public void UpdateButtonState(bool isReady)
     {
         if (skillType != SkillType.SlowMotion) return;
@@ -116,68 +112,18 @@ public class SkillButtonController : MonoBehaviour
         skillButton.interactable = isReady;
         buttonBackground.color = isReady ? readyColor : usedColor;
     }
-    //public SkillSlowMotion skillManager;
 
-    //// Tham chiếu đến nút UI (tùy chọn, để quản lý trạng thái hiển thị/tương tác)
-    //private Button skillButton;
 
-    //// Start is called before the first frame update
     //void Start()
-    //{
-    //    // 1. Lấy component Button trên GameObject này
-    //    skillButton = GetComponent<Button>();
 
-    //    // 2. Kiểm tra lỗi nếu chưa gán Skill Manager
-    //    if (skillManager == null)
-    //    {
-    //        Debug.LogError("SKILL_BUTTON: Thiếu Skill Manager. Hãy gán SkillSlowMotion vào Script này.");
-    //        // Vô hiệu hóa nút để tránh lỗi runtime
-    //        if (skillButton != null) skillButton.interactable = false;
-    //    }
 
-    //    // 3. Đăng ký sự kiện Click của nút với hàm kích hoạt
-    //    if (skillButton != null)
-    //    {
-    //        // Bấm nút sẽ gọi hàm OnSkillButtonClicked
-    //        skillButton.onClick.AddListener(OnSkillButtonClicked);
-    //    }
-    //}
 
-    //// Hàm được gọi khi người chơi nhấn nút
     //public void OnSkillButtonClicked()
-    //{
-    //    // Kiểm tra xem có Skill Manager và liệu skill có sẵn sàng không
-    //    if (skillManager != null && skillManager.isSkillReadyToFire)
-    //    {
-    //        // ************ LOGIC QUAN TRỌNG ************
-    //        // Bắt đầu chuỗi kích hoạt skill ngay TẠI ĐÂY (trước khi đánh bi)
 
-    //        // 1. Kích hoạt Slow Motion (hoặc chuẩn bị trạng thái kích hoạt)
-    //        skillManager.TriggerSkill();
-    //        Debug.Log("SKILL_BUTTON: Nút được nhấn! Gọi TriggerSkill()!");
 
-    //        // 2. Cần thông báo cho CueStickController rằng skill ĐÃ được kích hoạt trong cú đánh này.
-    //        // (Bạn sẽ thêm biến/hàm public trong CueStickController ở bước 2)
 
-    //        // Vô hiệu hóa nút tạm thời sau khi nhấn nếu cần
-    //        if (skillButton != null) skillButton.interactable = false;
 
-    //        // Sau khi skill được sử dụng, nó sẽ được reset khi các bi dừng (logic đã có trong CueStickController)
-    //    }
     //    else
-    //    {
-    //        // Tùy chọn: Log lỗi hoặc hiển thị UI thông báo skill chưa sẵn sàng
-    //        Debug.Log("<color=red>SKILL_BUTTON: Skill chưa sẵn sàng hoặc đã được kích hoạt.</color>");
-    //    }
-    //}
 
-    //// Tùy chọn: Hàm để cập nhật trạng thái nút (gọi từ SkillSlowMotion khi trạng thái thay đổi)
     //public void UpdateButtonState(bool isReady)
-    //{
-    //    if (skillButton != null)
-    //    {
-    //        // Chỉ cho phép nhấn nếu bi đã dừng và skill sẵn sàng
-    //        skillButton.interactable = isReady;
-    //    }
-    //}
 }

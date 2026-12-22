@@ -1,0 +1,203 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/Saving/SaveManager.cs
+Total blocks: 25
+Total commented lines: 41
+Generated: 2026-12-22T02:03:27.963Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/25
+Lines: 7-7 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+7:     //public static SaveManager Instance;
+
+--------------------------------------------------------------------------------
+BLOCK 2/25
+Lines: 9-10 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+9:     //[Header("Cần gán: registry chứa toàn bộ CharacterSO")]
+  10:     //public CharacterRegistrySO characterRegistry;
+
+--------------------------------------------------------------------------------
+BLOCK 3/25
+Lines: 12-12 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+12:     //private string SavePath => Path.Combine(Application.persistentDataPath, "save_selection.json");
+
+--------------------------------------------------------------------------------
+BLOCK 4/25
+Lines: 14-14 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+14:     //private void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 5/25
+Lines: 16-16 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+16:     //    if (Instance == null)
+
+--------------------------------------------------------------------------------
+BLOCK 6/25
+Lines: 18-19 (2 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+18:     //        Instance = this;
+  19:     //        DontDestroyOnLoad(gameObject);
+
+--------------------------------------------------------------------------------
+BLOCK 7/25
+Lines: 21-21 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+21:     //    else
+
+--------------------------------------------------------------------------------
+BLOCK 8/25
+Lines: 23-23 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+23:     //        Destroy(gameObject);
+
+--------------------------------------------------------------------------------
+BLOCK 9/25
+Lines: 27-27 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+27:     //public void SaveCurrentSelection()
+
+--------------------------------------------------------------------------------
+BLOCK 10/25
+Lines: 29-29 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+29:     //    if (SceneLoader.Instance == null || SceneLoader.Instance.SelectedCharacter == null)
+
+--------------------------------------------------------------------------------
+BLOCK 11/25
+Lines: 31-32 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+31:     //        Debug.LogWarning("[SaveManager] Chưa có lựa chọn nào để lưu.");
+  32:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 12/25
+Lines: 35-35 (1 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+35:     //    SaveData data = new SaveData
+
+--------------------------------------------------------------------------------
+BLOCK 13/25
+Lines: 37-40 (4 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+37:     //        selectedCharacterId = int.Parse(SceneLoader.Instance.SelectedCharacter.characterId),
+  38:     //        selectedSkill1Id = SceneLoader.Instance.SelectedSkillLoadout.skill1Variant?.skillID ?? -1,
+  39:     //        selectedSkill2Id = SceneLoader.Instance.SelectedSkillLoadout.skill2Variant?.skillID ?? -1,
+  40:     //        selectedSkill3Id = SceneLoader.Instance.SelectedSkillLoadout.skill3Variant?.skillID ?? -1,
+
+--------------------------------------------------------------------------------
+BLOCK 14/25
+Lines: 43-45 (3 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+43:     //    string json = JsonUtility.ToJson(data, true);
+  44:     //    File.WriteAllText(SavePath, json);
+  45:     //    Debug.Log($"[SaveManager] Đã lưu: {json}");
+
+--------------------------------------------------------------------------------
+BLOCK 15/25
+Lines: 48-48 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+48:     //public void LoadSavedSelection()
+
+--------------------------------------------------------------------------------
+BLOCK 16/25
+Lines: 50-50 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+50:     //    if (!File.Exists(SavePath))
+
+--------------------------------------------------------------------------------
+BLOCK 17/25
+Lines: 52-53 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+52:     //        Debug.Log("[SaveManager] Chưa có save file, dùng mặc định.");
+  53:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 18/25
+Lines: 56-57 (2 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+56:     //    string json = File.ReadAllText(SavePath);
+  57:     //    SaveData data = JsonUtility.FromJson<SaveData>(json);
+
+--------------------------------------------------------------------------------
+BLOCK 19/25
+Lines: 59-59 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+59:     //    if (data.selectedCharacterId == -1) return;
+
+--------------------------------------------------------------------------------
+BLOCK 20/25
+Lines: 61-62 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+61:     //    CharacterSO character = characterRegistry.GetById(data.selectedCharacterId);
+  62:     //    if (character == null)
+
+--------------------------------------------------------------------------------
+BLOCK 21/25
+Lines: 64-65 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+64:     //        Debug.LogWarning("[SaveManager] Không tìm thấy character đã lưu.");
+  65:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 22/25
+Lines: 68-68 (1 lines)
+Category: SAVE
+--------------------------------------------------------------------------------
+68:     //    SceneLoader.Instance.SetSelectedCharacter(character);
+
+--------------------------------------------------------------------------------
+BLOCK 23/25
+Lines: 70-72 (3 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+70:     //    BaseSkills s1 = characterRegistry.FindSkillById(character, data.selectedSkill1Id);
+  71:     //    BaseSkills s2 = characterRegistry.FindSkillById(character, data.selectedSkill2Id);
+  72:     //    BaseSkills s3 = characterRegistry.FindSkillById(character, data.selectedSkill3Id);
+
+--------------------------------------------------------------------------------
+BLOCK 24/25
+Lines: 74-76 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+74:     //    if (s1 != null) SceneLoader.Instance.SetSkillVariant(0, s1);
+  75:     //    if (s2 != null) SceneLoader.Instance.SetSkillVariant(1, s2);
+  76:     //    if (s3 != null) SceneLoader.Instance.SetSkillVariant(2, s3);
+
+--------------------------------------------------------------------------------
+BLOCK 25/25
+Lines: 78-78 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+78:     //    Debug.Log($"[SaveManager] Đã khôi phục: {character.displayName}");
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/Saving/SaveManager.cs
+================================================================================

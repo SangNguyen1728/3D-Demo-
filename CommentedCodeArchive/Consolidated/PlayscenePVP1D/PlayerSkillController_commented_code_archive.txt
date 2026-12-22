@@ -1,0 +1,302 @@
+================================================================================
+CONSOLIDATED COMMENTED CODE ARCHIVE
+================================================================================
+Source: Assets/Script/PlayscenePVP1D/PlayerSkillController.cs
+Total blocks: 36
+Total commented lines: 74
+Generated: 2026-12-22T02:03:27.961Z
+================================================================================
+
+--------------------------------------------------------------------------------
+BLOCK 1/36
+Lines: 5-5 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+5:     //public PlayerSkillLoadout loadout;
+
+--------------------------------------------------------------------------------
+BLOCK 2/36
+Lines: 7-9 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+7:     //[Header("Skill Selection Gate")]
+   8:     //[Tooltip("true = chỉ dùng được skill đã được SkillSelectionManager cấp quyền (giành được). Tắt để test kiểu cũ.")]
+   9:     //public bool enforceSelectionGate = true;
+
+--------------------------------------------------------------------------------
+BLOCK 3/36
+Lines: 11-13 (3 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+11:     //private GlaszekManager manager;
+  12:     //private bool hasUsedSkillThisShot = false;
+  13:     //private int grantedSlot = 0; // 0 = chưa được cấp quyền slot nào
+
+--------------------------------------------------------------------------------
+BLOCK 4/36
+Lines: 15-15 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+15:     //private void Awake()
+
+--------------------------------------------------------------------------------
+BLOCK 5/36
+Lines: 17-22 (6 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+17:     //    manager = GetComponent<GlaszekManager>();
+  18:     //    if (manager == null)
+  19:     //        manager = FindFirstObjectByType<GlaszekManager>();
+  20:     //    if (manager == null)
+  21:     //        Debug.LogError("Không tìm thấy GlaszekManager!");
+  22:     //    if (loadout == null)
+
+--------------------------------------------------------------------------------
+BLOCK 6/36
+Lines: 24-25 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+24:     //        Debug.LogError("Loadout chưa được gán!");
+  25:     //        return;
+
+--------------------------------------------------------------------------------
+BLOCK 7/36
+Lines: 27-27 (1 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+27:     //    Debug.Log($"Loadout OK | slot1={loadout.slot1?.skillName ?? "NULL"} | slot2={loadout.slot2?.skillName ?? "NULL"} | slot3={loadout.slot3?.skillName ?? "NULL"}");
+
+--------------------------------------------------------------------------------
+BLOCK 8/36
+Lines: 30-31 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+30:     //// ===== API cho SkillSelectionManager =====
+  31:     //public BaseSkills GetSkill(int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 9/36
+Lines: 33-34 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+33:     //    if (loadout == null) return null;
+  34:     //    switch (slot)
+
+--------------------------------------------------------------------------------
+BLOCK 10/36
+Lines: 36-39 (4 lines)
+Category: TURN
+--------------------------------------------------------------------------------
+36:     //        case 1: return loadout.slot1;
+  37:     //        case 2: return loadout.slot2;
+  38:     //        case 3: return loadout.slot3;
+  39:     //        default: return null;
+
+--------------------------------------------------------------------------------
+BLOCK 11/36
+Lines: 43-43 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+43:     //public void GrantSlot(int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 12/36
+Lines: 45-46 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+45:     //    grantedSlot = slot;
+  46:     //    Debug.Log($"[PSC P{PlayerNo()}] GRANT slot{slot}");
+
+--------------------------------------------------------------------------------
+BLOCK 13/36
+Lines: 49-49 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+49:     //public void RevokeGrant()
+
+--------------------------------------------------------------------------------
+BLOCK 14/36
+Lines: 51-52 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+51:     //    if (grantedSlot != 0) Debug.Log($"[PSC P{PlayerNo()}] REVOKE slot{grantedSlot}");
+  52:     //    grantedSlot = 0;
+
+--------------------------------------------------------------------------------
+BLOCK 15/36
+Lines: 55-55 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+55:     //public string DebugState() => $"grantedSlot={grantedSlot} | hasUsedSkillThisShot={hasUsedSkillThisShot}";
+
+--------------------------------------------------------------------------------
+BLOCK 16/36
+Lines: 57-57 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+57:     //public void ResetShotSkillUsage()
+
+--------------------------------------------------------------------------------
+BLOCK 17/36
+Lines: 59-60 (2 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+59:     //    hasUsedSkillThisShot = false;
+  60:     //    grantedSlot = 0;
+
+--------------------------------------------------------------------------------
+BLOCK 18/36
+Lines: 63-64 (2 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+63:     ///// <summary>Dùng skill ở slot (1..3). Trả về true nếu skill thực sự được kích hoạt.</summary>
+  64:     //public bool TryUseSlot(int slot)
+
+--------------------------------------------------------------------------------
+BLOCK 19/36
+Lines: 66-67 (2 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+66:     //    BaseSkills skill = GetSkill(slot);
+  67:     //    if (skill == null)
+
+--------------------------------------------------------------------------------
+BLOCK 20/36
+Lines: 69-70 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+69:     //        Debug.LogError($"[PSC P{PlayerNo()}] slot{slot} NULL — kiểm tra Loadout!");
+  70:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 21/36
+Lines: 73-73 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+73:     //    if (enforceSelectionGate && grantedSlot != slot)
+
+--------------------------------------------------------------------------------
+BLOCK 22/36
+Lines: 75-76 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+75:     //        Debug.LogWarning($"[PSC P{PlayerNo()}] BỊ CHẶN: slot{slot} chưa được giành (granted={grantedSlot})");
+  76:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 23/36
+Lines: 79-79 (1 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+79:     //    if (hasUsedSkillThisShot)
+
+--------------------------------------------------------------------------------
+BLOCK 24/36
+Lines: 81-82 (2 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+81:     //        Debug.LogWarning("[PSC] Đã dùng skill trong lượt đánh này, không thể dùng thêm!");
+  82:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 25/36
+Lines: 85-87 (3 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+85:     //    StaminaManager stamina = StaminaManagerRegistry.Get(manager.playerNumber);
+  86:     //    if (stamina != null && !stamina.TryConsume(skill.staminaCost))
+  87:     //        return false;
+
+--------------------------------------------------------------------------------
+BLOCK 26/36
+Lines: 89-93 (5 lines)
+Category: DEBUG
+--------------------------------------------------------------------------------
+89:     //    hasUsedSkillThisShot = true;
+  90:     //    grantedSlot = 0;
+  91:     //    Debug.Log($"[PSC P{PlayerNo()}] DÙNG slot{slot}: {skill.skillName}");
+  92:     //    skill.Activate(gameObject, manager);
+  93:     //    return true;
+
+--------------------------------------------------------------------------------
+BLOCK 27/36
+Lines: 96-99 (4 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+96:     //// ===== Giữ API cũ để GlaszekManager không phải sửa =====
+  97:     //public void UseSkill1() { TryUseSlot(1); }
+  98:     //public void UseSkill2() { TryUseSlot(2); }
+  99:     //public void UseSkill3() { TryUseSlot(3); }
+
+--------------------------------------------------------------------------------
+BLOCK 28/36
+Lines: 101-101 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+101:     //public void NotifyTurnEnd()
+
+--------------------------------------------------------------------------------
+BLOCK 29/36
+Lines: 103-106 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+103:     //    if (loadout == null) return;
+ 104:     //    loadout.slot1?.OnTurnEnd(manager);
+ 105:     //    loadout.slot2?.OnTurnEnd(manager);
+ 106:     //    loadout.slot3?.OnTurnEnd(manager);
+
+--------------------------------------------------------------------------------
+BLOCK 30/36
+Lines: 109-109 (1 lines)
+Category: METHOD
+--------------------------------------------------------------------------------
+109:     //private int PlayerNo() => manager != null ? manager.playerNumber : -1;
+
+--------------------------------------------------------------------------------
+BLOCK 31/36
+Lines: 136-136 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+136:     // ===== API cho SkillSelectionManager =====
+
+--------------------------------------------------------------------------------
+BLOCK 32/36
+Lines: 169-169 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+169:     /// <summary>Dùng skill ở slot (1..3), loại Toggle. Trả về true nếu skill thực sự được kích hoạt.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 33/36
+Lines: 175-175 (1 lines)
+Category: SKILL
+--------------------------------------------------------------------------------
+175:     /// <summary>Dùng skill ở slot (1..3) với dữ liệu đã chọn (Area/Target). Trừ stamina ở đây.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 34/36
+Lines: 217-217 (1 lines)
+Category: STAMINA
+--------------------------------------------------------------------------------
+217:     /// <summary>Trừ stamina khi bước thao tác đã xong. Trả về số stamina thực sự bị trừ.</summary>
+
+--------------------------------------------------------------------------------
+BLOCK 35/36
+Lines: 258-261 (4 lines)
+Category: LOGIC
+--------------------------------------------------------------------------------
+258:         //if (withTarget)
+ 259:         //    skill.ActivateWithTarget(gameObject, manager, data);
+ 260:         //else
+ 261:         //    skill.Activate(gameObject, manager);
+
+--------------------------------------------------------------------------------
+BLOCK 36/36
+Lines: 276-276 (1 lines)
+Category: OTHER
+--------------------------------------------------------------------------------
+276:     // ===== Giữ API cũ để GlaszekManager không phải sửa =====
+
+================================================================================
+END OF ARCHIVE FOR: Assets/Script/PlayscenePVP1D/PlayerSkillController.cs
+================================================================================

@@ -6,7 +6,7 @@ public class PocketDetector : MonoBehaviour
 
     void Start()
     {
-        masterLogic = FindObjectOfType<PocketTowPs>();
+        masterLogic = GameServices.PocketTowPs;
     }
 
     private void OnTriggerEnter(Collider other)
